@@ -1,0 +1,77 @@
+{
+  "schema": "granite.benchmark-source-fingerprint.v1",
+  "scope": "Pinned source/runtime identities only; execution must add fresh exclusive-GPU, host/power and quiescent-build evidence",
+  "gufo": {
+    "version": "0.39.0",
+    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "api": "0.3.65",
+    "sdk_build_id": "45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9",
+    "binary": "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+    "binary_sha256": "b0bbec5f96aed3c0355e46dbe1349f30e8e354e2dcc44a623bd6b72a7ce2b272"
+  },
+  "measurement_helpers": {
+    "serving_bench.py": "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623",
+    "servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22",
+    "llm.py": "a18ea7fddff9ba356ff6a2c97dc99c765b1906357e8d50b4c501683ea86b1ecc",
+    "benchmark_pages.py": "64ae16f50fd075623f153a1364184426308bc0d0973fab8852916b2989a08699"
+  },
+  "corpora": {
+    "docling": {
+      "path": "/tmp/gufo-ibm-benchmark-corpus-docling/manifest-matched-eight.json",
+      "sha256": "26b1c179cdb05b22658bc71b07f314ff755b20420b9d1bae7b1a4c89728c7c4f",
+      "input_ids": [
+        "p1-regression",
+        "p2-factor",
+        "p3-triangular",
+        "p4-ranking",
+        "p5-panels",
+        "p1-regression-repeat-2",
+        "p2-factor-repeat-2",
+        "p3-triangular-repeat-2"
+      ],
+      "requests": 8
+    },
+    "vision": {
+      "path": "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
+      "sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+      "input_ids": [
+        "p1-regression-table",
+        "p2-factor-table",
+        "p3-triangular-table",
+        "p4-ranking-table",
+        "p5-panels-table",
+        "ibm-example-chart-csv",
+        "ibm-example-chart-summary",
+        "p1-regression-table-repeat-2"
+      ],
+      "requests": 8
+    }
+  },
+  "request_max_tokens": 16384,
+  "temperature": 0,
+  "cache_prompt": false,
+  "candidate": "standalone-loom-0.3",
+  "precision": "Q4_K_M/F16",
+  "model_revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+  "runtime_binary": {
+    "binary": "/nix/store/hmi8j6qs0hdzxzkldmbpm2yvjf68pydm-hrx-loom-0.3.0/lib/hrx-loom/loom-serve",
+    "sha256": "3dac91385f6d0be14382decd7b964cabb4cb758c0de75104603d853528a8f0d1"
+  },
+  "runtime_source_revision": "e2c41a720363911c04606ce0f4417e2d55630352",
+  "runtime_source_attestation": "runtime version banner",
+  "package_revision": "83ee802d8f43ee5babdaed291d6781d9cc3babe1",
+  "weights": "Read-only symlinks to previously verified local Library GGUFs; no weight downloads or edits.",
+  "deployment": {
+    "path": "/tmp/gufo-loom-comparison-evidence/loom-0.3-cache-off.deployment.json",
+    "sha256": "e580b98fafed8353f3ebbd56713d0bf46f7e3959d372bc54094e36f22c8f4540"
+  },
+  "maximum_physical_rows": 4,
+  "logical_C8": "eight HTTP requests queue through four physical rows; not batch8",
+  "request_context_bound": 32768,
+  "total_context_pool": 131072,
+  "parameter_mode": "file",
+  "pool_backing": "fixed",
+  "device": "amdgpu://?completion_spin_ns=4294967295",
+  "token_count_convention": "Standalone API includes terminating EOS",
+  "quality_scope": "captured C1 cells only; transfer to any timed row only through equal full-output hash"
+}

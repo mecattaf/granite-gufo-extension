@@ -1,0 +1,36 @@
+{
+  "schema": "granite.loom-capture-width-cpu-check.v1",
+  "scope": "Actual inspected group-selection prefix only; synthetic IDs stay in memory; no process, HTTP, outputs, HTML or benchmark artifact",
+  "driver_sha256": "95e409871544824e0f2e448ecd3ba276c417ebffb2d3b094c6bc26ce3e8f8190",
+  "checks": [
+    {
+      "mode": "performance",
+      "matched_state": false,
+      "captured_widths": [
+        2,
+        4,
+        8
+      ],
+      "status": "pass"
+    },
+    {
+      "mode": "memory",
+      "matched_state": false,
+      "captured_widths": [],
+      "status": "pass"
+    },
+    {
+      "mode": "performance",
+      "matched_state": true,
+      "captured_widths": [],
+      "status": "pass"
+    },
+    {
+      "mode": "performance",
+      "matched_state": null,
+      "captured_widths": [],
+      "status": "pass"
+    }
+  ],
+  "status": "pass"
+}

@@ -1,0 +1,41 @@
+--- a/run_loom_pages.py
++++ b/run_loom_pages.py
+@@ -5,7 +5,6 @@
+ """
+ import argparse
+ import base64
+-import concurrent.futures
+ import hashlib
+ import json
+ from pathlib import Path
+@@ -49,7 +48,7 @@
+     sys.path.insert(0, str(HARNESS / 'tools'))
+     from gufo.model_bench.servers import Server, HipMemory
+     from gufo.model_bench.llm import MemoryPoller
+-    from gufo.serving_bench import benchmark_sampling, _completion_sha256
++    from gufo.serving_bench import benchmark_sampling, _completion_sha256, _run_workers
+     profile = 'gufo' if args.runtime == 'gufo-loom-0.2' else 'openai'
+     server = Server([], '/health' if profile == 'gufo' else ('/readyz' if args.runtime.endswith('0.2') else '/ready'), args.out / 'server.log')
+     if profile == 'gufo':
+@@ -174,7 +173,8 @@
+             gate = threading.Barrier(5)
+             capture_dir = args.out / 'private-c4-full-capture'
+             capture_dir.mkdir(mode=0o700)
+-            def capture(index, case):
++            def capture(index):
++                case = cases[index]
+                 image_path = CORPUS / case['image']
+                 image_bytes = image_path.read_bytes()
+                 assert hashlib.sha256(image_bytes).hexdigest() == case['image_sha256']
+@@ -209,10 +209,7 @@
+                         'nonempty_gold_cells': total, 'discrepancies': len(errors), 'filled_gold_blanks': sum(not e[2] for e in errors),
+                         'raw_representation_diagnostic': {'discrepancies': len(raw_errors)}}
+                 return result
+-            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+-                futures = [executor.submit(capture, index, case) for index, case in enumerate(cases)]
+-                gate.wait()
+-                record['conditional_c4_captures'] = [future.result() for future in futures]
++            record['conditional_c4_captures'] = list(_run_workers(capture, 4, gate))
+         record['status'] = 'requests-complete; server lifecycle pending'
+         record['raw_request_report_sha256'] = sha(request_report)
+         save()

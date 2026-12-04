@@ -5,7 +5,6 @@ Run only under runtime-test with an explicit team GPU lease. Performance and
 """
 import argparse
 import base64
-import concurrent.futures
 import hashlib
 import json
 from pathlib import Path
@@ -49,7 +48,7 @@ def main():
     sys.path.insert(0, str(HARNESS / 'tools'))
     from gufo.model_bench.servers import Server, HipMemory
     from gufo.model_bench.llm import MemoryPoller
-    from gufo.serving_bench import benchmark_sampling, _completion_sha256
+    from gufo.serving_bench import benchmark_sampling, _completion_sha256, _run_workers
     profile = 'gufo' if args.runtime == 'gufo-loom-0.2' else 'openai'
     server = Server([], '/health' if profile == 'gufo' else ('/readyz' if args.runtime.endswith('0.2') else '/ready'), args.out / 'server.log')
     if profile == 'gufo':
@@ -84,7 +83,14 @@ def main():
     fingerprint = json.loads(args.fingerprint.read_text())
     if args.mode == 'memory':
         fingerprint['timing_qualified'] = False
-    fingerprint['loom_control'] = next(c for c in json.loads((ROOT / 'controls.json').read_text())['candidates'] if c['id'] == args.runtime)
+    fingerprint['loom_control'] = {
+        'id': args.runtime, 'actual_server_command': server.command,
+        'source_fingerprint_sha256': sha(args.fingerprint),
+        'reference_controls_sha256': sha(ROOT / 'controls.json'),
+        'sessions': 4, 'context_tokens_per_gufo_session': 32768,
+        'total_context_pool_tokens': 131072,
+        'logical_http_concurrency_is_not_physical_width': True,
+    }
     fingerprint['targeted_cell_evidence'] = quality or {'scope': 'no same-runtime C1 capture; no cell score transferred'}
     fp = args.out / 'fingerprint.json'
     fp.write_text(json.dumps(fingerprint, indent=2) + '\n')
@@ -108,7 +114,8 @@ def main():
               'driver_sha256': sha(Path(__file__)),
               'raw_request_report': str(request_report), 'qualified_request_report': str(final_report),
               'memory_scope': 'device-global HIP total-minus-free GiB; separate diagnostic only; no RSS/weight-byte sum',
-              'targeted_cell_evidence': quality, 'timed_p3_hash_comparisons': [], 'conditional_c4_captures': []}
+              'targeted_cell_evidence': quality, 'timed_p3_hash_comparisons': [],
+              'conditional_c2_captures': [], 'conditional_c4_captures': [], 'conditional_c8_captures': []}
     if args.mode == 'memory':
         record['timing_qualified'] = False
     def save():
@@ -163,24 +170,30 @@ def main():
                     record['timed_p3_hash_comparisons'].append({'concurrency': round_['concurrency'], 'repetition': round_['repetition'],
                         'group': round_['group'], 'completion_sha256': request['completion_sha256'],
                         'matches_captured_c1': None if quality is None else request['completion_sha256'] == quality['completion_sha256']})
-        # A nonstream full response is a native API capture, not an SSE wrapper.
-        # Reuse the exact four-case group and standard barrier. A single capture
-        # is attempted; a hash mismatch never inherits the timed output's score.
-        changed = [r for r in record['timed_p3_hash_comparisons'] if r['concurrency'] == 4 and r['matches_captured_c1'] is False]
-        if changed and args.mode == 'performance':
-            group_index = changed[0]['group']
-            cases = json.loads((CORPUS / 'manifest-matched-eight.json').read_text())[group_index * 4:group_index * 4 + 4]
-            assert len(cases) == 4
-            gate = threading.Barrier(5)
-            capture_dir = args.out / 'private-c4-full-capture'
+        # A native nonstream capture retains the exact changed logical group.
+        # Prepare every fallible input/body before entering native _run_workers;
+        # its gate guard handles caller interruption, not worker preparation.
+        changed = [r for r in record['timed_p3_hash_comparisons']
+                   if args.mode == 'performance' and r['concurrency'] > 1 and r['matches_captured_c1'] is False]
+        for width in sorted({r['concurrency'] for r in changed}):
+            width_changed = [r for r in changed if r['concurrency'] == width]
+            group_index = width_changed[0]['group']
+            cases = json.loads((CORPUS / 'manifest-matched-eight.json').read_text())[group_index * width:group_index * width + width]
+            assert len(cases) == width
+            gate = threading.Barrier(width + 1)
+            capture_dir = args.out / ('private-c' + str(width) + '-full-capture')
             capture_dir.mkdir(mode=0o700)
-            def capture(index, case):
+            prepared = []
+            for index, case in enumerate(cases):
                 image_path = CORPUS / case['image']
                 image_bytes = image_path.read_bytes()
                 assert hashlib.sha256(image_bytes).hexdigest() == case['image_sha256']
                 messages = [{'role': 'user', 'content': [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(image_bytes).decode()}}, {'type': 'text', 'text': case['prompt']}]}]
                 body = {'model': MODEL, 'messages': messages, 'max_tokens': 16384, 'cache_prompt': False, 'stream': False, **benchmark_sampling(0, profile)}
-                request = urllib.request.Request(server.base_url + '/v1/chat/completions', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'X-Client-ID': 'granite-c4-r' + str(changed[0]['repetition']) + '-g' + str(group_index) + '-i' + str(index) + '-w0'})
+                request = urllib.request.Request(server.base_url + '/v1/chat/completions', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'X-Client-ID': 'granite-c' + str(width) + '-r' + str(width_changed[0]['repetition']) + '-g' + str(group_index) + '-i' + str(index) + '-w0'})
+                prepared.append((case, request))
+            def capture(index):
+                case, request = prepared[index]
                 gate.wait()
                 with urllib.request.urlopen(request, timeout=600) as response:
                     full = json.load(response)
@@ -192,9 +205,9 @@ def main():
                 path = capture_dir / (case['id'] + '.json')
                 path.write_text(json.dumps(full, indent=2) + '\n')
                 result = {'case_id': case['id'], 'image_sha256': case['image_sha256'], 'completion_sha256': digest, 'finish_reason': choice.get('finish_reason'),
-                          'capture_sha256': sha(path), 'capture_file': str(path), 'request_stream': False}
+                          'capture_sha256': sha(path), 'capture_file': str(path), 'request_stream': False, 'concurrency': width}
                 if case['id'] == 'p3-triangular-table' and choice.get('finish_reason') == 'stop':
-                    result['matches_changed_timed_outputs'] = [r for r in changed if r['completion_sha256'] == digest]
+                    result['matches_changed_timed_outputs'] = [r for r in width_changed if r['completion_sha256'] == digest]
                     sys.path.insert(0, '/tmp/gufo-ibm-cell-quality')
                     import score
                     raw_total, raw_errors = score.score('p3', text)
@@ -203,16 +216,13 @@ def main():
                     projected = '\n'.join('| ' + ' | '.join(row) + ' |' for row in rows)
                     total, errors = score.score('p3', projected)
                     assert total == raw_total
-                    result['captured_output_quality'] = {'scope': 'this captured C4 output only; attach to timed observations only through equal hashes',
+                    result['captured_output_quality'] = {'scope': 'this captured C' + str(width) + ' output only; attach to timed observations only through equal hashes',
                         'representation': 'cell-preserving HTML-to-GFM projection, identical to reviewed C1 path; unchanged gold/scorer; no columns or values removed',
                         'projected_sha256': hashlib.sha256(projected.encode()).hexdigest(),
                         'nonempty_gold_cells': total, 'discrepancies': len(errors), 'filled_gold_blanks': sum(not e[2] for e in errors),
                         'raw_representation_diagnostic': {'discrepancies': len(raw_errors)}}
                 return result
-            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-                futures = [executor.submit(capture, index, case) for index, case in enumerate(cases)]
-                gate.wait()
-                record['conditional_c4_captures'] = [future.result() for future in futures]
+            record['conditional_c' + str(width) + '_captures'] = list(_run_workers(capture, width, gate))
         record['status'] = 'requests-complete; server lifecycle pending'
         record['raw_request_report_sha256'] = sha(request_report)
         save()

@@ -1,0 +1,12 @@
+{
+  "schema": "granite.frozen-source-backup.v1",
+  "already_pushed_ref": "mecattaf/granite-gufo-extension:review/loom-reference-evidence",
+  "frozen_commit": "08c31731b35086b66f31cba881326859ee9bd5fa",
+  "frozen_bundle": "/tmp/gufo-loom-final-evidence.bundle",
+  "frozen_bundle_sha256": "0afd1bcd3b889525888d62a90c1621cd2161abe9d6c45d8917bb6bfb790b9eb6",
+  "original_frozen_bundle_unchanged": true,
+  "audit_summary": "/tmp/gufo-extension-publication-audit/summary.json",
+  "current_delta_scope": "source-only C2/C8 capture support, native worker cleanup, minimal source fingerprints and prepared argv; no new model output, performance figures, paper images, token sequences or activation binaries",
+  "latest_private_driver_sha256": "95e409871544824e0f2e448ecd3ba276c417ebffb2d3b094c6bc26ce3e8f8190",
+  "quiet_helper_untouched_sha256": "0fe86ea03b251045636524c7ac0f59f35448b32a9cd40f631d7ace5759bc72d3"
+}

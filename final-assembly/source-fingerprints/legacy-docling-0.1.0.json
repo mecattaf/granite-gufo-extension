@@ -1,0 +1,73 @@
+{
+  "schema": "granite.benchmark-source-fingerprint.v1",
+  "scope": "Pinned source/runtime identities only; execution must add fresh exclusive-GPU, host/power and quiescent-build evidence",
+  "gufo": {
+    "version": "0.39.0",
+    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "api": "0.3.65",
+    "sdk_build_id": "45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9",
+    "binary": "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+    "binary_sha256": "b0bbec5f96aed3c0355e46dbe1349f30e8e354e2dcc44a623bd6b72a7ce2b272"
+  },
+  "measurement_helpers": {
+    "serving_bench.py": "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623",
+    "servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22",
+    "llm.py": "a18ea7fddff9ba356ff6a2c97dc99c765b1906357e8d50b4c501683ea86b1ecc",
+    "benchmark_pages.py": "64ae16f50fd075623f153a1364184426308bc0d0973fab8852916b2989a08699"
+  },
+  "corpora": {
+    "docling": {
+      "path": "/tmp/gufo-ibm-benchmark-corpus-docling/manifest-matched-eight.json",
+      "sha256": "26b1c179cdb05b22658bc71b07f314ff755b20420b9d1bae7b1a4c89728c7c4f",
+      "input_ids": [
+        "p1-regression",
+        "p2-factor",
+        "p3-triangular",
+        "p4-ranking",
+        "p5-panels",
+        "p1-regression-repeat-2",
+        "p2-factor-repeat-2",
+        "p3-triangular-repeat-2"
+      ],
+      "requests": 8
+    },
+    "vision": {
+      "path": "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
+      "sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+      "input_ids": [
+        "p1-regression-table",
+        "p2-factor-table",
+        "p3-triangular-table",
+        "p4-ranking-table",
+        "p5-panels-table",
+        "ibm-example-chart-csv",
+        "ibm-example-chart-summary",
+        "p1-regression-table-repeat-2"
+      ],
+      "requests": 8
+    }
+  },
+  "request_max_tokens": 16384,
+  "temperature": 0,
+  "cache_prompt": false,
+  "candidate": "legacy-docling-0.1.0",
+  "precision": "BF16",
+  "mtp": false,
+  "model_revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+  "legacy_module": {
+    "path": "/nix/store/wf3g2x38317cw94sxvd4m6znqyhg0kx1-granite-docling-0.1.0/libexec/granite-docling/granite_docling.py",
+    "sha256": "70b3a7cdb27200b55c2933cf5d4d7f2855f4241fc75382c607174ccefe3d72ba",
+    "version": "0.1.0"
+  },
+  "reference_python": {
+    "torch": "2.13.0+rocm10.1.0",
+    "transformers": "5.23.0",
+    "tokenizers": "0.23.1",
+    "reference_python.py_sha256": "0b0f4ab299e2abfcfe2f95efd454f9c01af1ce577eff98f4589106382857b96d"
+  },
+  "legacy_benchmark.py_sha256": "4a5be85f17e81dff41a0d98b79ba176409c877a2cc06ce264ba60059f745e64e",
+  "width_kind": "static batch; distinct from HTTP concurrency",
+  "token_count_convention": "raw generated-ID count includes actual EOS",
+  "timing_scope": "complete generate_batch call plus image decoding and legacy postprocessing; load and warmup excluded",
+  "memory_scope": "retained Torch allocator peaks are not device-global HIP memory"
+}

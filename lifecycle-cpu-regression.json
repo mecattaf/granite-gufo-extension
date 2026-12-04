@@ -1,10 +1,10 @@
 {
   "schema": "granite.loom-lifecycle-cpu-regression.v1",
   "scope": "nine in-memory fixtures executing the inspected actual finalizer block; no service, process, GPU or benchmark artifacts",
-  "driver_sha256": "7b96e09ab57df6c716515a622b43a442a4063909be9ebfb6671a0c7e10fd65bb",
+  "driver_sha256": "95e409871544824e0f2e448ecd3ba276c417ebffb2d3b094c6bc26ce3e8f8190",
   "inspected_finalizer_source_lines": [
-    225,
-    255
+    235,
+    265
   ],
   "checks": [
     {

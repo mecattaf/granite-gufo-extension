@@ -1,0 +1,32 @@
+{
+  "docling": {
+    "path": "/tmp/gufo-ibm-benchmark-corpus-docling/manifest-matched-eight.json",
+    "sha256": "26b1c179cdb05b22658bc71b07f314ff755b20420b9d1bae7b1a4c89728c7c4f",
+    "input_ids": [
+      "p1-regression",
+      "p2-factor",
+      "p3-triangular",
+      "p4-ranking",
+      "p5-panels",
+      "p1-regression-repeat-2",
+      "p2-factor-repeat-2",
+      "p3-triangular-repeat-2"
+    ],
+    "requests": 8
+  },
+  "vision": {
+    "path": "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
+    "sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+    "input_ids": [
+      "p1-regression-table",
+      "p2-factor-table",
+      "p3-triangular-table",
+      "p4-ranking-table",
+      "p5-panels-table",
+      "ibm-example-chart-csv",
+      "ibm-example-chart-summary",
+      "p1-regression-table-repeat-2"
+    ],
+    "requests": 8
+  }
+}

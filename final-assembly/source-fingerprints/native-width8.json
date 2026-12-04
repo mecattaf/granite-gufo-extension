@@ -1,0 +1,78 @@
+{
+  "schema": "granite.benchmark-source-fingerprint.v1",
+  "scope": "Pinned source/runtime identities only; execution must add fresh exclusive-GPU, host/power and quiescent-build evidence",
+  "gufo": {
+    "version": "0.39.0",
+    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "api": "0.3.65",
+    "sdk_build_id": "45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9",
+    "binary": "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+    "binary_sha256": "b0bbec5f96aed3c0355e46dbe1349f30e8e354e2dcc44a623bd6b72a7ce2b272"
+  },
+  "measurement_helpers": {
+    "serving_bench.py": "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623",
+    "servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22",
+    "llm.py": "a18ea7fddff9ba356ff6a2c97dc99c765b1906357e8d50b4c501683ea86b1ecc",
+    "benchmark_pages.py": "64ae16f50fd075623f153a1364184426308bc0d0973fab8852916b2989a08699"
+  },
+  "corpora": {
+    "docling": {
+      "path": "/tmp/gufo-ibm-benchmark-corpus-docling/manifest-matched-eight.json",
+      "sha256": "26b1c179cdb05b22658bc71b07f314ff755b20420b9d1bae7b1a4c89728c7c4f",
+      "input_ids": [
+        "p1-regression",
+        "p2-factor",
+        "p3-triangular",
+        "p4-ranking",
+        "p5-panels",
+        "p1-regression-repeat-2",
+        "p2-factor-repeat-2",
+        "p3-triangular-repeat-2"
+      ],
+      "requests": 8
+    },
+    "vision": {
+      "path": "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
+      "sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+      "input_ids": [
+        "p1-regression-table",
+        "p2-factor-table",
+        "p3-triangular-table",
+        "p4-ranking-table",
+        "p5-panels-table",
+        "ibm-example-chart-csv",
+        "ibm-example-chart-summary",
+        "p1-regression-table-repeat-2"
+      ],
+      "requests": 8
+    }
+  },
+  "request_max_tokens": 16384,
+  "temperature": 0,
+  "cache_prompt": false,
+  "candidate": "native-width8",
+  "precision": "BF16",
+  "model_revisions": {
+    "docling": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+    "vision": "3f336654d2c97e104c69039dbaa86aad50754069"
+  },
+  "source_manifest": {
+    "path": "/tmp/gufo-ibm-optimized-width8-evidence/build.json",
+    "sha256": "2d05c2e6bac39b549eb9df42d04efd77bb65e92438f7cb303ef3f0ecb9302fe9",
+    "production_source_sha256": null,
+    "full_snapshot_manifest_sha256": "b04a5192819b0669a0a157647e329af45dc56e24a8d538ebb00122089b14a8c7",
+    "production_source_file_map_sha256": "0c89a3b6f2c79e35d692ab91c492ea6a9a81dd5de773492f7b498b314cfb366a"
+  },
+  "module_root": "/nix/store/ylms0g4863w08pm3fap7lfkq1rqp11fv-gufo-granite-modules-0.1.0",
+  "module_sha256": "5127c856525d10ae14046b9dea8c32cd42b6e1e9e2931d95b9c9d56665422407",
+  "native_dependency_closure": {
+    "aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+    "miopen": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+    "pkg_config": "/nix/store/4c8mzg8gm820g5hwzk8k4243fp2cl9c1-granite-native-build-dependencies/lib/pkgconfig"
+  },
+  "build_profile": "Exact released SDK profile: RelWithDebInfo, SDK default arithmetic flags, GCC16.2.0/HIPclang24 gfx1151. SDK ROCr ym4x selected through native GUFO_ROCR_LIBRARY_DIR.",
+  "maximum_AR_physical_width": 8,
+  "MTP_physical_width": "record observed plan; AR width is not an MTP width claim",
+  "acceptance": "candidate correctness only; performance acceptance pending",
+  "correctness_gate": "separate width8 gate proof required before timing; running at preparation"
+}

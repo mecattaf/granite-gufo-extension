@@ -1,0 +1,164 @@
+# Implementation and qualification status
+
+This is an implementation in progress. Docling now passes complete generated
+token parity on five original pages, with MTP both enabled and disabled.
+Vision also passes all seven complete table/chart generation cases.
+The source-built combined width-4 candidate also passes its final generation,
+serving and cache gates. Performance acceptance and the separate width-8
+candidate remain open. No speed claim is made for the new engines.
+
+The first local-control dependencies extracted native AMD wheel binaries. The registry's
+[review policy](https://github.com/gufo-org/gufo-extension/blob/main/REVIEW.md)
+requires reviewable source and prohibits prebuilt libraries and opaque
+generated blobs. The release flake now uses pinned source-built replacements;
+the wheel-extraction recipes have been removed from the release tree. Both
+source libraries pass the unchanged operator and encoder gates. The combined
+width-4 module passes final generation and HTTP checks; production acceptance
+still requires matched speed measurements.
+
+## Fixed targets
+
+- Gufo v0.39.0, `ca42c1761cc900cd823961e58d9c02ee9bf86133`, extension API 0.3.65.
+- Granite Docling V2 2B, IBM revision
+  `1a542535d21bf6cc423f9b0fa96e94641b65217a`, original BF16 weights and three
+  trained MTP heads.
+- Granite Vision 5.0 4B, IBM revision
+  `3f336654d2c97e104c69039dbaa86aad50754069`, original BF16 weights. This
+  checkpoint contains no MTP heads.
+- Reference: Transformers 5.23.0, torch 2.13.0+ROCm10.1.0, tokenizers 0.23.1.
+- Hardware: Strix Halo gfx1151. All compilation and model execution happen
+  on strix-coordinator; the NAS holds source and harness sessions.
+
+## Evidence so far
+
+- CPU tokenizer: 47 independent cases pass for each model, using its original
+  tokenizer: 20 encoding/decoding cases and 27 templates. Both the native Rust
+  ABI and production C++ wrapper pass.
+- CPU images: 40 exact preprocessing comparisons pass against pinned
+  Transformers: 20 actual-default Torchvision cases and 20 explicit Pillow
+  cases, including odd dimensions, extreme aspect ratios and dense 55-tile
+  Docling images. Normalized float32 bits, image markers and token counts
+  match. These are CPU preprocessing results, not vision-encoder parity.
+- Native operators: all 32 independent cases pass their unchanged exact
+  numerical comparisons, with equivalent NaNs and signed zeros treated alike, under the
+  deployed SDK's default compiler flags. These include native hipBLASLt and
+  AOTriton, norms, all 65,536 BF16 activation inputs and RoPE at position
+  131,000. Full-decoder attention dispatch is still being qualified.
+- Native Docling vision: one-tile and three-tile cases match at all 25 captured
+  stages. Odd-size seven-tile and dense 55-tile cases match all four final
+  output streams; the dense case compares 115,343,360 BF16 values. Earlier
+  patch convolution and LayerNorm failures were retained and corrected.
+- Native Vision: a two-tile case matches all 28 captured stages using original
+  BF16 weights and the declared native MIOpen/AOTriton packages. Odd 777x601,
+  wide 3073x129 and portrait 129x3073 inputs match all eight packed output
+  streams exactly (936, 580 and 684 output image tokens respectively).
+- Docling complete generation: all ten final gates pass. Each of five original
+  pages matches every teacher ID and actual EOS in both AR and MTP: 1,391,
+  1,779, 1,031, 991 and 1,900 IDs, totaling 7,092 per mode. Input IDs match too.
+  The frozen binary, per-file source hashes, settings and original teacher
+  hashes are retained in
+  `tests/fixtures/numeric-qualification/docling-five-pages-complete-ids.json`.
+  This probe enables logprobs to capture EOS; its timings are correctness
+  evidence, not headline speed measurements.
+- Three numerical failures were retained and corrected without changing the
+  teacher: whole-prompt target prefill replaces 256-token partitions; target
+  verification uses canonical Q1/no-bias attention and RMS geometry; RMS uses
+  the pinned Torch vector4 reduction and global FP64 `rsqrt` overload before
+  rounding the inverse to FP32. The last fix resolves the actual page-5 hard
+  row. All 32 real-row RMS replays pass, a small 24-layer trace including all
+  1,204,200 FP32 logits is byte-exact, and all 222 page-5 prefill/forced-decode
+  artifacts match. See `MODEL-CONTRACTS.md` for the arithmetic contract.
+- Vision complete generation: all seven cases pass: five academic table crops
+  plus IBM's example chart as CSV and summary. All 8,303 input IDs and 8,966
+  generated IDs, including seven actual EOS tokens, exactly match the pinned
+  BF16 SDPA batch-1 teacher. The retained proof is
+  `tests/fixtures/vision-qualification/generation.json`. These captures use the
+  declared native control dependencies; the source-built candidate's separate
+  complete-generation proof is recorded below.
+- Source-built dependencies: AOTriton retains all 108 required functionals and
+  1,784 gfx1151 images with the exact reference key set and launch resources.
+  Together with source MIOpen, it passes 32 unchanged operator checks and all
+  81 encoder/connector stages across six cases. All 199,659,520 BF16 vision
+  values match bit for bit in fresh private MIOpen cache/DB directories.
+  Original operator NaN/signed-zero equivalence rules remain unchanged.
+  `tests/fixtures/vision-qualification/source-dependencies.json` records pins,
+  source/library/probe hashes, cold scratch bounds and comparison hashes.
+- Production runner and correctness probe compile against Gufo 0.39.0. Native
+  module installation and discovery pass. The source-only Nix baseline closure
+  and combined candidate modules build; each retains its own final build proof.
+- Final source-built width-4 candidate: all 13 planned gates pass, with native
+  and outer exit codes both zero. They cover cache isolation, complete C4 AR
+  outputs for both models, all five Docling MTP pages, and the three HTTP
+  AR/MTP configurations. All six owned Gufo server lifetimes exit zero.
+  The qualified module SHA-256 is
+  `e9576ff329f3946632d2aabc99c52fba5d7d5a938d5ddc3638c72d9912d0bd54`;
+  the private proof is
+  `/tmp/gufo-ibm-optimized-evidence/final-source-qualification.json`.
+  This is candidate correctness evidence: shared production remains the
+  baseline module `4564da6c1a843afa889558890623c9682bb29d8befc60c2cd102174345d2bdb4`
+  until measured speed supports accepting the changes. The independent
+  width-8 candidate has separate gates and no inherited performance claim.
+  An earlier unexplained exit 143 remains recorded; no cause or fix is claimed.
+- Native model installation: both registered model IDs install and verify all
+  18 locked files using the verified local Hugging Face cache with an
+  unreachable network endpoint. No weights were downloaded or original files
+  modified. The installed baseline extension and isolated model store are
+  recorded in `tests/fixtures/model-install-qualification/native.json`.
+- Component-cache test passes target/MTP KV bytes, hidden/frontier bytes,
+  counters, piece ordering, incomplete-restore rejection, failure latch,
+  repeated restore and mutation guards. The first run exposed a race in the
+  test's external default-stream corruption; an explicit test barrier fixes
+  that race. The real Gufo HTTP host now passes 17 checks for Docling MTP and
+  16 each for Docling AR and Vision AR:
+  image generation, exact unchanged-prompt RAM reuse, different-image and
+  interleaved request isolation, sampled JSON schema, identical seeded SSE
+  and nonstream output, actual draft rejection, cancellation/retry, and
+  exact disk restore after a process restart. Six-turn text conversations
+  repeat exactly within greedy and seeded sampled modes, with both forced
+  token-limit stops and EOS. Docling's six greedy turns match between AR
+  and MTP too. Semantic fact recall is not asserted. Image requests use
+  64-token prefixes; complete-page serving remains a separate gate.
+  Compact reports are in `tests/fixtures/serving-qualification`.
+  Startup exposed our missing cache info callback; structured output exposed
+  our rejection of server-authored framing suffixes. Both adapter bugs are
+  fixed; no host workaround or altered reference was needed.
+- CPU model metadata: both original IBM configs pass; 26 incompatible graph
+  mutations are rejected explicitly instead of being silently ignored.
+  The focused CTest passes in 0.06 seconds.
+
+## Whole-prompt numerical contract
+
+Splitting the first page into 256-token target prefill passes changed the
+native output at generated token 215. Whole-prompt target prefill matches
+the unchanged batch-1 teacher, so the provider uses Gufo's native
+`incremental_prefill=false`, `prefill_alignment=context` and `CanContinue`
+contracts. It reuses only the original complete-prompt snapshot on unchanged
+retries; longer or edited requests start fresh. This avoids claiming exact
+continuation from a different numerical partition.
+
+MTP draft prefill alone uses bounded 256-row commits. Proposals are always
+checked against the unchanged target distribution. All five complete-page
+AR and MTP gates pass with this implementation. Request cancellation waits
+for the current unsplit target pass; HTTP and cache qualification remain
+required.
+
+Raw working evidence is retained under `/tmp/gufo-ibm-evidence` on compute.
+Small machine-readable CPU results and pinned fixtures are kept in `tests`.
+The final evidence must include the exact tested source revision and settings.
+Measurements above were made on 2026-12-04; they are correctness results, not
+end-to-end speed claims.
+
+## Remaining release gates
+
+1. Finish the separate width-8 candidate's complete-ID/EOS, cache and HTTP
+   gates; retain the completed width-4 source proof independently.
+2. Keep final-source HTTP streaming, structured output, cancellation, seeded
+   isolation and MTP RAM/disk restore qualified on the selected release module.
+3. Clean installed module/closure and native model-install verification,
+   metadata, formatting and focused upstream contract checks.
+4. Matched speed/memory tests against the retained Transformers Docling BF16
+   and Loom Vision Q4_K_M runners, with precision and task differences stated.
+5. Optimization experiments accepted only with retained correctness and
+   end-to-end improvements. Publish measured limitations as well as successes.
+6. Reviewable source release, source/model licensing, clean tree digest and
+   registry validation before requesting public contribution review.
