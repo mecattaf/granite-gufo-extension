@@ -1,8 +1,10 @@
 # Implementation and qualification status
 
-This is an implementation in progress. It has not yet passed full-model
-correctness, serving, cache or performance qualification. No speed claim is
-made for the new engines.
+This is an implementation in progress. Docling now passes complete generated
+token parity on five original pages, with MTP both enabled and disabled.
+Vision's first complete table crop passes; its remaining cases are running.
+Serving, persistent-cache and performance qualification remain open. No speed
+claim is made for the new engines.
 
 Community-release blocker: the first local-control Nix dependencies extract
 native AMD wheel binaries. The registry's
@@ -46,20 +48,26 @@ must be qualified before proposing this extension to the registry.
   BF16 weights and the declared native MIOpen/AOTriton packages. Odd 777x601,
   wide 3073x129 and portrait 129x3073 inputs match all eight packed output
   streams exactly (936, 580 and 684 output image tokens respectively).
-- Docling text: the short 14-token probe matches reference autoregressive and
-  MTP output IDs; native MTP accepts 9 of 12 offered drafts. The first complete
-  paper page now matches all 1,391 original teacher output IDs including EOS,
-  in both native AR and MTP. MTP accepts 1,018 of 1,116 proposals. The frozen
-  five-page sweep passes AR on pages 1-4 and MTP on pages 1, 3 and 4. Page 2 MTP
-  differs at one bounding-box token; target-only Q1/no-bias attention corrects
-  that difference against the unchanged teacher. That new variant still needs
-  the other gates. Page 5 AR/MTP first diverge at token 993 and are not
-  qualified. Its actual RGB, all 5,505,024 preprocessing floats and all
-  14,680,064 vision output values match exactly, isolating the remaining
-  difference downstream. A small text-only trace reproduces an RMSNorm
-  discrepancy at block 13: 16 of 18,432 outputs differ on identical real inputs
-  and weights. That reduction is being corrected; no teacher or assertion was
-  changed.
+- Docling complete generation: all ten final gates pass. Each of five original
+  pages matches every teacher ID and actual EOS in both AR and MTP: 1,391,
+  1,779, 1,031, 991 and 1,900 IDs, totaling 7,092 per mode. Input IDs match too.
+  The frozen binary, per-file source hashes, settings and original teacher
+  hashes are retained in
+  `tests/fixtures/numeric-qualification/docling-five-pages-complete-ids.json`.
+  This probe enables logprobs to capture EOS; its timings are correctness
+  evidence, not headline speed measurements.
+- Three numerical failures were retained and corrected without changing the
+  teacher: whole-prompt target prefill replaces 256-token partitions; target
+  verification uses canonical Q1/no-bias attention and RMS geometry; RMS uses
+  the pinned Torch vector4 reduction and global FP64 `rsqrt` overload before
+  rounding the inverse to FP32. The last fix resolves the actual page-5 hard
+  row. All 32 real-row RMS replays pass, a small 24-layer trace including all
+  1,204,200 FP32 logits is byte-exact, and all 222 page-5 prefill/forced-decode
+  artifacts match. See `MODEL-CONTRACTS.md` for the arithmetic contract.
+- Vision complete generation: the first table crop passes all 1,320 input IDs
+  and 1,149 generated IDs including EOS against the pinned BF16 SDPA teacher.
+  The remaining six chart/table cases are being checked independently; the
+  first result does not qualify the whole corpus.
 - Production runner and correctness probe compile against Gufo 0.39.0. Native
   module installation and discovery pass. The Nix wrapper closure builds;
   its final rebuild after integration remains required.
@@ -84,8 +92,8 @@ retries; longer or edited requests start fresh. This avoids claiming exact
 continuation from a different numerical partition.
 
 MTP draft prefill alone uses bounded 256-row commits. Proposals are always
-checked against the unchanged target distribution. The complete first-page
-AR and MTP gate passes with this implementation. Request cancellation waits
+checked against the unchanged target distribution. All five complete-page
+AR and MTP gates pass with this implementation. Request cancellation waits
 for the current unsplit target pass; HTTP and cache qualification remain
 required.
 

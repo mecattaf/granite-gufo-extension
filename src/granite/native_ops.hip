@@ -2,6 +2,7 @@
 #include <hipblaslt/hipblaslt.h>
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <map>
@@ -100,6 +101,64 @@ __global__ void NormKernel(const Bf16* input, const Bf16* weight,
     const float value = normalized * Read(weight[i]);
     output[offset + i] = Round(bias ? value + Read(bias[i]) : value);
   }
+}
+
+// Match Torch a8ec1f47c5b233927bf23f5cd8f68db3475af226 FP32
+// pow(2).mean(-1), as used by Granite.
+// Reduce.cuh vectorizes four contiguous FP32 squares into independent
+// accumulators, then combines shared halves and ROCm shuffle-down lanes.
+// Its block width depends on the number of output rows. The square of a
+// normal BF16 value is exactly representable in FP32, so no square buffer
+// is needed. The PyTorch BSD notice is retained in third_party/.
+__global__ void GraniteRmsKernel(const Bf16* input, const Bf16* weight,
+                                 Bf16* output, std::size_t rows,
+                                 std::size_t width, float factor,
+                                 float epsilon) {
+  __shared__ float shared[512];
+  const auto x = threadIdx.x;
+  const auto row = std::size_t(blockIdx.x) * blockDim.y + threadIdx.y;
+  const auto base = threadIdx.y * blockDim.x;
+  float values[4] = {0.F, 0.F, 0.F, 0.F};
+  if (row < rows) {
+    for (std::size_t vector = x; vector < width / 4; vector += blockDim.x) {
+#pragma unroll
+      for (unsigned j = 0; j < 4; ++j) {
+        const float value = Read(input[row * width + vector * 4 + j]);
+        const float square = value * value;
+        values[j] += square;
+      }
+    }
+  }
+  float sum = values[0];
+#pragma unroll
+  for (unsigned j = 1; j < 4; ++j)
+    sum += values[j];
+  shared[base + x] = sum;
+  for (unsigned offset = blockDim.x / 2; offset >= kWave; offset /= 2) {
+    __syncthreads();
+    if (x < offset) {
+      sum += shared[base + x + offset];
+      shared[base + x] = sum;
+    }
+  }
+  __syncthreads();
+  for (unsigned offset = 1; offset < kWave; offset *= 2)
+    sum += __shfl_down(sum, offset, kWave);
+  if (x == 0) {
+    // Torch stores mean and epsilon addition as separate FP32 tensors.
+    const volatile float variance = sum * factor;
+    const volatile float stabilized = variance + epsilon;
+    // UnaryOpsKernel uses global ::rsqrt(v): on the pinned HIP toolchain
+    // this promotes float to the FP64 overload, then rounds back to FP32.
+    // rsqrtf differs by one FP32 ULP on real document residuals.
+    shared[base] = static_cast<float>(::rsqrt(static_cast<double>(stabilized)));
+  }
+  __syncthreads();
+  const float inverse = shared[base];
+  if (row < rows)
+    for (std::size_t i = x; i < width; i += blockDim.x)
+      output[row * width + i] = Round(
+          Rounded(Read(input[row * width + i]) * inverse) * Read(weight[i]));
 }
 
 // Match the teacher's vectorized Welford reduction, including its vector and
@@ -376,8 +435,20 @@ void LayerNorm(const void* input, const void* weight, const void* bias,
 }
 void RmsNorm(const void* input, const void* weight, void* output,
              std::size_t rows, std::size_t width, float epsilon,
-             hipStream_t stream) {
-  if (rows)
+             hipStream_t stream, bool canonical_single_query) {
+  if (rows && (width == 2048 || width == 2560)) {
+    const auto dispatch_rows = canonical_single_query ? 1 : rows;
+    const auto dim0 = std::min<std::size_t>(std::bit_floor(width / 4), 512);
+    const auto dim1 = std::min<std::size_t>(std::bit_floor(dispatch_rows), 512);
+    const auto initial_width = std::min<std::size_t>(dim0, kWave);
+    const auto height = std::min<std::size_t>(dim1, 512 / initial_width);
+    const auto block_width = std::min<std::size_t>(dim0, 512 / height);
+    const float factor = float(dispatch_rows) / float(dispatch_rows * width);
+    GraniteRmsKernel<<<dim3(Int((rows + height - 1) / height)),
+                       dim3(Int(block_width), Int(height)), 0, stream>>>(
+        static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
+        static_cast<Bf16*>(output), rows, width, factor, epsilon);
+  } else if (rows)
     NormKernel<<<Int(rows), kThreads, 0, stream>>>(
         static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
         nullptr, static_cast<Bf16*>(output), width, epsilon, true);
@@ -601,9 +672,9 @@ void Blas::Attention(const void* query, const void* key, const void* value,
     // MTP proposal layers do not enable this target-only contract.
     const auto row_bytes = heads * dimension * sizeof(Bf16);
     for (std::size_t i = 0; i < queries; ++i)
-      Attention(static_cast<const std::byte*>(query) + i * row_bytes,
-                key, value, static_cast<std::byte*>(output) + i * row_bytes,
-                1, start + i + 1, heads, key_heads, dimension, scale, true,
+      Attention(static_cast<const std::byte*>(query) + i * row_bytes, key,
+                value, static_cast<std::byte*>(output) + i * row_bytes, 1,
+                start + i + 1, heads, key_heads, dimension, scale, true,
                 start + i, stream, true, false);
     return;
   }

@@ -24,7 +24,7 @@ the served/model ID for Vision retains its dot: `granite-vision-5.0-4b`.
 ```sh
 nix build
 ./result/bin/gufo diagnose --section extensions --json
-./result/bin/gufo serve llm --model /absolute/local/docling-snapshot --speculative mtp
+./result/bin/gufo serve llm --model /absolute/local/docling-snapshot --context 32768 --speculative mtp
 ```
 
 This builds the module using Gufo's own installer and exact release SDK. Nix
@@ -32,6 +32,13 @@ fetches pinned Cargo sources and hash-pinned AMD distribution wheels for
 standalone AOTriton and MIOpen. It extracts native headers/libraries,
 `gfx115x` attention images, `gfx1151` convolution kernels and their notices. The result retains the
 dependency closure. No host configuration or model weights are changed.
+
+Both providers recommend greedy decoding; explicit server and request sampling
+controls still take precedence. Docling uses MTP when you pass `--speculative
+mtp`; Vision uses `--speculative off`. Whole-prompt target prefill preserves the
+pinned reference's numerical dispatch. Complete unchanged prompts can be reused;
+longer or edited prompts start fresh. See the qualification notes for tested
+contexts, cache modes and remaining limits.
 
 ## Install into an existing Gufo
 

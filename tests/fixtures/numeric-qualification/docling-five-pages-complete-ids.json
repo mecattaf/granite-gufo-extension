@@ -1,0 +1,260 @@
+{
+  "schema": "granite.docling-complete-ids.v1",
+  "qualification_build": {
+    "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+    "source_revision": "b7a099a6ec4e4ca8d18051d9531188e3d542a36e",
+    "staged_source_files_sha256_at_capture": {
+      "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+      "src/granite/image.hpp": "9e1687ae929320ae73b84077e8184f6d8ec2c1c9c615999dd7b08227f0814c5f",
+      "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
+      "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
+      "src/granite/mtp.hip": "90bcdb6c34fb380e231c39e19e7a9fbd8c26853eb8e61e91096d583147881073",
+      "src/granite/mtp.hpp": "166b43133b44226ec41b0056129af016557365c40cbd8207991124a03eb38d4e",
+      "src/granite/native_ops.hip": "2b2925199e1f75fee49d4826bb570afc2c481275ea5d0f5debe5601a9a743091",
+      "src/granite/native_ops.hpp": "9402d3e2d93b46d3668623c180250ff936fed879c20771b2151731716399299e",
+      "src/granite/patch_convolution.cpp": "46981d67e805bf75984941e01a43230731300dede5f8114d0f0d7b6f6c2ef8ab",
+      "src/granite/patch_convolution.hpp": "1e1779801d1d0cf03186449e178cbddabfa452d9166d5181f2b6b82b1c888c15",
+      "src/granite/provider.cpp": "41a913a25a6740c85ee732cc6ff6166ca927ae3d98b61745f89bf4d79cfaf52b",
+      "src/granite/runner.cpp": "6dc96ab4fca3beb9cec807fed9c84cbe937265878c1b62bd4b954d61f77da794",
+      "src/granite/runner.hpp": "07167ea7cffb00538af06f76c4fa4f2fd215f7d247527365ecba05150c3eced7",
+      "src/granite/session.cpp": "ba6c5b51a7bd4b62da5cdbcbbd663b9cfd725907fe39002ea8cba580d8bd6a8e",
+      "src/granite/session.hpp": "3c0bb6b479c212a51facba3b7db1566f66e9ef8d04b85ddcdf3691deade1ceac",
+      "src/granite/tensor.hpp": "5b497d9cd050c99f2957baa8ddd33744aba4dcfa48382b48012cafb18b6a6837",
+      "src/granite/text.hip": "395a57cea656f479531936375ab134be6d54773bbf126867bfa934a3bb955b62",
+      "src/granite/text.hpp": "c1356c2f23f2fcfe66d731b62a34bd8765b7c4b76d4ed17a249cfaefa8d7eb6c",
+      "src/granite/text_internal.hpp": "697fba796c7951178f49b6077a080d5b361a71e2f8036bfc14949151f97e83e9",
+      "src/granite/tokenizer.cpp": "fb1518924f11a5e2fdabed2f673293c0c87ffcc17c35ad8d5a8f0e25336547bc",
+      "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
+      "src/granite/tokenizer_bridge.h": "eff69ddd9f4ea653790fd147cc465cc17366a406a303863e86f64a10491cde39",
+      "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+      "src/granite/vision.hpp": "bd5bbb01b63e2cbfd83752c122d25a52a9533ff8bba7b43329399fd253635f10"
+    },
+    "source_dirty": true,
+    "host_release": "v0.39.0",
+    "host_revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "api": "0.3.65",
+    "model_revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+    "dtype": "BF16",
+    "prompt": "<doclang>",
+    "max_new_tokens": 16384,
+    "batch": 1,
+    "native_logprobs": 1,
+    "native_scheduling": "whole target prompt; draft Commit <=256 rows; tied head alias; complete original-prompt retries only",
+    "teacher": "pinned Torch 2.13.0+rocm10.1.0, Transformers 5.23.0, ordinary full-prompt SDPA greedy generation",
+    "trial": "Torch vector4 MeanOps RMS with exact global FP64 rsqrt then FP32 round; canonical row1 RMS+attention for target verification; batched projections and FFN unchanged"
+  },
+  "oracle_versions": {
+    "python": "3.13.14",
+    "transformers": "5.23.0",
+    "tokenizers": "0.23.1",
+    "torch": "2.13.0+rocm10.1.0",
+    "hip": "7.16.26385",
+    "pillow": "12.3.0",
+    "numpy": "2.5.1"
+  },
+  "correctness_probe_only": "logprobs enabled to capture actual EOS ID; timings are not headline benchmarks",
+  "total_teacher_tokens_per_mode": 7092,
+  "all_complete_ids_and_eos_equal": true,
+  "pages": [
+    {
+      "page": 1,
+      "image": [
+        {
+          "path": "/tmp/gufo-ibm-inputs/p1-regression.png",
+          "sha256": "5b52152482bb05e2e5c1a6d71908714eb48413444b11796a623be55ba6392132",
+          "size": [
+            1182,
+            1536
+          ]
+        }
+      ],
+      "input_tokens": 3368,
+      "input_ids_sha256_le_u32": "0cb93f293e1fb47ecd309016fc4fbe0b5127fee43e1b463d00aa39623699eeb4",
+      "generated_tokens_including_eos": 1391,
+      "teacher_ids_sha256_le_u32": "0cc341498d3763a6e95543733805e346ffbf6b841402bc8adf455fd3717a9a13",
+      "native_ar_mtp_equal": true,
+      "cases": {
+        "ar": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "0cc341498d3763a6e95543733805e346ffbf6b841402bc8adf455fd3717a9a13",
+          "draft_tokens": 0,
+          "draft_accepted_tokens": 0
+        },
+        "mtp": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "0cc341498d3763a6e95543733805e346ffbf6b841402bc8adf455fd3717a9a13",
+          "draft_tokens": 1113,
+          "draft_accepted_tokens": 1019
+        }
+      }
+    },
+    {
+      "page": 2,
+      "image": [
+        {
+          "path": "/tmp/gufo-ibm-inputs/p2-factor.png",
+          "sha256": "d6d36d7f6f9e3f502deadc401ceaeb970fd991f399e8f0f406701c786c3bd013",
+          "size": [
+            1261,
+            1711
+          ]
+        }
+      ],
+      "input_tokens": 3368,
+      "input_ids_sha256_le_u32": "0cb93f293e1fb47ecd309016fc4fbe0b5127fee43e1b463d00aa39623699eeb4",
+      "generated_tokens_including_eos": 1779,
+      "teacher_ids_sha256_le_u32": "85fe1a4ff81005cd6b8d2b46659f60b92eaa0d418b7d258e8f6247cd36397393",
+      "native_ar_mtp_equal": true,
+      "cases": {
+        "ar": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "85fe1a4ff81005cd6b8d2b46659f60b92eaa0d418b7d258e8f6247cd36397393",
+          "draft_tokens": 0,
+          "draft_accepted_tokens": 0
+        },
+        "mtp": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "85fe1a4ff81005cd6b8d2b46659f60b92eaa0d418b7d258e8f6247cd36397393",
+          "draft_tokens": 1371,
+          "draft_accepted_tokens": 1321
+        }
+      }
+    },
+    {
+      "page": 3,
+      "image": [
+        {
+          "path": "/tmp/gufo-ibm-inputs/p3-triangular.png",
+          "sha256": "875ad37098135c39e264db7518ee6aedcdf3cb9f7f62059c4feab597d190dd5c",
+          "size": [
+            1182,
+            1536
+          ]
+        }
+      ],
+      "input_tokens": 3368,
+      "input_ids_sha256_le_u32": "0cb93f293e1fb47ecd309016fc4fbe0b5127fee43e1b463d00aa39623699eeb4",
+      "generated_tokens_including_eos": 1031,
+      "teacher_ids_sha256_le_u32": "2a25f7510d44755e4c3b806161dd3bf396ec2bd3de5f782be78765f0b80fa3ea",
+      "native_ar_mtp_equal": true,
+      "cases": {
+        "ar": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "2a25f7510d44755e4c3b806161dd3bf396ec2bd3de5f782be78765f0b80fa3ea",
+          "draft_tokens": 0,
+          "draft_accepted_tokens": 0
+        },
+        "mtp": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "2a25f7510d44755e4c3b806161dd3bf396ec2bd3de5f782be78765f0b80fa3ea",
+          "draft_tokens": 840,
+          "draft_accepted_tokens": 750
+        }
+      }
+    },
+    {
+      "page": 4,
+      "image": [
+        {
+          "path": "/tmp/gufo-ibm-inputs/p4-ranking.png",
+          "sha256": "f4fbd49210f34424504458194edf1d57cfa7d0cfd2db49d8fcaa69542f245d09",
+          "size": [
+            1275,
+            1650
+          ]
+        }
+      ],
+      "input_tokens": 3368,
+      "input_ids_sha256_le_u32": "0cb93f293e1fb47ecd309016fc4fbe0b5127fee43e1b463d00aa39623699eeb4",
+      "generated_tokens_including_eos": 991,
+      "teacher_ids_sha256_le_u32": "7c38463b68967938e2f00c20fdce6b21f267e57f92b10460ff4f2cc7e28c950b",
+      "native_ar_mtp_equal": true,
+      "cases": {
+        "ar": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "7c38463b68967938e2f00c20fdce6b21f267e57f92b10460ff4f2cc7e28c950b",
+          "draft_tokens": 0,
+          "draft_accepted_tokens": 0
+        },
+        "mtp": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "7c38463b68967938e2f00c20fdce6b21f267e57f92b10460ff4f2cc7e28c950b",
+          "draft_tokens": 789,
+          "draft_accepted_tokens": 727
+        }
+      }
+    },
+    {
+      "page": 5,
+      "image": [
+        {
+          "path": "/tmp/gufo-ibm-inputs/p5-panels.png",
+          "sha256": "80fcd71e5ffa28ec26542bc8c4effba97ed42e23fb6c3cf1c009125d887108f7",
+          "size": [
+            1275,
+            1834
+          ]
+        }
+      ],
+      "input_tokens": 1819,
+      "input_ids_sha256_le_u32": "8a601348fb1c34d004e1ca0cac071214d6670a8d68ecb2367b2a28c5afd9d4dd",
+      "generated_tokens_including_eos": 1900,
+      "teacher_ids_sha256_le_u32": "3114b4ea1177f2adbcb06ff5d5f8f321f495c29776f6181f000db3ec9b1ab7b7",
+      "native_ar_mtp_equal": true,
+      "cases": {
+        "ar": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "3114b4ea1177f2adbcb06ff5d5f8f321f495c29776f6181f000db3ec9b1ab7b7",
+          "draft_tokens": 0,
+          "draft_accepted_tokens": 0
+        },
+        "mtp": {
+          "status": "complete",
+          "finish": "eos",
+          "input_ids_equal": true,
+          "generated_ids_equal": true,
+          "actual_eos_equal": true,
+          "generated_ids_sha256_le_u32": "3114b4ea1177f2adbcb06ff5d5f8f321f495c29776f6181f000db3ec9b1ab7b7",
+          "draft_tokens": 1512,
+          "draft_accepted_tokens": 1395
+        }
+      }
+    }
+  ]
+}

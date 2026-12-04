@@ -1,0 +1,26 @@
+{
+  "source": "c11b5b886a10a00f925f74133d38b3505e67ccd9",
+  "native_option": {
+    "AOTRITON_FLASH_BLOCK_DMODEL": "64,80,128"
+  },
+  "actual_model_head_dimensions": [
+    64,
+    72,
+    128
+  ],
+  "unchanged_shim_mapping": {
+    "64": 64,
+    "72": 80,
+    "128": 128
+  },
+  "full_forward_variants": 6010,
+  "retained_forward_variants": 1784,
+  "retained_functional_zip_entries": 108,
+  "original_retained_functional_zip_entries": 108,
+  "same_functional_entry_names": true,
+  "same_hsaco_entry_names_and_files": true,
+  "same_compiler_signatures_and_tuning": true,
+  "all_retained_forward_commands": true,
+  "backward_commands": {},
+  "note": "CPU metadata/Ninja closure proof only. No kernel compiled or executed; source numerical qualification remains required."
+}

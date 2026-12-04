@@ -21,12 +21,9 @@ miopen.overrideAttrs (old: {
   buildInputs = lib.filter
     (input: (input.pname or "") != "rocmlir-rock") old.buildInputs;
   cmakeFlags = old.cmakeFlags ++ [ (lib.cmakeBool "MIOPEN_USE_MLIR" false) ];
-  # Four jobs is the limit for the shared Strix build host.  Retain the native
-  # flags, including CK, rocBLAS, hipBLASLt, HIPRTC, COMGR and RNE bfloat16.
+  # Retain the native flags, including CK, rocBLAS, hipBLASLt, HIPRTC, COMGR
+  # and RNE bfloat16. Nix's --cores selects build parallelism.
   enableParallelBuilding = true;
-  preBuild = (old.preBuild or "") + ''
-    export NIX_BUILD_CORES=4
-  '';
   postInstall = (old.postInstall or "") + ''
     mkdir -p "$out/lib/pkgconfig" "$out/share/licenses/granite-miopen"
     cp ../LICENSE.md "$out/share/licenses/granite-miopen/"

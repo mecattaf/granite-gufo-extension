@@ -50,9 +50,11 @@ void LayerNorm(const void* input, const void* weight, const void* bias,
                void* output, std::size_t rows, std::size_t width, float epsilon,
                hipStream_t stream);
 // Granite rounds normalized values before multiplying the BF16 norm weight.
+// canonical_single_query reproduces row=1 mean geometry independently for
+// every row, as required by grouped target verification and AR batches.
 void RmsNorm(const void* input, const void* weight, void* output,
              std::size_t rows, std::size_t width, float epsilon,
-             hipStream_t stream);
+             hipStream_t stream, bool canonical_single_query = false);
 void Gelu(const void* input, void* output, std::size_t count,
           bool tanh_approximation, hipStream_t stream);
 void SwiGlu(const void* gate, const void* up, void* output, std::size_t count,

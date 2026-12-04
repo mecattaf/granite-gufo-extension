@@ -177,3 +177,16 @@ workflow guides baseline, correctness and remeasurement, but its stable
 inference integrations are vLLM/SGLang/Atom, not Gufo or Loom. No Magpie CLI
 was installed on the two hosts during this preparation; these measurements
 reuse the exact Gufo serving benchmark and legacy native timers.
+
+## Visual result requested by Tom
+
+After qualification and matched measurements, publish one minimal static HTML
+report through the NAS's existing Tailscale Serve facility. Keep Docling and
+Vision separate. Show complete-page latency and throughput bars, measured
+relative gains, and quality/EOS results beside each candidate. Include native
+baseline versus accepted optimizations, Docling AR versus MTP, the retained
+overnight runners, and standalone versus Gufo-hosted Loom. Mark BF16 and
+Q4_K_M/F16 explicitly; a precision change is not an equal-precision engine gain.
+Link downloadable machine-readable measurements and concise methodology.
+Never render source-reported or unrun numbers as local measured improvements.
+Keep private paper images, text and generated token sequences out of the report.

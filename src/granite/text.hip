@@ -156,7 +156,7 @@ TextOutput TextDecoder::Forward(
       after_layer(i);
   }
   native::RmsNorm(s.state.data(), s.final_norm.data(), s.normalized.data(),
-                  rows, c.hidden, c.epsilon, stream);
+                  rows, c.hidden, c.epsilon, stream, start > 0 && rows <= 4);
   const auto* projected =
       static_cast<const std::uint16_t*>(s.normalized.data());
   if (!all_logits)

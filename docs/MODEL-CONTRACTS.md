@@ -20,6 +20,25 @@ expression can alter generation. BLASLt versus rocBLAS and efficient SDPA
 versus math SDPA are observable choices. Preserve the actual pinned teacher;
 do not replace its golden outputs with those of a convenient backend.
 
+Pinned Torch's RMS implementation is sensitive to its row geometry and
+reduction order. Match its vector4 loads, four accumulators, shared-memory
+halving and ROCm shuffle-down order. Target verification rows use the same
+single-query geometry as ordinary decode; prefill retains its actual row
+count. The global `::rsqrt` call in this exact HIP SDK selects the FP64
+overload, then rounds the inverse to FP32. Replacing it with `rsqrtf` changes
+the real page-5 inverse from `0x3e3ab011` to `0x3e3ab010` and flips seven BF16
+outputs in that row even though its mean was already exact. Compute this
+inverse once per row. Preserve this pinned behavior rather than generalizing
+the observation to other compiler or Torch versions.
+
+Likewise, four target verification queries with an explicit attention bias
+do not reproduce separate Q1 no-bias attention at a real bounding-box tie.
+Verification keeps independent Q1 attention while batching projections and
+FFN work. Splitting target prefill at 256 tokens changes another complete
+page. The provider therefore advertises native whole-prompt scheduling and
+only reuses the unchanged original-prompt checkpoint. These restrictions are
+based on observed full-output differences; longer/edited prefixes start cold.
+
 ## Docling vision and MTP
 
 The 2B model uses a 27-layer SigLIP-like encoder, width 1152, FF4304, 16

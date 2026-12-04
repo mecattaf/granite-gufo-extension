@@ -103,6 +103,7 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
                   hipStream_t stream, const TextObserver& observer = {},
                   std::string_view prefix = {},
                   bool target_verification = false) {
+  const bool canonical_norm = target_verification && start > 0 && rows <= 4;
   const auto observe = [&](std::string_view stage, const void* values,
                            std::size_t width) {
     if (observer)
@@ -110,7 +111,7 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
                width);
   };
   native::RmsNorm(state, w.input_norm.data(), s.norm.data(), rows, c.hidden,
-                  c.epsilon, stream);
+                  c.epsilon, stream, canonical_norm);
   observe("norm1", s.norm.data(), c.hidden);
   blas.Linear(s.norm.data(), w.query.data(), s.query.data(), rows,
               c.query_heads * c.head_dim, c.hidden, stream);
@@ -123,6 +124,8 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
   observe("value", s.value.data(), c.key_heads * c.head_dim);
   native::Rope(s.query.data(), s.key.data(), rows, c.query_heads, c.key_heads,
                c.head_dim, start, frequencies, stream);
+  observe("query.rope", s.query.data(), c.query_heads * c.head_dim);
+  observe("key.rope", s.key.data(), c.key_heads * c.head_dim);
   native::WriteKv(s.key.data(), s.value.data(), cache.key, cache.value, rows,
                   c.key_heads * c.head_dim, start, stream);
   blas.Attention(s.query.data(), cache.key, cache.value, s.attention.data(),
@@ -137,7 +140,7 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
               stream);
   observe("mid", state, c.hidden);
   native::RmsNorm(state, w.post_norm.data(), s.norm.data(), rows, c.hidden,
-                  c.epsilon, stream);
+                  c.epsilon, stream, canonical_norm);
   observe("norm2", s.norm.data(), c.hidden);
   blas.Linear(s.norm.data(), w.gate.data(), s.gate.data(), rows, c.intermediate,
               c.hidden, stream);

@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/pytorch/pytorch",
+  "revision": "a8ec1f47c5b233927bf23f5cd8f68db3475af226",
+  "teacher": "torch 2.13.0+rocm10.1.0",
+  "adapted_sources": [
+    "aten/src/ATen/native/cuda/layer_norm_kernel.cu",
+    "aten/src/ATen/native/cuda/Reduce.cuh",
+    "aten/src/ATen/native/cuda/ReduceMomentKernel.cu",
+    "aten/src/ATen/native/cuda/UnaryOpsKernel.cu",
+    "aten/src/ATen/native/SharedReduceOps.h"
+  ],
+  "implementation": "src/granite/native_ops.hip: Welford LayerNorm, Granite RMS vector4 MeanOps reduction and canonical per-query reduction geometry",
+  "license_notice": "third_party/pytorch-LICENSE"
+}

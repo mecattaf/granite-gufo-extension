@@ -27,7 +27,10 @@ let
       pname = "granite-aotriton-${if images then "images" else "shim"}-source";
       version = "0.14.50";
       src = if images then imageSource else shimSource;
-      patches = lib.optionals images [ ./aotriton-targeted-backends.patch ];
+      patches = lib.optionals images [
+        ./aotriton-targeted-backends.patch
+        ./aotriton-forward-target.patch
+      ];
       nativeBuildInputs = [
         cmake ninja pkg-config (if images then imagePython else codegenPython)
       ];
@@ -42,6 +45,11 @@ let
         ROCM_PATH = "${hipRuntime}";
         PIP_NO_INDEX = "1";
         TRITON_STORE_BINARY_ONLY = "1";
+      } // lib.optionalAttrs images {
+        # The unchanged reference shim rounds the three actual model head
+        # sizes 64/72/128 to 64/80/128. Preserve every original variant within
+        # those heads, including its archive key and tuning/compiler settings.
+        AOTRITON_FLASH_BLOCK_DMODEL = "64,80,128";
       };
       postPatch = ''
         # All Python build inputs are declared in the Nix interpreter.  Pip's
@@ -59,7 +67,6 @@ let
         (lib.cmakeBool "AOTRITON_TERMINATE_WHEN_GPU_BUILD_TIMEOUT" true)
         "-DAOTRITON_TARGET_ARCH=gfx1151"
         "-DAOTRITON_OVERRIDE_TARGET_GPUS=gfx1151_mod0"
-        "-DAOTRITON_GPU_BUILD_TIMEOUT=0"
         "-DCMAKE_INSTALL_LIBDIR=lib"
         "-DCMAKE_INSTALL_INCLUDEDIR=include"
       ];
@@ -68,10 +75,24 @@ let
         export TRITON_HOME="$TMPDIR/triton"
         cmakeFlagsArray+=("-DVENV_DIR=$PWD/build/venv")
       '';
-      # The upstream install target owns image compilation and packaging.  It
-      # must never accept a timeout or failed kernel as an empty image.
+      # Use the upstream exact forward-ZIP target and signature generator.
+      # Its manifest includes every original applicable forward variant; the
+      # dependency patch replaces global training barriers with the HSACO and
+      # AKS2 inputs already declared by those rules.  No compiler timeout or
+      # failed kernel may be accepted as an empty image.
       dontBuild = true;
-      installPhase = ''
+      installPhase = if images then ''
+        runHook preInstall
+        ninja -j"$NIX_BUILD_CORES" \
+          v3src/aotriton.images/amd-gfx115x/flash/attn_fwd.zip \
+          v3src/__signature__.json
+        mkdir -p "$out/lib/aotriton.images/amd-gfx115x/flash"
+        cp v3src/aotriton.images/amd-gfx115x/flash/attn_fwd.zip \
+          "$out/lib/aotriton.images/amd-gfx115x/flash/"
+        cp v3src/__signature__.json \
+          "$out/lib/aotriton.images/amd-gfx115x/__signature__"
+        runHook postInstall
+      '' else ''
         runHook preInstall
         ninja -j"$NIX_BUILD_CORES" install
         runHook postInstall

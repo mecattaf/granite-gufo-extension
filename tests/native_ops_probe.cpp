@@ -74,7 +74,8 @@ int main(int argc, char** argv) {
                       nullptr);
           granite::native::Check(hipDeviceSynchronize(), "complete projection");
         }
-      } else if (operation == "rms" || operation == "norm") {
+      } else if (operation == "rms" || operation == "rms_single" ||
+                 operation == "norm") {
         std::size_t rows, width;
         float epsilon;
         specification >> rows >> width >> epsilon;
@@ -88,7 +89,8 @@ int main(int argc, char** argv) {
           granite::native::Check(hipDeviceSynchronize(), "complete LayerNorm");
         } else {
           granite::native::RmsNorm(input.data(), weight.data(), output.data(),
-                                   rows, width, epsilon, nullptr);
+                                   rows, width, epsilon, nullptr,
+                                   operation == "rms_single");
           granite::native::Check(hipDeviceSynchronize(), "complete RMSNorm");
         }
       } else if (operation == "gelu") {

@@ -1,0 +1,17 @@
+{
+  "aotriton_image_source": "c11b5b886a10a00f925f74133d38b3505e67ccd9",
+  "targets": [
+    "v3src/aotriton.images/amd-gfx115x/flash/attn_fwd.zip",
+    "v3src/__signature__.json"
+  ],
+  "all_kernel_rules": 20147,
+  "full_forward_manifest_rules": 6010,
+  "selected_forward_compiler_commands": 6010,
+  "selected_other_kernel_commands": {},
+  "missing_forward_paths": 0,
+  "extra_forward_paths": 0,
+  "all_forward_variants_retained": true,
+  "fly_compile_rules": 0,
+  "affine_cluster_rules": 0,
+  "note": "CPU metadata/Ninja closure inspection only, existing reference Triton used only for configure import check; no GPU kernel compiled or executed. Source-compiler numeric qualification remains required."
+}

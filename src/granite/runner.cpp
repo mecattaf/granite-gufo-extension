@@ -183,16 +183,20 @@ public:
   }
 
   e::TextRunnerDescriptor Descriptor() const override {
-    return {.model_id = std::string(ModelId(files_->kind())),
-            .state_abi = "granite-bf16-whole-prompt-v1",
-            .max_context = static_cast<std::uint32_t>(context_),
-            .capabilities = {.supports_vision = true,
-                             .incremental_prefill = false,
-                             .final_token_advance_required = true,
-                             .incremental_text_is_exact = true,
-                             .multi_token_decode = mtp_ != nullptr,
-                             .prefill_alignment = context_},
-            .scheduling = {context_, 1, 1}};
+    s::TextSamplingValues greedy;
+    greedy.temperature = 0.F;
+    return {
+        .model_id = std::string(ModelId(files_->kind())),
+        .state_abi = "granite-bf16-whole-prompt-v1",
+        .max_context = static_cast<std::uint32_t>(context_),
+        .capabilities = {.supports_vision = true,
+                         .incremental_prefill = false,
+                         .final_token_advance_required = true,
+                         .incremental_text_is_exact = true,
+                         .multi_token_decode = mtp_ != nullptr,
+                         .prefill_alignment = context_},
+        .sampling_defaults = s::TextSamplingDefaults{greedy, greedy, greedy},
+        .scheduling = {context_, 1, 1}};
   }
   e::TextRunnerResourceClaim ResourceClaim() const override {
     const auto state =

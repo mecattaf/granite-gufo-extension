@@ -25,6 +25,23 @@ outputs. The final library and images share one directory because upstream
 locates the images relative to the loaded native library. Python, Triton and
 LLVM are build inputs; inference does not call Torch, Python or a compiler.
 
+The image derivation selects upstream's exact `attn_fwd.zip` Ninja output and
+`__signature__.json` generator. Its two dependency-edge corrections replace
+global training-kernel barriers with the HSACO and AKS2 input lists those same
+upstream rules already contain. This avoids compiling backward images or a
+second unused C++ library. The native `AOTRITON_FLASH_BLOCK_DMODEL=64,80,128`
+option selects the image heads needed by these exact model configurations: the
+unchanged reference shim maps the actual head sizes 64/72/128 to 64/80/128.
+The generated Ninja closure must contain no backward compiler commands.
+
+For all 108 retained forward functionals, the metadata proof checks their exact
+ZIP entry names, HSACO names/files, compiler signatures and tuning settings
+against the corresponding full original manifest. All 1784 applicable compiler
+commands are retained, versus 6010 forward or 20147 total commands in the full
+build. The native library retains its original full head-size axis. BF16 and
+F16 stay enabled; collapsing a type axis to one choice can change the persisted
+signature grammar and is not an equivalent configuration.
+
 The target is `gfx1151_mod0`, with BF16/F16 image support and no FP32 image
 support. The pinned source predicates exclude FlyDSL kernels on this target
 (they serve gfx950/gfx1201) and AITER kernels (gfx942/gfx950). The packaging
@@ -54,7 +71,8 @@ This avoids accidentally validating a kernel or Find record cached by a local
 wheel control. Keep the package's system performance data enabled. Do not delete
 or change the live user's cache.
 
-Source builds run on `strix-coordinator`, with one build job and at most four
-compiler jobs. Check free space on `/nix` before each Nix build. Numeric GPU
+Source builds run on `strix-coordinator`, with one build job and up to twelve
+compiler jobs after a RAM/disk check, leaving room for GPU model tests. Check
+free space on `/nix` before each Nix build. Numeric GPU
 checks additionally require an idle Gufo `/running` response, the team GPU
 lease, and the target's `runtime-test --allow-gpu /dev/dri/renderD128` isolation.

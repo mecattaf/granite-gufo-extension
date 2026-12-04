@@ -90,6 +90,12 @@ if(TARGET granite_runner_probe)
     "${GUFO_EXTENSION_BUILD_ROOT}/src")
 endif()
 
+gufo_extension_target(
+  NAME granite_decode_probe
+  SOURCES tools/decode_probe.cpp
+  LINK_LIBRARIES gufo_ext_runtime gufo_ext_core
+)
+
 install(FILES
   "${GUFO_EXTENSION_BUILD_ROOT}/LICENSE"
   "${GUFO_EXTENSION_BUILD_ROOT}/THIRD_PARTY_NOTICES.md"
