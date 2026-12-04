@@ -5,7 +5,9 @@ The native extension and Gufo-hosted Loom measurements below use **Gufo
 module is `2076ca58696d14b0cf38f71fff877b9a3ad6e648cb1eac57491e48ad68918d57`.
 The retained overnight Transformers runner and standalone Loom controls keep
 their original versions; they are not relabeled as Gufo implementations.
-Separate memory diagnostics and final installed-artifact checks remain pending.
+Four separate memory diagnostics are complete below. Final installed-artifact
+verification is bound to the exact tagged commit by the release-attached
+`installation-verification.json`; this source snapshot does not claim it has run.
 The [aggregate measurements and checksums](../reports/benchmark-controls-gufo-0.40.json)
 retain all seven primary controls and seven single-case controls without paper
 outputs or token sequences.
@@ -110,6 +112,37 @@ The standalone C4 and Gufo C8 rows have different capacity settings and do
 not isolate integration overhead. A standalone 0.3 original-four-row attempt
 at logical C8 stalled before inference and remains a failed control, not a
 throughput result.
+
+## Separate memory diagnostics
+
+Four fresh diagnostics use the unchanged native HIP sampler at 250 ms, the
+same full-eight corpora and cache-off settings. All eight requests stop below
+the limit in each run, and all four outer commands and owned servers exit
+zero. Native BF16 outputs match all references; the Q4 run retains its known
+five-of-eight reference hashes and reviewed p3 output. These runs are marked
+`timing_qualified: false` and provide no headline timing result.
+
+| Pipeline | Device-global idle before server | Ready before requests | Sampled peak during requests |
+| --- | ---: | ---: | ---: |
+| Docling BF16 AR | 6.38 GiB | 19.31 GiB | 25.53 GiB |
+| Docling BF16 MTP | 6.38 GiB | 19.63 GiB | 26.48 GiB |
+| Vision BF16 AR | 6.38 GiB | 26.11 GiB | 32.61 GiB |
+| Vision Gufo/Loom 0.3 Q4_K_M/F16 | 6.38 GiB | 29.14 GiB | 30.99 GiB |
+
+HIP reports device-global total-minus-free memory on this UMA system. These
+figures include existing allocations, runtime pools, KV and scratch; they are
+not model weight VRAM or per-process RSS. Different pipelines reserve memory
+differently, so the peaks do not isolate quantization's weight-memory saving.
+A 250 ms sampled peak can miss shorter transients. The MTP diagnostic retains
+an intervening host-observation gap: quiet pre/post checks pass, but continuous
+monitoring is not claimed.
+
+The initial attempt failed before model startup because its Python/glibc
+could not load the HIP/LLVM closure. That failed attempt remains preserved.
+Using the already-realized matching Python 3.14.8 resolves the ABI mismatch;
+all four memory-v2 runs now complete with the native helper unchanged. Final
+run/pages/fingerprint/outer-exit receipts are retained separately from timed
+performance records.
 
 ## Controlled batching improvement on Gufo 0.39
 

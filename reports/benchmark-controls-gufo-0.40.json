@@ -1,6 +1,6 @@
 {
   "schema": "granite.current-measured-controls.v1",
-  "status": "completed_timings_private_review_memory_pending",
+  "status": "completed_timings_and_separate_memory_diagnostics",
   "date": "2026-12-04",
   "gufo_version": "0.40.0",
   "gufo_revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
@@ -1011,17 +1011,188 @@
     "Unqualified hybrid-MTP candidate excluded. Historical Gufo 0.39 capacity 4/8 factors remain separate supporting history, not cross-release speedups."
   ],
   "memory": {
-    "status": "pending",
-    "first_attempt": "diagnostic loader/libc mismatch before native server startup",
-    "other_three_jobs": "unrun",
-    "idle_GiB": null,
-    "peak_GiB": null,
-    "weight_sizes_are_not_served_memory": true
+    "status": "complete",
+    "metric": "device-global HIP total-minus-free GiB",
+    "sampling_ms": 250,
+    "scope": "Separate exact served configurations; includes allocator/backing reservations and all HIP allocations. Not model-only VRAM, checkpoint size, RSS or Torch-allocated memory. Sampling can miss transient peaks.",
+    "diagnostics": [
+      {
+        "id": "gufo040-docling-ar-full8-memory-v2",
+        "model": "docling-2b",
+        "runtime": "native-gufo",
+        "precision": "BF16",
+        "mtp": false,
+        "timing_qualified": false,
+        "request_concurrency": 8,
+        "requests": 8,
+        "actual_stops": 8,
+        "sampling_ms": 250,
+        "metric": "device-global HIP total-minus-free GiB",
+        "values": {
+          "idle_before_server_gib": 6.381340026855469,
+          "ready_before_requests_gib": 19.314441680908203,
+          "peak_during_requests_gib": 25.532886505126953
+        },
+        "sources": {
+          "pages.json": {
+            "file": "pages.json",
+            "sha256": "7a147781840ac37850e05288b327593368cc3b5aa6d49550864ea2bc5e8d11dd"
+          },
+          "run.json": {
+            "file": "run.json",
+            "sha256": "f40ef6fe72d6cd6fcc43d9765456df26581e0b23cf6743b7d4b5b3aedb62c426"
+          },
+          "fingerprint.json": {
+            "file": "fingerprint.json",
+            "sha256": "b3e8f56b2e5282d9ff45ea340e5f604008c7be5d50bf02ddecaa0ee0524c17c9"
+          },
+          "outer-exit.json": {
+            "file": "outer-exit.json",
+            "sha256": "34a2f96c4de5eae7541137b6a96f0ecac2b9372d2fa89def8fb440fb09bd59d5"
+          }
+        },
+        "actual_outer_exit": 0,
+        "actual_native_exit": 0,
+        "HIP_library_sha256": "1f9a66477a8e079e11e9d70f3e2ce8d7c311a51340da70978068263c73b04890",
+        "monitoring_caveat": null,
+        "physical_width": [
+          8
+        ]
+      },
+      {
+        "id": "gufo040-docling-mtp-full8-memory-v2",
+        "model": "docling-2b",
+        "runtime": "native-gufo",
+        "precision": "BF16",
+        "mtp": true,
+        "timing_qualified": false,
+        "request_concurrency": 8,
+        "requests": 8,
+        "actual_stops": 8,
+        "sampling_ms": 250,
+        "metric": "device-global HIP total-minus-free GiB",
+        "values": {
+          "idle_before_server_gib": 6.381340026855469,
+          "ready_before_requests_gib": 19.634780883789062,
+          "peak_during_requests_gib": 26.47857666015625
+        },
+        "sources": {
+          "pages.json": {
+            "file": "pages.json",
+            "sha256": "f8063b78bdd1448f93f0dc43f24f23af54906d95747b9bd350e5beea42923065"
+          },
+          "run.json": {
+            "file": "run.json",
+            "sha256": "6c52791739859a1e6e3167172a980e3ed8a2ad08d03c31b9abdf60bffc31d05d"
+          },
+          "fingerprint.json": {
+            "file": "fingerprint.json",
+            "sha256": "27a4b634c963b3947ba597d19ea07081891419eafc86220579223cb31271627d"
+          },
+          "outer-exit.json": {
+            "file": "outer-exit.json",
+            "sha256": "9de52bcbd75150860bfe54174c68093d1361cfd940dd2540aeefc2d36fa29917"
+          }
+        },
+        "actual_outer_exit": 0,
+        "actual_native_exit": 0,
+        "HIP_library_sha256": "1f9a66477a8e079e11e9d70f3e2ce8d7c311a51340da70978068263c73b04890",
+        "monitoring_caveat": "No intervening host samples were captured during this completed MTP diagnostic; fresh quiet preflight and clean postflight only. No continuous-monitoring claim.",
+        "physical_width": [
+          1
+        ]
+      },
+      {
+        "id": "gufo040-vision-ar-full8-memory-v2",
+        "model": "vision-5.0-4b",
+        "runtime": "native-gufo",
+        "precision": "BF16",
+        "mtp": false,
+        "timing_qualified": false,
+        "request_concurrency": 8,
+        "requests": 8,
+        "actual_stops": 8,
+        "sampling_ms": 250,
+        "metric": "device-global HIP total-minus-free GiB",
+        "values": {
+          "idle_before_server_gib": 6.381340026855469,
+          "ready_before_requests_gib": 26.113155364990234,
+          "peak_during_requests_gib": 32.60712814331055
+        },
+        "sources": {
+          "pages.json": {
+            "file": "pages.json",
+            "sha256": "e7ca14ddf23f03d5a51f0075619d76594f399476a8e1f7851384f4f33613d638"
+          },
+          "run.json": {
+            "file": "run.json",
+            "sha256": "c7a2e911cb043b28924456c5074f7fc6e3fcfc8aa9778169ae4a6dd12fe4b089"
+          },
+          "fingerprint.json": {
+            "file": "fingerprint.json",
+            "sha256": "b4f4b199e8bcff04b86984e52418363a0d9003b300d9b2cbceaaa09d2f929b95"
+          },
+          "outer-exit.json": {
+            "file": "outer-exit.json",
+            "sha256": "a8ba69b3f5516f75e378a5e7a9c6de741699179cc6aa477b917d40236b0656fa"
+          }
+        },
+        "actual_outer_exit": 0,
+        "actual_native_exit": 0,
+        "HIP_library_sha256": "1f9a66477a8e079e11e9d70f3e2ce8d7c311a51340da70978068263c73b04890",
+        "monitoring_caveat": null,
+        "physical_width": [
+          8
+        ]
+      },
+      {
+        "id": "gufo040-loom03-configured8-memory-full8-c8-v2",
+        "model": "vision-5.0-4b",
+        "runtime": "loom-gufo",
+        "precision": "Q4_K_M/F16",
+        "mtp": false,
+        "timing_qualified": false,
+        "request_concurrency": 8,
+        "requests": 8,
+        "actual_stops": 8,
+        "sampling_ms": 250,
+        "metric": "device-global HIP total-minus-free GiB",
+        "values": {
+          "idle_before_server_gib": 6.381340026855469,
+          "ready_before_requests_gib": 29.138595581054688,
+          "peak_during_requests_gib": 30.98955535888672
+        },
+        "sources": {
+          "pages.json": {
+            "file": "pages.json",
+            "sha256": "65a90ad9bfc45c1f6142953b6d8c0e659f08e9a291cfa0cef5613fce8e4403d0"
+          },
+          "run.json": {
+            "file": "run.json",
+            "sha256": "93e806d7b2642d2c1400920dc0bed4a4cbb052689455c32ca544c87149ec6555"
+          },
+          "fingerprint.json": {
+            "file": "fingerprint.json",
+            "sha256": "b05033657b09b8aaa3f281118bbc8690682d9d1faa6c4101f7264a3264693469"
+          },
+          "outer-exit.json": {
+            "file": "outer-exit.json",
+            "sha256": "c6906459a5a7f6ff4a8f252158d40cf3c907eccf0842428cb1b61fdcc0b7dbd7"
+          }
+        },
+        "actual_outer_exit": 0,
+        "actual_native_exit": 0,
+        "HIP_library_sha256": "1f9a66477a8e079e11e9d70f3e2ce8d7c311a51340da70978068263c73b04890",
+        "monitoring_caveat": null,
+        "physical_width": "unknown"
+      }
+    ],
+    "earlier_failed_attempt": "preserved loader/libc mismatch before server startup, excluded; no old attempt relabeled"
   },
   "provenance": {
     "renderer_sha256": "d3c94b04bf62d963c0f41588f5a228c0875021c0c14e9177477b20260344447e",
-    "private_intake_proof_sha256": "a27ec8c8471228ede2de1585b925991f449d2bbc7016871fda84c980ef224d31",
-    "validated_measurements_sha256": "c24de287c4f4e3d71360983c301622577e148dce1d23a766f733cb75b8c25eea",
+    "private_intake_proof_sha256": "678387d0cd6ccb25aced2ada6a2854faff90f12f72796c980f70fc97f25f55fb",
+    "validated_measurements_sha256": "04903f39cf5aaa59ce4dc6fbcf14edebe0d618dfb75e006c3d5fcec6dd7d1e70",
     "reviewed_cells_sha256": "84487497be77de3436042c82603dbaf722eb7a2c3f7b8869292eabd468b5e48a",
     "p5_delimiter_review_sha256": "55ffe5798c398420bc22db87e27568c2b416fb69b660e29d1fe0f1f2343818b6"
   },

@@ -43,13 +43,13 @@ for batched AR. An MTP option is not a universal throughput improvement.
 | Additional experiment | Current decision |
 | --- | --- |
 | Hybrid MTP / ordinary AR batching, isolated 8d5e2da | CPU build only. The short probe and HTTP screen were not launched; no correctness, timing or acceptance claim. Not adopted into the validated baseline. |
-| Device-global memory diagnostics | First attempt failed before model startup because Python/glibc and HIP/LLVM ABIs differed. A compatible existing Python passes only the GPU-denied library-load smoke. All memory-v2 measurements remain unrun. |
+| Device-global memory diagnostics | The initial pre-startup Python/glibc–HIP/LLVM ABI failure is preserved. Matching existing Python 3.14.8 resolves it: all four memory-v2 runs complete with actual outer/native exits zero and unchanged 250 ms HIP helper. Device-global peaks are 25.53/26.48 GiB for Docling AR/MTP and 32.61/30.99 GiB for Vision BF16/Gufo-Loom Q4. Different runtime pools prevent interpreting these as weight VRAM. All are timingFalse; MTP retains its intervening host-observation gap. |
 
 Current Vision Q4 controls are faster but use unequal precision and a
 different pipeline. C1 p3 output hashes bind the reviewed 76 partial
 discrepancies versus 1 for BF16; both standalone C4 controls have separate
 matching captures with 77. A different hash alone is not a semantic error count.
-[Draft release notes](RELEASE-NOTES.md) retain the measured table and
+[Release notes](RELEASE-NOTES.md) retain the measured table and
 [status](STATUS.md) retains the source/exits and monitoring caveats, including
 the Vision C8 credit-interruption sampling gap and Gufo/Loom C1 pre/post-only
 coverage. No continuous monitoring claim or performance rerun erases that
@@ -60,3 +60,8 @@ was active. It guides dispatch experiments and is not an end-to-end speed claim.
 Keep raw failed/slower observations; do not widen quality tolerances or replace
 the teacher to accept an optimization. Details and immutable Loom references are
 in [LOOM-COMPARISON.md](LOOM-COMPARISON.md).
+
+Final native Git-URL installation and the two installed-artifact image smokes
+are recorded after source freeze in release-attached
+`installation-verification.json`, bound to the exact tagged commit. This
+source snapshot does not claim those checks have already run.

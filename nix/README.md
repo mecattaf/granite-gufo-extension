@@ -5,8 +5,12 @@ The current width8 source pins Gufo 0.40.0 and uses the qualified
 checks and full-eight AR/MTP measurements are complete; see the
 [0.40 build proof](../tests/fixtures/numeric-qualification/gufo040-build.json)
 and [HTTP proof](../tests/fixtures/serving-qualification/gufo040.json). The tested
-module has SHA-256 `2076ca58…`. Final installed-artifact checks and memory
-measurements remain pending. The source-built dependency outputs are identical
+module has SHA-256 `2076ca58…`. Four separate memory diagnostics pass with
+unchanged native HIP sampling; see [their device-global scope](../docs/BENCHMARKS.md#separate-memory-diagnostics).
+Final Git-URL installation and two installed-artifact image smokes are bound
+to the exact tagged commit by release-attached `installation-verification.json`;
+this source snapshot does not claim those checks have run. The source-built
+dependency outputs are identical
 to those in the retained Gufo 0.39 qualification, whose numerical proof remains
 versioned separately.
 
@@ -35,7 +39,8 @@ All source fetches have fixed NAR hashes. The current Gufo 0.40 pin retains the
 same native ROCm toolchain inputs and dependency derivations used by the
 versioned 0.39 source-library proof. See
 [`gufo040-migration-plan.json`](../reports/gufo040-migration-plan.json) for the
-source/output equality and pending installed-artifact checks.
+source/output equality and the final installation procedure. Its outcomes
+are recorded separately in the release-attached installation receipt.
 
 `aotriton-source.nix` builds the C++ library without images, separately builds
 the images with the exact source compiler, and assembles both source-built

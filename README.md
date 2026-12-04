@@ -16,8 +16,13 @@ using the models: a successful build is not a correctness or speed result.
 This candidate targets Gufo **0.40.0**, commit
 `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`, runtime extension API **0.3.67**.
 Its matching SDK/module build, 63 HTTP checks and complete eight-request
-benchmarks have passed. Final distribution checks and separate memory
-diagnostics remain pending in [STATUS.md](docs/STATUS.md). Retained Gufo
+benchmarks and four separate memory diagnostics have passed. The memory
+metric is device-global HIP usage, not model weight memory; see
+[scope and results](docs/BENCHMARKS.md#separate-memory-diagnostics). Final
+Git-URL installation and the two installed-artifact image smokes are recorded
+in a release-attached `installation-verification.json` bound to the exact
+tagged commit. This source snapshot does not claim those checks have run.
+Retained Gufo
 0.39.0 measurements keep their original provenance. The model arithmetic is
 unchanged.
 The manifest keeps its minimum source API at **0.3.65** because this migration

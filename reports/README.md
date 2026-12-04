@@ -10,7 +10,8 @@ It remains readable from `file://` and on narrow screens.
 [Current Gufo 0.40 measurements](benchmark-controls-gufo-0.40.json) retain
 seven full-corpus controls and seven difficult-case controls, their formats,
 actual exits and source checksums. The retained standalone and Transformers
-rows keep their own runtime versions. Memory diagnostics are still pending.
+rows keep their own runtime versions. Four separately qualified device-global
+HIP memory diagnostics and their source checksums are included.
 [Historical Gufo 0.39 controls](benchmark-controls-gufo-0.39.json) retain the
 matched capacity-4 versus capacity-8 comparison separately.
 

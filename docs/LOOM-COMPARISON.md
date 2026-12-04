@@ -82,17 +82,22 @@ private final-bound-queue-partial-v1.json index (SHA256
 ea5aa7dff9b8db1833a2a4c647f7ff487037096678ef97c94b70b3d732476cb8)
 binds actual exits and output-specific quality; see [STATUS.md](STATUS.md).
 
-Memory-v2 has not run. Its first predecessor attempt failed before model
-startup on a Python/glibc versus HIP/LLVM loader mismatch; a matching existing
-Python passes only a GPU-denied library-load smoke. No measured memory winner
-or whole-process cost is claimed. The isolated hybrid-MTP source 8d5e2da is
+All four memory-v2 diagnostics complete with actual outer/native exits zero.
+The sampled device-global HIP peaks are 25.53/26.48 GiB for Docling AR/MTP,
+32.61 GiB for native Vision BF16 and 30.99 GiB for Gufo/Loom Q4/F16, from
+6.38 GiB idle. These 250 ms samples include allocator/backing reservations;
+they do not isolate model weights, process RSS or quantization savings.
+The initial Python/glibc versus HIP/LLVM loader failure remains preserved;
+the matching existing Python resolves it for the four actual v2 runs. See
+[the memory table and observation limits](BENCHMARKS.md#separate-memory-diagnostics).
+The isolated hybrid-MTP source 8d5e2da is
 CPU-built only, unqualified and not adopted; its GPU screen was not launched.
 
 ## Exact sources and compatibility
 
 | Component | Pin or artifact |
 | --- | --- |
-| Current release target | `v0.40.0`, `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`; build/HTTP/page checks complete; memory pending |
+| Current release target | `v0.40.0`, `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`; build/HTTP/page and separate memory checks complete |
 | Current Gufo's Loom runtime source | hrx-system `e2c41a720363911c04606ce0f4417e2d55630352`, SDK 0.3.0 |
 | Historical measured Gufo release | `v0.39.0`, `ca42c1761cc900cd823961e58d9c02ee9bf86133` |
 | Historical Gufo's Loom runtime source | hrx-system `0cd370f2baaa0cfef47cc23007f1a109906f8a52`, SDK 0.2.0 |

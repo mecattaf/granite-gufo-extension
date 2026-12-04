@@ -4,8 +4,10 @@ Main integrates the combined engine with independent AR batching through
 eight rows and targets Gufo 0.40.0. The released SDK/module build, all 63
 affected HTTP checks and the completed native full-page AR/MTP measurements
 pass their recorded output and lifecycle guards. These results do not make a
-universal speed or semantic-accuracy claim. Separate memory measurements and
-final release checks remain pending; nothing is published yet.
+universal speed or semantic-accuracy claim. Four separate device-global HIP
+memory diagnostics also pass. Final distribution verification is recorded
+separately for the exact tagged commit, as described below; this source
+snapshot is not evidence of publication.
 
 The isolated hybrid-MTP experiment at 8d5e2da was CPU-built only. No candidate
 GPU probe or HTTP screen was launched. It is unqualified and not adopted; the
@@ -92,18 +94,25 @@ unknown.
 
 The final bound-queue index records ten passing jobs: one admission
 diagnostic and nine performance jobs. The three native C8 runs above are
-separate. Its first memory attempt fails before server startup because the
-sampler's inherited Python loader uses glibc 2.42 while HIP/LLVM needs 2.44.
-A matching, already-realized Python 3.14.8 passes a CDLL-only load smoke with
-GPU access denied; the native helper is unchanged. All four new memory-v2
-measurements remain unrun, so there is no measured device-global HIP memory
-comparison. This metric is distinct from process RSS or Torch allocator peaks.
+separate. The first memory attempt failed before server startup because the
+sampler's inherited Python loader used glibc 2.42 while HIP/LLVM needs 2.44.
+The retained failure is resolved for the four memory-v2 runs by using the
+matching, already-realized Python 3.14.8, after a GPU-denied CDLL-load smoke.
+The native 250 ms HIP helper is unchanged. All four diagnostics complete with
+actual outer/native exits zero and eight complete stops, with prompt cache off.
+Device-global request peaks are 25.53 GiB for Docling AR, 26.48 GiB for Docling
+MTP, 32.61 GiB for Vision BF16 and 30.99 GiB for Gufo/Loom Q4_K_M/F16. Each
+starts from 6.38 GiB idle. See [the ready/peak table and scope](BENCHMARKS.md#separate-memory-diagnostics).
+These are device-global HIP total-minus-free samples, not weight VRAM, process
+RSS or Torch allocator peaks; runtime allocators and reservations differ.
 
 Monitoring limitations are retained. The Vision C8 run has a manual-sampling
 gap during a credit interruption; its three cycles remain individually
 recorded, all outputs match, and actual outer/native exits are zero, but
-continuous quiet is not claimed. Gufo/Loom p3 C1 has only pre/post host
-samples. A proof transfer ended during the excluded Docling warmup before an
+continuous quiet is not claimed. The MTP memory diagnostic has quiet
+pre/post checks but no intervening host samples; its observation gap is
+retained, with no continuous-monitoring claim. Gufo/Loom p3 C1 has only pre/post
+host samples. A proof transfer ended during the excluded Docling warmup before an
 observation of zero completed rounds; its exact end timestamp and a historical
 raw-report checksum were not captured. The phase ordering and actual observed
 bound are retained without invented evidence. These records are distinct from
@@ -114,7 +123,7 @@ ea5aa7dff9b8db1833a2a4c647f7ff487037096678ef97c94b70b3d732476cb8,
 under /tmp/gufo-ibm-benchmark-run. It binds actual exits and output-specific
 quality captures; raw paper content and token sequences remain private.
 The [benchmark details](BENCHMARKS.md) retain separate current and historical
-labels. See [draft release notes](RELEASE-NOTES.md) for the current summary.
+labels. See [release notes](RELEASE-NOTES.md) for the current summary.
 
 ## Fixed targets
 
@@ -278,19 +287,17 @@ Measurements were made on 2026-12-04. Numerical and instrumented-probe
 timings remain correctness evidence; only the separately identified complete
 request/cycle measurements above are performance results.
 
-## Remaining release gates
+## Final distribution verification
 
-1. Complete the separate memory-v2 diagnostics with the proven compatible
-   interpreter when an explicitly available GPU window permits them. The
-   original failed attempt and three original unrun jobs remain preserved.
-2. Finish required conformance and clean installation/closure checks for the
-   final distributed source/artifact, with metadata, formatting, model locks
-   and exact source/module identities retained.
-3. Review the measured per-workload AR/MTP and precision choices together with
-   their output quality and monitoring limitations. Optional hybrid MTP is
-   not accepted without its own correctness and practical speed evidence.
-4. Complete source/model licensing, clean tree digest and registry validation
-   before public contribution review or publication.
+The source is frozen before anonymous native Git-URL installation and the two
+installed-artifact image smokes. Their outcomes belong in a release-attached
+`installation-verification.json`, bound to the exact tagged commit, SDK,
+module and dependency identities. This avoids changing the source commit to
+claim verification of itself. This source snapshot does not claim those final
+checks have already executed; consult the tagged release's attached receipt.
 
-No publication, memory result, optional-candidate acceptance or further GPU
-execution is implied by these pending checks.
+Source/model licensing, clean tree digest and registry validation remain part
+of that release process. The optional hybrid-MTP experiment is not adopted;
+accepting it would require its own correctness and practical speed evidence.
+The completed memory-v2 diagnostics preserve the initial ABI failure and their
+actual exit/hash receipts; they authorize no further GPU work.

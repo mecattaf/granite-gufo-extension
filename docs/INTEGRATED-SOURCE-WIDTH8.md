@@ -7,9 +7,12 @@ through eight rows and now targets Gufo 0.40.0. The integration was merged in
 The [build proof](../tests/fixtures/numeric-qualification/gufo040-build.json)
 records module SHA-256 `2076ca58…`; the
 [HTTP proof](../tests/fixtures/serving-qualification/gufo040.json) records the
-three tested modes. Final installed-artifact checks and memory measurements
-remain pending; source integration does not publish a release or change the
-registry.
+three tested modes. Four separate memory diagnostics also pass; their
+[device-global HIP scope](BENCHMARKS.md#separate-memory-diagnostics) differs from
+weight memory. Final Git-URL installation and the two installed-artifact image
+smokes are bound to the exact tagged commit by release-attached
+`installation-verification.json`. This source snapshot does not claim those
+checks have run or establish publication.
 
 Every production file is byte-identical to the source used by the frozen
 width8 build. All 28 SHA-256 values are retained in
@@ -63,7 +66,8 @@ not advertise independent request batch plans.
 The retained
 [`0.39 argv`](../reports/integrated-source-width8-argv.json) are historical.
 Use the [0.40 migration plan](../reports/gufo040-migration-plan.json)
-for the SDK identity and still-pending final-commit Git-URL install gate.
+for the SDK identity and final-commit Git-URL installation procedure. Final
+distribution outcomes are recorded in the release-attached installation receipt.
 That plan is a historical preparation snapshot; completed build/HTTP results
 are recorded in the newer proofs above. Standalone
 native/vision probes need the matching SDK passed explicitly with

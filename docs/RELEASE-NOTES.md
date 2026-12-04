@@ -1,4 +1,4 @@
-# Draft release notes — unpublished
+# Release notes 0.1.0
 
 Native Gufo extensions for **Granite Docling V2 2B** and **Granite Vision 5.0
 4B**, using the original IBM BF16 checkpoints. Docling supports its three
@@ -7,10 +7,11 @@ generation. Both run through Gufo's native C++/HIP extension and cache APIs.
 
 The source targets Gufo 0.40.0. Its source-only build, all 63 affected
 HTTP checks and completed native full-page AR/MTP measurements pass their
-recorded output and lifecycle guards. Difficult-page C1 timings are complete;
-separate memory measurements and final release checks remain pending.
-Historical 0.39 capacity controls retain their original labels.
-This is an unpublished draft, not a release or publication announcement.
+recorded output and lifecycle guards. Difficult-page C1 timings and four
+separate memory diagnostics are complete. Historical 0.39 capacity controls
+retain their original labels. These are prepared release notes: publication
+and final distribution verification are established by the tagged release
+and its attached `installation-verification.json`, not by this source text.
 
 ## Precision and the larger-memory option
 
@@ -148,18 +149,27 @@ timestamp or historical checksum. No continuous monitoring claim is made.
 An earlier unexplained exit 143 remains unresolved, and the deliberately
 cancelled serial baseline remains excluded. See [STATUS.md](STATUS.md).
 
-No device-global HIP memory comparison is available. The first sampler attempt
-fails before model startup because its inherited Python/glibc cannot load
-the current HIP/LLVM closure. A matching existing Python passes only a
-GPU-denied CDLL-load smoke. All four new memory-v2 measurements remain unrun.
+Four separate memory-v2 diagnostics complete with actual outer/native exits
+zero and eight complete stops each. Their device-global HIP request peaks are
+25.53 GiB for Docling AR, 26.48 GiB for Docling MTP, 32.61 GiB for Vision BF16
+and 30.99 GiB for Gufo/Loom Q4_K_M/F16; idle is 6.38 GiB in every run.
+[Ready/peak samples and scope](BENCHMARKS.md#separate-memory-diagnostics) retain
+the unchanged 250 ms helper, timingFalse status and MTP host-observation gap.
+Runtime allocators and reservations differ, so these are not weight-VRAM
+figures or an isolated quantization-memory comparison. The initial pre-startup
+Python/glibc–HIP/LLVM ABI failure remains recorded; matching existing Python
+3.14.8 resolves it for all four completed v2 runs.
 
 The optional isolated hybrid-MTP source 8d5e2da is CPU-built only. No candidate
 GPU probe or HTTP screen was launched; it is unqualified and not adopted.
-Every result above belongs to the validated baseline. Final distributed
-artifact checks, source/model licensing, clean tree digest and registry
-validation remain before publication. Their status remains pending.
+Every result above belongs to the validated baseline. Final native Git-URL
+installation and two installed-artifact image smokes are verified after the
+source freeze and recorded in release-attached `installation-verification.json`
+bound to the exact tagged commit and artifact identities. This source snapshot
+does not claim those checks have already executed. Source/model licensing,
+clean tree digest and registry validation remain part of the release process.
 
-## Immutable inputs to this draft
+## Immutable inputs
 
 - Current Gufo **0.40.0**, 37f2000f4a46aea9a63e481c1fa26c7b014d4f21,
   SDK API **0.3.67**. Historical controls remain Gufo 0.39.0 / API 0.3.65.
@@ -176,7 +186,9 @@ validation remain before publication. Their status remains pending.
 - Working final-bound-queue-partial-v1.json SHA256:
   ea5aa7dff9b8db1833a2a4c647f7ff487037096678ef97c94b70b3d732476cb8.
   It records ten passed jobs (one admission diagnostic and nine performance
-  jobs), one memory setup failure and three original unrun memory jobs.
+  jobs), one preserved memory setup failure and three original unrun memory
+  jobs. The four replacement memory-v2 receipts are separately bound by plan
+  SHA256 `7b4f952151516e0a93fa4ba0fa433236242ed613751d39532c00927f17da1e67`.
 - Original `quality-examples.json` SHA256:
   `5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9`.
   Original `teacher-quality.json`:
@@ -188,4 +200,5 @@ validation remain before publication. Their status remains pending.
 
 Full images, model outputs and token sequences remain in private evidence
 storage. The report exposes only reviewed example cells, aggregate observations
-and provenance. This draft is not a published release.
+and provenance. Publication and final distribution verification are recorded
+by the tagged release and its attached installation receipt.
