@@ -1,0 +1,65 @@
+{
+  "final-control": {
+    "installed": {
+      "schema": 1,
+      "extensions": [
+        {
+          "name": "granite",
+          "version": "0.1.0",
+          "source": {
+            "kind": "path",
+            "location": "/tmp/gufo-loom-final-control",
+            "revision": ""
+          },
+          "digest": "59aa7c91e67c4f5c6c91ac74ffcbbdd2d4d70aa06fe90b1b5d70f43e8cb81762",
+          "replace_builtin": false
+        }
+      ]
+    },
+    "module": "/tmp/gufo-loom-final-control-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
+    "module_sha256": "8963841c536ba2a510b9dd264ff5e3e5e6a86b63818ee56b9aed1f00087647e6",
+    "status": "compiled with final formatted numerical source and cache info hook; GPU correctness and timing unrun"
+  },
+  "media-spans-final": {
+    "installed": {
+      "schema": 1,
+      "extensions": [
+        {
+          "name": "granite",
+          "version": "0.1.0",
+          "source": {
+            "kind": "path",
+            "location": "/tmp/gufo-loom-media-spans-final",
+            "revision": ""
+          },
+          "digest": "68fdb79ce00cba2374951ec21850325b4d241d5bba03a191407f4cf399e00efd",
+          "replace_builtin": false
+        }
+      ]
+    },
+    "module": "/tmp/gufo-loom-media-spans-final-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
+    "module_sha256": "3e7c12772c7535a5922af0c883c58dbd18f665591e32a1d2207ce2d8d437c694",
+    "status": "compiled with final formatted numerical source and cache info hook; GPU correctness and timing unrun"
+  },
+  "residual-rms-final": {
+    "installed": {
+      "schema": 1,
+      "extensions": [
+        {
+          "name": "granite",
+          "version": "0.1.0",
+          "source": {
+            "kind": "path",
+            "location": "/tmp/gufo-loom-residual-rms-final",
+            "revision": ""
+          },
+          "digest": "ecd7bd755932ab06960a559bbbcfedaa965d94082e4e7c8e6b2cfc5393c9d597",
+          "replace_builtin": false
+        }
+      ]
+    },
+    "module": "/tmp/gufo-loom-residual-rms-final-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
+    "module_sha256": "4437b82d870f7e72f5d0829649099ab81c90fc330bc4fa4ac1ee9d0d8d437874",
+    "status": "compiled with final formatted numerical source and cache info hook; GPU correctness and timing unrun"
+  }
+}

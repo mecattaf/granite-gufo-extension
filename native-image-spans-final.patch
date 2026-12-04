@@ -1,0 +1,75 @@
+diff --git a/src/granite/runner.cpp b/src/granite/runner.cpp
+index c592cda..0611c6a 100644
+--- a/src/granite/runner.cpp
++++ b/src/granite/runner.cpp
+@@ -717,22 +717,37 @@ private:
+       if (visual.rows != input.positions.size() || visual.width != hidden)
+         throw std::runtime_error(
+             "Granite vision output shape differs from processor tokens");
+-      for (auto at = begin; at != end; ++at) {
+-        const auto image_row = std::size_t(at - input.positions.begin());
++      // Loom's g_embed/g_deepstack handle image rows in a single device
++      // dispatch. Preserve our exact BF16 bytes while similarly avoiding one
++      // host-side HIP submission per image token: markers only split a tile
++      // stream into a small number of contiguous ranges.
++      struct ImageSpan {
++        std::size_t source, destination, rows;
++      };
++      std::vector<ImageSpan> spans;
++      for (auto at = begin; at != end;) {
++        auto finish = at + 1;
++        while (finish != end && *finish == *(finish - 1) + 1)
++          ++finish;
++        spans.push_back({std::size_t(at - input.positions.begin()),
++                         *at - offset, std::size_t(finish - at)});
++        at = finish;
++      }
++      for (const auto& span : spans) {
+         auto* destination =
+-            static_cast<std::byte*>(embeddings) + (*at - offset) * row_bytes;
++            static_cast<std::byte*>(embeddings) + span.destination * row_bytes;
+         if (visual.initial_data)
+-          native::Check(
+-              hipMemcpyAsync(
+-                  destination,
+-                  static_cast<const std::byte*>(visual.initial_data) +
+-                      image_row * row_bytes,
+-                  row_bytes, hipMemcpyDeviceToDevice, state.slot.stream),
+-              "insert Granite image embedding");
++          native::Check(hipMemcpyAsync(
++                            destination,
++                            static_cast<const std::byte*>(visual.initial_data) +
++                                span.source * row_bytes,
++                            span.rows * row_bytes, hipMemcpyDeviceToDevice,
++                            state.slot.stream),
++                        "insert Granite image embedding");
+         else
+-          native::Check(
+-              hipMemsetAsync(destination, 0, row_bytes, state.slot.stream),
+-              "zero Granite Vision image embedding");
++          native::Check(hipMemsetAsync(destination, 0, span.rows * row_bytes,
++                                       state.slot.stream),
++                        "zero Granite Vision image embedding");
+       }
+       for (const auto& layer : visual.additions) {
+         const auto position = layer.injection == ImageInjection::kBeforeLayer
+@@ -752,15 +767,14 @@ private:
+           additions.push_back(
+               {layer.decoder_layer, position, addition_buffers_[index].data()});
+         }
+-        for (auto at = begin; at != end; ++at) {
+-          const auto image_row = std::size_t(at - input.positions.begin());
++        for (const auto& span : spans) {
+           native::Check(
+               hipMemcpyAsync(static_cast<std::byte*>(
+                                  addition_buffers_[found->second].data()) +
+-                                 (*at - offset) * row_bytes,
++                                 span.destination * row_bytes,
+                              static_cast<const std::byte*>(layer.data) +
+-                                 image_row * row_bytes,
+-                             row_bytes, hipMemcpyDeviceToDevice,
++                                 span.source * row_bytes,
++                             span.rows * row_bytes, hipMemcpyDeviceToDevice,
+                              state.slot.stream),
+               "insert Granite layer image addition");
+         }

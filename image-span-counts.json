@@ -1,0 +1,101 @@
+{
+  "scope": "API call counts only; no speed or GPU correctness claim",
+  "cases": [
+    {
+      "case": "p1",
+      "image_tokens": 3328,
+      "contiguous_runs": 13,
+      "old_submissions": 13312,
+      "new_submissions": 52,
+      "width": 2048
+    },
+    {
+      "case": "p2",
+      "image_tokens": 3328,
+      "contiguous_runs": 13,
+      "old_submissions": 13312,
+      "new_submissions": 52,
+      "width": 2048
+    },
+    {
+      "case": "p3",
+      "image_tokens": 3328,
+      "contiguous_runs": 13,
+      "old_submissions": 13312,
+      "new_submissions": 52,
+      "width": 2048
+    },
+    {
+      "case": "p4",
+      "image_tokens": 3328,
+      "contiguous_runs": 13,
+      "old_submissions": 13312,
+      "new_submissions": 52,
+      "width": 2048
+    },
+    {
+      "case": "p5",
+      "image_tokens": 1792,
+      "contiguous_runs": 7,
+      "old_submissions": 7168,
+      "new_submissions": 28,
+      "width": 2048
+    },
+    {
+      "case": "vision-0",
+      "image_tokens": 1254,
+      "contiguous_runs": 1,
+      "old_submissions": 11286,
+      "new_submissions": 9,
+      "width": 2560
+    },
+    {
+      "case": "vision-1",
+      "image_tokens": 884,
+      "contiguous_runs": 1,
+      "old_submissions": 7956,
+      "new_submissions": 9,
+      "width": 2560
+    },
+    {
+      "case": "vision-2",
+      "image_tokens": 1344,
+      "contiguous_runs": 1,
+      "old_submissions": 12096,
+      "new_submissions": 9,
+      "width": 2560
+    },
+    {
+      "case": "vision-3",
+      "image_tokens": 1404,
+      "contiguous_runs": 1,
+      "old_submissions": 12636,
+      "new_submissions": 9,
+      "width": 2560
+    },
+    {
+      "case": "vision-4",
+      "image_tokens": 1328,
+      "contiguous_runs": 1,
+      "old_submissions": 11952,
+      "new_submissions": 9,
+      "width": 2560
+    },
+    {
+      "case": "vision-5",
+      "image_tokens": 810,
+      "contiguous_runs": 1,
+      "old_submissions": 7290,
+      "new_submissions": 9,
+      "width": 2560
+    },
+    {
+      "case": "vision-6",
+      "image_tokens": 810,
+      "contiguous_runs": 1,
+      "old_submissions": 7290,
+      "new_submissions": 9,
+      "width": 2560
+    }
+  ]
+}

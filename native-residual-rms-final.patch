@@ -1,0 +1,148 @@
+diff --git a/src/granite/native_ops.hip b/src/granite/native_ops.hip
+index 4fd2afb..ab9a6e1 100644
+--- a/src/granite/native_ops.hip
++++ b/src/granite/native_ops.hip
+@@ -110,14 +110,29 @@ __global__ void NormKernel(const Bf16* input, const Bf16* weight,
+ // Its block width depends on the number of output rows. The square of a
+ // normal BF16 value is exactly representable in FP32, so no square buffer
+ // is needed. The PyTorch BSD notice is retained in third_party/.
++// Both entry points share this exact reducer and launch geometry. Corrections
++// to the canonical RMS contract therefore apply to the fused path too.
++template<bool AddResidual>
+ __global__ void GraniteRmsKernel(const Bf16* input, const Bf16* weight,
+                                  Bf16* output, std::size_t rows,
+-                                 std::size_t width, float factor,
+-                                 float epsilon) {
++                                 std::size_t width, float factor, float epsilon,
++                                 Bf16* residual, const Bf16* right,
++                                 float residual_scale) {
+   __shared__ float shared[512];
+   const auto x = threadIdx.x;
+   const auto row = std::size_t(blockIdx.x) * blockDim.y + threadIdx.y;
+   const auto base = threadIdx.y * blockDim.x;
++  if constexpr (AddResidual) {
++    if (row < rows)
++      for (std::size_t i = x; i < width; i += blockDim.x) {
++        const auto at = row * width + i;
++        // Preserve the two separate BF16 rounds of AddKernel.
++        residual[at] =
++            Round(Read(input[at]) + Rounded(Read(right[at]) * residual_scale));
++      }
++    __syncthreads();
++    input = residual;
++  }
+   float values[4] = {0.F, 0.F, 0.F, 0.F};
+   if (row < rows) {
+     for (std::size_t vector = x; vector < width / 4; vector += blockDim.x) {
+@@ -338,6 +353,26 @@ int Int(std::size_t size) {
+     throw std::overflow_error("rocBLAS dimension exceeds int");
+   return static_cast<int>(size);
+ }
++template<bool AddResidual>
++void DispatchGraniteRms(const void* input, const void* weight, void* output,
++                        std::size_t rows, std::size_t width, float epsilon,
++                        hipStream_t stream, bool canonical_single_query,
++                        void* residual = nullptr, const void* right = nullptr,
++                        float scale = 1.F) {
++  const auto dispatch_rows = canonical_single_query ? 1 : rows;
++  const auto dim0 = std::min<std::size_t>(std::bit_floor(width / 4), 512);
++  const auto dim1 = std::min<std::size_t>(std::bit_floor(dispatch_rows), 512);
++  const auto initial_width = std::min<std::size_t>(dim0, kWave);
++  const auto height = std::min<std::size_t>(dim1, 512 / initial_width);
++  const auto block_width = std::min<std::size_t>(dim0, 512 / height);
++  const float factor = float(dispatch_rows) / float(dispatch_rows * width);
++  GraniteRmsKernel<AddResidual>
++      <<<dim3(Int((rows + height - 1) / height)),
++         dim3(Int(block_width), Int(height)), 0, stream>>>(
++          static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
++          static_cast<Bf16*>(output), rows, width, factor, epsilon,
++          static_cast<Bf16*>(residual), static_cast<const Bf16*>(right), scale);
++}
+ void LtCheck(hipblasStatus_t status, const char* operation) {
+   if (status != HIPBLAS_STATUS_SUCCESS)
+     throw std::runtime_error(std::string(operation) + ": hipBLASLt status " +
+@@ -437,22 +472,27 @@ void RmsNorm(const void* input, const void* weight, void* output,
+              std::size_t rows, std::size_t width, float epsilon,
+              hipStream_t stream, bool canonical_single_query) {
+   if (rows && (width == 2048 || width == 2560)) {
+-    const auto dispatch_rows = canonical_single_query ? 1 : rows;
+-    const auto dim0 = std::min<std::size_t>(std::bit_floor(width / 4), 512);
+-    const auto dim1 = std::min<std::size_t>(std::bit_floor(dispatch_rows), 512);
+-    const auto initial_width = std::min<std::size_t>(dim0, kWave);
+-    const auto height = std::min<std::size_t>(dim1, 512 / initial_width);
+-    const auto block_width = std::min<std::size_t>(dim0, 512 / height);
+-    const float factor = float(dispatch_rows) / float(dispatch_rows * width);
+-    GraniteRmsKernel<<<dim3(Int((rows + height - 1) / height)),
+-                       dim3(Int(block_width), Int(height)), 0, stream>>>(
+-        static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
+-        static_cast<Bf16*>(output), rows, width, factor, epsilon);
++    DispatchGraniteRms<false>(input, weight, output, rows, width, epsilon,
++                              stream, canonical_single_query);
+   } else if (rows)
+     NormKernel<<<Int(rows), kThreads, 0, stream>>>(
+         static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
+         nullptr, static_cast<Bf16*>(output), width, epsilon, true);
+ }
++void AddRmsNorm(const void* left, const void* right, void* residual,
++                const void* weight, void* normalized, std::size_t rows,
++                std::size_t width, float scale, float epsilon,
++                hipStream_t stream, bool canonical_single_query) {
++  if (rows && (width == 2048 || width == 2560)) {
++    DispatchGraniteRms<true>(left, weight, normalized, rows, width, epsilon,
++                             stream, canonical_single_query, residual, right,
++                             scale);
++  } else if (rows) {
++    Add(left, right, residual, rows * width, scale, stream);
++    RmsNorm(residual, weight, normalized, rows, width, epsilon, stream,
++            canonical_single_query);
++  }
++}
+ void Gelu(const void* input, void* output, std::size_t count,
+           bool approximation, hipStream_t stream) {
+   if (count)
+diff --git a/src/granite/native_ops.hpp b/src/granite/native_ops.hpp
+index a578d1e..f8995ce 100644
+--- a/src/granite/native_ops.hpp
++++ b/src/granite/native_ops.hpp
+@@ -55,6 +55,13 @@ void LayerNorm(const void* input, const void* weight, const void* bias,
+ void RmsNorm(const void* input, const void* weight, void* output,
+              std::size_t rows, std::size_t width, float epsilon,
+              hipStream_t stream, bool canonical_single_query = false);
++// A single launch for separately rounded residual addition and RMS. The
++// residual remains observable in its original BF16 representation. Both paths
++// use the one canonical RMS reducer and dispatch geometry.
++void AddRmsNorm(const void* left, const void* right, void* residual,
++                const void* weight, void* normalized, std::size_t rows,
++                std::size_t width, float scale, float epsilon,
++                hipStream_t stream, bool canonical_single_query = false);
+ void Gelu(const void* input, void* output, std::size_t count,
+           bool tanh_approximation, hipStream_t stream);
+ void SwiGlu(const void* gate, const void* up, void* output, std::size_t count,
+diff --git a/src/granite/text_internal.hpp b/src/granite/text_internal.hpp
+index de46728..2971200 100644
+--- a/src/granite/text_internal.hpp
++++ b/src/granite/text_internal.hpp
+@@ -136,11 +136,18 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
+   blas.Linear(s.attention.data(), w.attention_output.data(), s.branch.data(),
+               rows, c.hidden, c.query_heads * c.head_dim, stream);
+   observe("attention.out", s.branch.data(), c.hidden);
+-  native::Add(state, s.branch.data(), state, rows * c.hidden, c.residual_scale,
+-              stream);
+-  observe("mid", state, c.hidden);
+-  native::RmsNorm(state, w.post_norm.data(), s.norm.data(), rows, c.hidden,
+-                  c.epsilon, stream, canonical_norm);
++  if (observer) {
++    // Keep the original observation boundary for differential tracing.
++    native::Add(state, s.branch.data(), state, rows * c.hidden,
++                c.residual_scale, stream);
++    observe("mid", state, c.hidden);
++    native::RmsNorm(state, w.post_norm.data(), s.norm.data(), rows, c.hidden,
++                    c.epsilon, stream, canonical_norm);
++  } else {
++    native::AddRmsNorm(state, s.branch.data(), state, w.post_norm.data(),
++                       s.norm.data(), rows, c.hidden, c.residual_scale,
++                       c.epsilon, stream, canonical_norm);
++  }
+   observe("norm2", s.norm.data(), c.hidden);
+   blas.Linear(s.norm.data(), w.gate.data(), s.gate.data(), rows, c.intermediate,
+               c.hidden, stream);

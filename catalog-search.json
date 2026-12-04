@@ -1,0 +1,15 @@
+{
+  "docling": [],
+  "granite": [
+    {
+      "id": "loom-fun/granite-vision-5.0-4b-GGUF",
+      "sha": null,
+      "lastModified": null
+    },
+    {
+      "id": "loom-fun/ibm-granite-granite-vision-5.0-4b-loom",
+      "sha": null,
+      "lastModified": null
+    }
+  ]
+}

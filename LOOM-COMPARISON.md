@@ -1,0 +1,269 @@
+# Loom comparison and portable optimization candidates
+
+Status: source review and CPU builds completed on 2026-12-04. No new GPU
+performance or correctness result is claimed here. The native HF parity gate
+continues independently; these candidates must not replace its target.
+
+Loom is an existing, credible Granite Vision serving option. The native work
+still supplies a different contract: the original BF16 checkpoints and HF
+preprocessing/arithmetic, plus Docling's trained MTP heads. The published Loom
+Vision package uses Q4_K_M language weights and an F16 projector. Faster
+execution of that package would not by itself establish an equal-precision
+runtime improvement or equal paper extraction quality.
+
+A read of the official loom-fun Hugging Face model catalog on this date found
+the Vision package and its GGUF origin, with no Docling package returned by
+the `docling` search. This is a catalog observation, not a claim that no one
+has an unpublished implementation.
+
+## Exact sources and compatibility
+
+| Component | Pin or artifact |
+| --- | --- |
+| Gufo release under test | `v0.39.0`, `ca42c1761cc900cd823961e58d9c02ee9bf86133` |
+| Gufo's Loom runtime source | hrx-system `0cd370f2baaa0cfef47cc23007f1a109906f8a52`, SDK 0.2.0 |
+| Current Vision Loom package | `83ee802d8f43ee5babdaed291d6781d9cc3babe1`, SDK 0.3.0 |
+| Official SDK 0.2 package tag | `v0.2.0` → `85b5ca75467b8a16bac404c35c9c11793e4f6e26` |
+| IBM base checkpoint | `ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069` |
+| GGUF origin | `loom-fun/granite-vision-5.0-4b-GGUF@6b70f60a5a8666630cdb285e6a878d9d2b3f6d4a` |
+| Language weights | Q4_K_M, 2,099,508,800 bytes; SHA256 `4e5f315f4e3d0618429f22b3e8806a6b952a46061dda4195317ba2aed887172b` |
+| Projector weights | F16, 1,162,348,960 bytes; SHA256 `a7dbc6f970db0fc056bfbfb2f4222c62fd558318df62912098945a3d6f7bd52c` |
+| Loom source reviewed | loom-skills `87f128799cbf7c9d6f863edeaf6018ef0a2dd6c0`; the package records generator `674aa6811c374d5c59939a6bc547d0995d2added` |
+| Published standalone 0.2 reference | PyPI Linux wheel SHA256 `5148f9e3a264af400ec4bae38bd7b06bf551d28cc33b7a61d67f7bcefa590438` |
+
+All `.loom` programs in the official 0.2 tag are byte-identical to those in
+the retained current 0.3 package. SDK metadata and presets differ. Both tags
+refer to the same GGUF files. The package REPORT records combined program
+hash `633a687ec8d6f0ec562d3d0fa125f50759b46a0175ec63bae03b7beb4ec6c09b`
+using its stated generator-line exclusion. See the immutable
+[current card](https://huggingface.co/loom-fun/ibm-granite-granite-vision-5.0-4b-loom/blob/83ee802d8f43ee5babdaed291d6781d9cc3babe1/model.json),
+[0.2 card](https://huggingface.co/loom-fun/ibm-granite-granite-vision-5.0-4b-loom/blob/85b5ca75467b8a16bac404c35c9c11793e4f6e26/model.json),
+and [package report](https://huggingface.co/loom-fun/ibm-granite-granite-vision-5.0-4b-loom/blob/83ee802d8f43ee5babdaed291d6781d9cc3babe1/REPORT.md).
+
+Gufo 0.39 compares the major/minor SDK series and rejects a 0.3 package on
+its 0.2 runtime. Its native model installer selects the matching tag. Thus
+the retained 0.3 bundle cannot be given unchanged to this Gufo release.
+The official 0.2 source package is prepared at
+`/tmp/gufo-loom-package-v0.2.0` on NAS and compute, with read-only parameter
+symlinks to the already verified retained GGUF files. No weights or upstream
+metadata were edited. See
+[SDK check](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/src/models/loom/loom_package.hpp#L96)
+and [installer revision selection](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/src/models/loom/loom_source.hpp).
+
+Gufo 0.39's Loom runner supports image input: it advertises vision when the
+package exposes images, retains media offsets and image identities, and
+projects images before prefill. The documentation's unsupported image
+generation packages are a separate capability. This is source-verified;
+registration and an image completion on this host remain GPU checks. See
+[runner descriptor and preparation](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/src/models/loom/loom_runner.cpp#L220)
+and [image projection](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/src/models/loom/loom_runner.cpp#L760).
+
+## Mechanisms and actions
+
+`L` below denotes the immutable
+[published language program](https://huggingface.co/loom-fun/ibm-granite-granite-vision-5.0-4b-loom/blob/83ee802d8f43ee5babdaed291d6781d9cc3babe1/program/llm.loom).
+Kernel names identify exact definitions, rather than a claim about all Loom
+models. A source-reported gain is not a measurement of our implementation.
+
+| Observed Loom mechanism and evidence | Corresponding native path | Applicable action or prepared implementation | Correctness and speed status |
+| --- | --- | --- | --- |
+| Q4_K_M weights and Q8 scratch activation inputs; `L:g_mv_q4_k_k2560_t4_q8_r1` and related variants | Full BF16 weights in HIP device storage; BF16 hipBLASLt products | Retain Loom as the quantized candidate. A native quantized path would need separately generated artifacts and quality qualification; copying these kernels would change our precision contract. | Published package gates target the same GGUF in llama.cpp, not original HF BF16. No equal-precision speed claim. |
+| Shared weight traversal for several decode rows, including `L:g_mv_q4_k_k2560_t4_q8_r1`, t8/t16 and fused SwiGLU variants | Original runner advertises independent scheduling; root has an isolated native AR batching prototype | Continue the existing prototype: combined BF16 matrix rows with per-request KV, canonical RMS and Q1 attention. Do not duplicate its patch. | Root's prototype compiles; numerical and C1/C2/C4 gates still required. |
+| Paired gate/up GEMV plus SwiGLU, `L:g_mv_q4_k_k2560_swiglu_q8_r2` and `_t4_q8_r2` | Two BF16 Linear calls then an explicitly rounded SwiGLU kernel | Candidate for a future BF16 epilogue or combined projection, preserving separate gate/up and activation rounding. Profile before implementing new GEMV kernels. | Not implemented; published quantized fusion is not directly compatible with BF16 HF arithmetic. |
+| One dispatch handles image token rows: `L:g_embed`, `L:g_deepstack` | `Runner::Images` originally submits one HIP copy or memset for every image token and every injection stream | **Compiled candidate:** group contiguous image token positions into spans and copy identical BF16 bytes using existing HIP operations. Isolated patch `native-image-spans-final.patch`. | No floating-point changes. CPU module build and diff checks pass. GPU byte/output parity and TTFT measurement pending. |
+| Fused residual add, RMS and row scaling, `L:g_post_add_norm_rs_live`, `_noh`, `_lv` | Separate Add then RmsNorm after attention in `detail::Layer` | **Compiled candidate:** `AddRmsNorm` uses a template variant of the single existing RMS reducer and one shared launch geometry. It preserves separate BF16 scale/add rounds, residual storage and canonical single-query geometry. Observer traces retain the original operations. Patch `native-residual-rms-final.patch`. | Reducer itself is unchanged, with no second copy. Rebased and compiled on the final reducer; primitive/full-output parity and timing still required before enabling. |
+| Long-context GQA reads K/V once while evaluating five query heads; `L:g_attention_split`, threshold 4096 visible tokens; `decode.attn.kv_once.d64` | Pinned AOTriton BF16 attention, with Q1 invocation for target verification | Profile decode at 2k and 32k. A new grouped-KV kernel is an isolated future path with full HF gates; do not replace AOTriton during correctness work. | Their same-port A/B reports +12.2% / +11.8% decode at 32k, split kernel 402→320 microseconds/layer, no short-context gain. Source-reported, not measured here. |
+| Specialized vision WMMA GEMM, WMMA attention, patch GEMM and reused Q/K/V row scale | hipBLASLt, AOTriton and MIOpen already supply native matrix/convolution kernels | Profile patch projection, vision FFN and attention separately; compare measured kernels before assuming an unimplemented matrix path. Reusing an F16 row scale is specific to their arithmetic. | Their encoder A/B is 1.06–1.5 s→0.20 s for 640×480, five tiles, tested against NumPy/ref_vit. This is not a BF16 HF exactness result or comparison with our vendor kernels. |
+| Compiled device control program, `L:command.def @llm_advance`, invokes the full layer sequence and `g_head_select` | Host submits each HIP operation; greedy argmax already runs on the GPU, then copies the selected token | Residual fusion and image spans reduce host submissions now. A larger graph/captured decode path needs measured host gaps and stable KV/buffer contracts first. | Device control is observed in source. No unsupported claim that the driver alone makes the native vendor library path faster. |
+| Active completion wait, eagerly backed fixed pool, supported preload mode | Native BF16 weights already uploaded into device memory at model load | Gufo's Loom embed already defaults to `completion_spin_ns=4294967295` and fixed backing; it chooses preload when memlock is insufficient. Run without disk cache for this control. Native weight preload is already equivalent. | Configuration/source verified; not a new native optimization. Disk checkpoint images force elastic backing and must be a separate benchmark. |
+| Explicit batch/chunk/mask invariance gates in package REPORT | Native full-prefill and strict continuation restrictions reflect observed shape-dependent rounding | Keep per-query and chunk/row permutation regression checks alongside HF full outputs when relaxing those restrictions. | Portable validation lesson. Do not relax our oracle or label their near-tie gate as exact HF parity. |
+
+Primary detail for the grouped-KV choice is
+[Granite scope metadata](https://github.com/loom-fun/loom-skills/blob/87f128799cbf7c9d6f863edeaf6018ef0a2dd6c0/skills/loom-kb/arch/llm/dense/granite/scope.json).
+The encoder measurements, kernel choices and known preprocessing differences
+are recorded in
+[vision porting notes](https://github.com/loom-fun/loom-skills/blob/87f128799cbf7c9d6f863edeaf6018ef0a2dd6c0/skills/loom-kb/arch/vision/porting.md).
+Gufo's wait/pool/memlock choices are in its
+[embedding implementation](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/src/models/loom/embed/loom_text_embed.c#L226).
+Its own
+[HRX migration measurements](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/docs/internal/hrx-migration.md)
+are a reason to measure rather than assume that swapping the native driver
+alone helps an existing HIP computation.
+
+The final image-span candidate compiles against the installed 0.39 SDK, with
+source digest prefix `68fdb79ce00c`, in
+`/tmp/gufo-loom-media-spans-final-modules` on compute. The RMS candidate compiles
+separately with digest prefix `ecd7bd755932`, in
+`/tmp/gufo-loom-residual-rms-final-modules`. The independent control is
+`/tmp/gufo-loom-final-control-modules`, prefix `59aa7c91e67c`. All include the
+final formatted double-rsqrt reducer, greedy descriptor, model/session
+validation and required cache `info` callback. Their dependencies are the
+existing local control dependencies, not yet a qualified public source-only
+release. Neither candidate has changed shared production source or live servers.
+Earlier candidates and bundles are superseded private experiments.
+
+Exact original/new image submission counts from the prepared real token
+positions are below. They count the initial embedding operation and every
+deepstack stream. Copy bytes and target token positions are unchanged.
+
+| Inputs | Image rows / contiguous spans | Original submissions | Candidate submissions |
+| --- | --- | --- | --- |
+| Docling pages 1–4, each | 3328 / 13 | 13,312 | 52 |
+| Docling page 5 | 1792 / 7 | 7,168 | 28 |
+| Vision seven crops | 810–1404 / 1 each | 7,290–12,636 | 9 each |
+
+These are API counts, not measured time or a claim that image injection is
+the main bottleneck. Validation must cover clipped prefill ranges that start
+or end inside a span, marker gaps, multiple images and complete generation.
+RMS validation must compare both residual bytes and normalized bytes against
+unfused operations for real hard rows, rows 1/2/3/4/1819 and both hidden widths.
+Run the observer-free path too: an observer intentionally uses the control.
+An isolated `rms-probe/` harness in the evidence directory checks separately
+submitted operations against the fused operation, including in-place residuals,
+canonical and ordinary geometry, both widths and rows 1/2/3/4/17/1819. It also
+retains three alternating primitive timing samples after warmup. Its timings
+must not be presented as complete model speedups.
+The final probe has been rebuilt at
+`/tmp/gufo-loom-rms-probe-final-build/rms_fusion_probe`. It has not run on the
+GPU. Final source snapshots contain no binary numeric activations and preserve
+the independent five-page proof's original source identities unchanged.
+
+## Benchmark matrix and prepared configurations
+
+Use the workload, warmup, precision and EOS rules in
+[BENCHMARK-PROTOCOL.md](BENCHMARK-PROTOCOL.md). Keep three production choices
+visible: native BF16 Gufo, standalone Loom, and Loom inside Gufo. Include two
+SDK controls so a change of Loom version does not masquerade as Gufo overhead.
+
+| Candidate | Runtime | Package | Purpose |
+| --- | --- | --- | --- |
+| Native Gufo | Gufo 0.39 + extension commit | Original HF BF16 Vision; Docling AR and MTP separately | HF fidelity and complete paper throughput |
+| Standalone Loom 0.2 reference | Verified PyPI 0.2 wheel | Official 0.2 tag, same GGUFs/programs | Closest available SDK-matched standalone control |
+| Loom in Gufo 0.39 | Source-built embedded SDK 0.2 | Same official 0.2 tag | Host/scheduler/API integration comparison |
+| Standalone Loom 0.3 | Retained published runtime | Retained current 0.3 package | Current Loom alternative and SDK version control |
+
+The standalone 0.2 executable is ready at
+`/tmp/gufo-loom-reference-0.2/bin/loom-serve` on compute. It was packaged under
+`/tmp` from the exact published wheel with a pinned Nix recipe, without a
+profile or host switch. `--help` and `--version` pass, but its version banner
+says `development (commit unknown)`. Preserve the wheel hash and recipe;
+do not report its embedded source commit as attested. Gufo's embedded source
+pin is known. Compiler/build differences remain a limitation of a pure
+host-overhead attribution even with the same SDK series.
+
+`/tmp/gufo-loom-comparison-evidence/controls.json` records exact launch and
+client argv arrays, runtime binary/module hashes, native source identities,
+cache options and result paths for six controls (native baseline, each isolated
+optimization, Gufo Loom 0.2, standalone 0.2 and standalone 0.3). The existing
+client's revision guard requires a Git checkout; the original compute release
+copy has no `.git`, so an isolated shallow checkout is staged at
+`/tmp/gufo-loom-benchmark-gufo`, verified at the exact release commit. No client
+wrapper or version-check bypass was added. Actual result fields remain absent
+until measurements run; these records are suitable inputs to the later visual
+comparison without inventing performance numbers.
+
+Prepared deployment documents in `/tmp/gufo-loom-comparison-evidence/` use
+Loom's native deployment overrides rather than editing its published card:
+
+- `loom-0.2-cache-off.deployment.json`, referencing the official tag package.
+- `loom-0.3-cache-off.deployment.json`, referencing the retained package.
+
+Both set four initial and maximum sessions, zero automatic session/prefix
+cache, zero cache target bytes, no draft, and a 4096 output default. The native
+0.2 parser explicitly supports those fields in
+[configuration.c](https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/server/configuration.c#L388).
+GPU registration is still pending. The published preset and its context
+capacity remain intact.
+
+The card's `max_tokens: 4096` is a default, not a hard model ceiling. Both
+SDKs accept an explicit request `max_tokens` or `max_completion_tokens` and
+replace it, subject to normal context/pool admission. Complete Vision runs
+can therefore request 16384 tokens on every candidate without editing the
+card; 4096 is only an optional matched smoke limit. See
+[SDK 0.2 request parsing](https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/service/text/chat.c#L1299)
+and [SDK 0.3 request parsing](https://github.com/ROCm/hrx-system/blob/e2c41a720363911c04606ce0f4417e2d55630352/loom/src/loom/serve/service/text/chat.c#L1337).
+
+After the GPU owner grants a lease, start each alternative separately using
+`runtime-test` on compute. For example:
+
+```sh
+~/.local/bin/runtime-test --allow-gpu /dev/dri/renderD128 -- \
+  /tmp/gufo-loom-reference-0.2/bin/loom-serve \
+  --model=/tmp/gufo-loom-comparison-evidence/loom-0.2-cache-off.deployment.json \
+  '--device=amdgpu://?completion_spin_ns=4294967295' \
+  --pool_backing=fixed --parameter_mode=preload --listen=127.0.0.1:18990
+
+~/.local/bin/runtime-test --allow-gpu /dev/dri/renderD128 -- \
+  gufo serve llm --model /tmp/gufo-loom-package-v0.2.0 \
+  --sessions 4 --context 32768 --cache-ram-bytes off \
+  --speculative off --max-tokens 4096 --temperature 0 --port 18991
+```
+
+Gufo's 32768-token per-session limit with four sessions commits a 131072-token
+pool, matching the published fixed Loom preset's total native-context pool.
+Standalone still advertises 131072 per request; cap this workload at 32768
+including output and record both advertised limits. This avoids silently
+comparing Gufo's four full native contexts against standalone's one shared
+native-context pool. Record the observed memory/plan rather than assuming it.
+Disk cache is omitted; adding it would force Gufo's Loom pool to elastic.
+This host's observed soft/hard memlock limits are both 8 MiB, so Gufo's native
+embed selects preload, matching the explicit standalone setting.
+
+Use `tools/benchmark_pages.py --endpoint-profile openai` for standalone and
+`--endpoint-profile gufo` for both Gufo candidates. Reuse identical seven
+Vision images and canonical prompt text already proven equivalent by the
+native tokenizer. Set greedy decoding, output ceiling 4096, C1/C2/C4 and warm
+the actual corpus/group shapes for smoke runs; use explicit 16384 on every
+candidate for complete-output qualification. Capture readiness, model and status/plan
+responses, model load time, client TTFT, complete latency, completion tokens,
+finish reason and unmodified outputs. Score extraction errors and complete
+verified requests separately from throughput. Native BF16 versus Loom Q4 is
+a quality/speed tradeoff; same-package standalone versus Gufo is the closer
+integration comparison.
+
+For native optimization A/B, use one corrected native source baseline,
+then image spans alone, then RMS fusion alone, then their combination. Rebuild
+the same dependency set and keep generated outputs identical to that baseline
+and the independent teacher. Do not compare stale candidate trees against a
+new numerical baseline. Repeat timing only once the gates pass.
+
+## What the public speed figures measure
+
+The supplied post quotes 89.8/77.3/40.9 tok/s and 310.3 aggregate. The immutable
+current README reports 88.8/76.8/40.0 and 315.1. Record the source revision:
+these are different published observations, not a local regression result.
+
+The card says its short/context decode rates are text workloads, without
+images, with no draft model. It uses client timing for Loom and server timing
+for llama.cpp, the same GGUF and runner type, and separate jobs/dates; the
+llama.cpp baseline was not remeasured for the December 2 Loom run. Its roofline
+assumes 228 GB/s and 44 TFLOP/s at 85 W; the actual run's device/power state is
+not recorded. Its reported noise band is ±3%. See
+[immutable README methodology](https://huggingface.co/loom-fun/ibm-granite-granite-vision-5.0-4b-loom/blob/83ee802d8f43ee5babdaed291d6781d9cc3babe1/README.md).
+
+The four-stream script counts only the overlap window when **all four
+streams are already decoding**. It excludes prefill/ramp-up and tails.
+Complete academic-page throughput includes those costs. Never compare its
+315.1 steady decode number against an aggregate end-to-end page rate as if
+the timer boundaries were equal. The exact definition is in
+[c4_steady.py](https://github.com/loom-fun/loom-skills/blob/87f128799cbf7c9d6f863edeaf6018ef0a2dd6c0/skills/loom-benchmark/scripts/c4_steady.py).
+
+Once image results are qualified, run a separate text control using the
+published benchmark scripts and identical short, ~2k, ~32k prompts plus fixed
+output lengths. Keep their steady decode results separate from the page
+benchmark. Gufo's own prior Loom measurements found 99–105% of standalone
+0.2 decode across its tested packages, which makes Loom in Gufo plausible;
+that is not a measurement of this package or this host. See
+[Gufo's published benchmark definition](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/docs/internal/models/loom/BENCHMARKS.md).
+
+Quality differences also include projector precision and preprocessing:
+Loom's porting notes describe a GPU resize approximation with about 0.2% of
+Pillow output pixels one unit away, ignoring EXIF orientation and dropping
+alpha like llama.cpp. Our pinned HF path uses its actual torchvision
+preprocessing. Assess the actual requested paper task; do not attribute every
+difference to Q4 alone.
+
+The Loom program is MIT licensed; GGUF weights retain the upstream model
+license. The candidates above are independent adaptations of mechanisms,
+not copied quantized kernels. Published reference binaries remain benchmark
+controls, never opaque dependencies in the native extension submission.
