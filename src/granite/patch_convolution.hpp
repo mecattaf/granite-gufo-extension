@@ -1,6 +1,7 @@
 #pragma once
 
 #include <hip/hip_runtime.h>
+
 #include <cstddef>
 #include <memory>
 
@@ -10,7 +11,7 @@ namespace granite {
 // checkpoint needs this reduction order; Docling's independently qualified
 // im2col path stays unchanged.
 class PatchConvolution {
- public:
+public:
   PatchConvolution();
   ~PatchConvolution();
   PatchConvolution(const PatchConvolution&) = delete;
@@ -23,7 +24,8 @@ class PatchConvolution {
   // Query-only bound for admission before a cold invocation allocates buffers.
   [[nodiscard]] std::size_t RequiredWorkspace(std::size_t batch,
                                               std::size_t side) const;
- private:
+
+private:
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };

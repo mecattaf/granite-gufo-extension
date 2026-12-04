@@ -36,9 +36,9 @@ void Check(hipError_t result, const char* operation);
 // All matrix operands are contiguous token-major BF16 unless stated otherwise.
 // Each operation preserves the BF16 rounding boundaries of its Torch formula.
 void FloatToBf16(const float* input, void* output, std::size_t count,
-                hipStream_t stream);
+                 hipStream_t stream);
 void Bf16ToFloat(const void* input, float* output, std::size_t count,
-                hipStream_t stream);
+                 hipStream_t stream);
 void Scale(const void* input, void* output, std::size_t count, float scale,
            hipStream_t stream);
 // right*scale is rounded to BF16 before the separately rounded addition.
@@ -63,8 +63,9 @@ void Embedding(const void* table, const std::uint32_t* tokens, void* output,
 // Ordinary split-half RoPE. The individual products and sum round to BF16.
 DeviceBuffer RopeFrequencies(std::size_t head_dim, float theta);
 void Rope(void* query, void* key, std::size_t rows, std::size_t query_heads,
-          std::size_t key_heads, std::size_t head_dim, std::size_t start_position,
-          const float* inverse_frequencies, hipStream_t stream);
+          std::size_t key_heads, std::size_t head_dim,
+          std::size_t start_position, const float* inverse_frequencies,
+          hipStream_t stream);
 void WriteKv(const void* keys, const void* values, void* cache_keys,
              void* cache_values, std::size_t rows, std::size_t width,
              std::size_t start_position, hipStream_t stream);
@@ -95,8 +96,14 @@ public:
                  std::size_t query_heads, std::size_t key_heads,
                  std::size_t head_dim, float scale, bool causal,
                  std::size_t start_position, hipStream_t stream,
-                 bool transformer_causal_fastpath = false);
+                 bool transformer_causal_fastpath = false,
+                 bool target_verification = false);
   std::size_t ScratchBytes() const noexcept;
+  // Pure cold bound for all retained device buffers, including a causal mask
+  // and the independent persistent causal counter. No device work is issued.
+  static std::size_t ScratchBytesForAttention(std::size_t max_queries,
+                                              std::size_t max_keys);
+  static constexpr std::size_t kWorkspaceBytes = 80ULL << 20;
 
 private:
   struct Impl;

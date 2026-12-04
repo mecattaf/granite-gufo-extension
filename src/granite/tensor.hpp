@@ -3,11 +3,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <gufo/ext/safetensors.hpp>
 #include <span>
 #include <string_view>
 #include <vector>
-
-#include <gufo/ext/safetensors.hpp>
 
 namespace granite {
 

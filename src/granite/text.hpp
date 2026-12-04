@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -58,14 +59,13 @@ struct TextOutput {
   // Borrowed device spans, valid until the decoder's next operation.
   const void* unnormalized_hidden = nullptr;  // [rows,hidden], BF16
   const void* normalized_hidden = nullptr;    // [rows,hidden], BF16
-  const float* logits = nullptr;             // [logit_rows,vocabulary]
+  const float* logits = nullptr;              // [logit_rows,vocabulary]
   std::size_t rows = 0;
   std::size_t logit_rows = 0;
 };
-using TextObserver = std::function<void(std::string_view stage,
-                                        const void* bf16_values,
-                                        std::size_t rows,
-                                        std::size_t width)>;
+using TextObserver =
+    std::function<void(std::string_view stage, const void* bf16_values,
+                       std::size_t rows, std::size_t width)>;
 
 class TextDecoder {
 public:
@@ -76,6 +76,14 @@ public:
   const TextConfig& config() const noexcept;
   std::size_t ResidentBytes() const noexcept;
   std::size_t ScratchBytes() const noexcept;
+  // Pure cold bound over the lifetime maxima of Forward/Embed/Project calls.
+  // Counts retained allocations separately; caller-owned KV is excluded.
+  // Whole-prompt causal prefill does not allocate an explicit mask. Callers
+  // which ensure that contract can independently bound verification masks.
+  std::size_t ScratchBytesForRows(
+      std::size_t max_rows, std::size_t max_keys,
+      std::size_t max_logit_rows = 1,
+      std::optional<std::size_t> max_mask_rows = std::nullopt) const;
   // Raw embedding gather used by MTP; scale=false omits embedding_scale.
   const void* Embed(const std::uint32_t* device_tokens, std::size_t rows,
                     bool scale, hipStream_t stream);
@@ -83,8 +91,8 @@ public:
   // Every row's logits is optional; the usual prefill requests only the last.
   TextOutput Forward(const void* input_embeddings, std::size_t rows,
                      std::size_t start_position, KvView cache,
-                     std::span<const LayerAddition> additions,
-                     bool all_logits, hipStream_t stream,
+                     std::span<const LayerAddition> additions, bool all_logits,
+                     hipStream_t stream,
                      const std::function<void(std::size_t)>& after_layer = {},
                      const TextObserver& observer = {});
   // Shared raw vocabulary projection, used by MTP without logits_divisor.

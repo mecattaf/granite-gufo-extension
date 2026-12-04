@@ -2,11 +2,14 @@
 // Token IDs (including the actual sampled EOS) are retained for independent
 // batch-1 reference comparison. This logprobs-enabled tool is a correctness
 // probe, not the headline performance harness.
-#include "granite/runner.hpp"
-
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <gufo/ext/adapter.hpp>
+#include <gufo/ext/families/qwen/vision/prompt.hpp>
+#include <gufo/ext/json.hpp>
+#include <gufo/ext/ledger.hpp>
+#include <gufo/ext/sampling.hpp>
 #include <iostream>
 #include <memory>
 #include <span>
@@ -14,13 +17,8 @@
 #include <string>
 #include <vector>
 
-#include <gufo/ext/adapter.hpp>
-#include <gufo/ext/families/qwen/vision/prompt.hpp>
-#include <gufo/ext/json.hpp>
-#include <gufo/ext/ledger.hpp>
-#include <gufo/ext/sampling.hpp>
-
 #include "granite/model_files.hpp"
+#include "granite/runner.hpp"
 
 namespace {
 namespace e = gufo::ext;
@@ -38,13 +36,15 @@ j::Value Array(const std::vector<T>& values) {
   return result;
 }
 double Seconds(std::chrono::steady_clock::time_point begin) {
-  return std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() - begin)
+      .count();
 }
 }  // namespace
 
 int main(int argc, char** argv) {
   if (argc != 7) {
-    std::cerr << "usage: granite_runner_probe MODEL_DIR IMAGE PROMPT MAX_TOKENS MTP_0_OR_1 OUTPUT_JSON\n";
+    std::cerr << "usage: granite_runner_probe MODEL_DIR IMAGE PROMPT "
+                 "MAX_TOKENS MTP_0_OR_1 OUTPUT_JSON\n";
     return 2;
   }
   const std::filesystem::path output(argv[6]);
@@ -74,8 +74,9 @@ int main(int argc, char** argv) {
     options.model_path = argv[1];
     options.max_context = 32768;
     options.session_count = 1;
-    options.speculative.backend = mtp_flag == "1" ? e::TextSpeculativeBackend::kMtp
-                                                  : e::TextSpeculativeBackend::kDisabled;
+    options.speculative.backend = mtp_flag == "1"
+                                      ? e::TextSpeculativeBackend::kMtp
+                                      : e::TextSpeculativeBackend::kDisabled;
     options.speculative.max_draft_tokens = 3;
     options.speculative.min_draft_tokens = 1;
     report["mtp"] = mtp_flag == "1";
@@ -100,8 +101,12 @@ int main(int argc, char** argv) {
       throw std::runtime_error("runner refused prompt");
     report["seconds_prepare"] = Seconds(prepare_begin);
     report["input_ids"] = Array(prepared->tokens);
+    const auto pass_tokens = runner->Descriptor().scheduling.pass_tokens;
+    report["prefill_pass_tokens"] =
+        static_cast<unsigned long long>(pass_tokens);
     if (prepared->tokens.size() + maximum > options.max_context)
-      throw std::invalid_argument("probe context cannot fit requested generation");
+      throw std::invalid_argument(
+          "probe context cannot fit requested generation");
     const std::size_t gib = std::size_t{1} << 30U;
     c::ResourceLedger ledger({8 * gib, 8 * gib, gib, 8 * gib});
     auto resources = runner->CreateComponentCacheResources(ledger, 0);
@@ -113,7 +118,8 @@ int main(int argc, char** argv) {
     const auto prefill_begin = std::chrono::steady_clock::now();
     std::size_t offset = 0;
     while (offset < prepared->tokens.size()) {
-      const auto step = runner->Prefill(*state, prepared->tokens, offset, 256);
+      const auto step =
+          runner->Prefill(*state, prepared->tokens, offset, pass_tokens);
       if (!step.consumed_tokens || step.interrupted)
         throw std::runtime_error("prefill did not complete");
       offset += step.consumed_tokens;
@@ -129,7 +135,8 @@ int main(int argc, char** argv) {
     bool eos = false;
     const auto decode_begin = std::chrono::steady_clock::now();
     while (generated.size() < maximum) {
-      const auto step = runner->DecodeStep(*state, maximum - generated.size(), sampler);
+      const auto step =
+          runner->DecodeStep(*state, maximum - generated.size(), sampler);
       for (const auto& selection : step.selections) {
         generated.push_back(selection.token);
         sampler.Accept(selection.token);
@@ -138,7 +145,8 @@ int main(int argc, char** argv) {
       accepted += step.draft_accepted_tokens;
       if (step.stop) {
         if (!step.terminal_logprobs)
-          throw std::runtime_error("terminal selection omitted the actual EOS token ID");
+          throw std::runtime_error(
+              "terminal selection omitted the actual EOS token ID");
         generated.push_back(step.terminal_logprobs->selected.token);
         eos = true;
         break;

@@ -1,9 +1,8 @@
 #pragma once
 
+#include <gufo/ext/text.hpp>
 #include <memory>
 #include <string>
-
-#include <gufo/ext/text.hpp>
 
 namespace granite {
 

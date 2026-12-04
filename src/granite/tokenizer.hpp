@@ -9,13 +9,16 @@
 #include <string_view>
 #include <vector>
 
-namespace gufo::ext { struct ChatRequest; }
+namespace gufo::ext {
+struct ChatRequest;
+}
 
 namespace granite {
 
-// CPU-only Hugging Face tokenizers 0.23.1. No Python, network or GPU at runtime.
+// CPU-only Hugging Face tokenizers 0.23.1. No Python, network or GPU at
+// runtime.
 class Tokenizer {
- public:
+public:
   explicit Tokenizer(const std::filesystem::path& model_dir);
   ~Tokenizer();
   Tokenizer(Tokenizer&&) noexcept;
@@ -25,8 +28,8 @@ class Tokenizer {
 
   // `special` is HF's add_special_tokens, not permission to recognize a
   // special-token spelling. Recognition always follows tokenizer.json.
-  [[nodiscard]] std::vector<std::int32_t> Encode(
-      std::string_view text, bool special = true) const;
+  [[nodiscard]] std::vector<std::int32_t> Encode(std::string_view text,
+                                                 bool special = true) const;
   // Keep special tokens by default, including EOS and DocLang markup.
   [[nodiscard]] std::string Decode(std::span<const std::int32_t> ids,
                                    bool skip_special = false) const;
@@ -41,9 +44,8 @@ class Tokenizer {
   // variant accepts HF template variables (messages, tools, controls, etc.)
   // and is also used by the independent template conformance fixtures.
   [[nodiscard]] std::string RenderChatJson(std::string_view context_json) const;
-  [[nodiscard]] std::string RenderChat(
-      const gufo::ext::ChatRequest& request,
-      bool add_generation_prompt = true) const;
+  [[nodiscard]] std::string RenderChat(const gufo::ext::ChatRequest& request,
+                                       bool add_generation_prompt = true) const;
   // Each image has ONE exact processor replacement string in request order.
   // Docling needs tile coordinates and overview markers, not merely a count.
   [[nodiscard]] std::string RenderChat(
@@ -54,7 +56,7 @@ class Tokenizer {
       std::string_view rendered,
       std::span<const std::string> image_expansions) const;
 
- private:
+private:
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };

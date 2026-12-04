@@ -3,15 +3,14 @@
 #include <array>
 #include <atomic>
 #include <functional>
+#include <gufo/ext/adapter.hpp>
+#include <gufo/ext/experimental/state_memory.hpp>
+#include <gufo/ext/state.hpp>
 #include <memory>
 #include <mutex>
 #include <span>
 #include <utility>
 #include <vector>
-
-#include <gufo/ext/adapter.hpp>
-#include <gufo/ext/experimental/state_memory.hpp>
-#include <gufo/ext/state.hpp>
 
 #include "mtp.hpp"
 #include "text.hpp"
@@ -32,7 +31,8 @@ struct SessionLayout {
   std::size_t frontier_bytes;
   std::vector<gufo::cache::ComponentDescriptor> components;
 
-  SessionLayout(TextConfig config, std::size_t max_context, std::size_t mtp_heads);
+  SessionLayout(TextConfig config, std::size_t max_context,
+                std::size_t mtp_heads);
   std::size_t RowBytes() const { return text.key_heads * text.head_dim * 2; }
 };
 
@@ -60,6 +60,7 @@ public:
   std::vector<LayerKv> draft_kv;
   MtpState mtp;
   std::size_t position{};
+  std::size_t prompt_tokens{};
   std::size_t mtp_feed_position{};
   bool logits_ready{};
   hipStream_t stream{};
@@ -78,33 +79,50 @@ private:
 class GraniteAdapter final : public gufo::cache::Adapter {
 public:
   GraniteAdapter(std::shared_ptr<const SessionLayout> layout,
-                  gufo::cache::Identity identity);
-  std::vector<gufo::cache::BackingClass> BackingPlan(std::size_t ram) const override;
+                 gufo::cache::Identity identity);
+  std::vector<gufo::cache::BackingClass> BackingPlan(
+      std::size_t ram) const override;
   gufo::cache::Capabilities GetCapabilities() const override;
   std::span<const gufo::cache::ComponentDescriptor> Components() const override;
   gufo::cache::Identity CompatibilityIdentity() const override;
-  std::unique_ptr<gufo::cache::Slot> CreateSlot(gufo::cache::MutationGuard&) override;
-  std::vector<gufo::cache::ComponentPosition> Positions(const gufo::cache::Slot&) const override;
-  std::vector<gufo::cache::Rows> PlanPrefill(const gufo::cache::Slot&,
-                                          gufo::cache::Rows first,
-                                          gufo::cache::Rows end) const override;
+  std::unique_ptr<gufo::cache::Slot> CreateSlot(
+      gufo::cache::MutationGuard&) override;
+  std::vector<gufo::cache::ComponentPosition> Positions(
+      const gufo::cache::Slot&) const override;
+  std::vector<gufo::cache::Rows> PlanPrefill(
+      const gufo::cache::Slot&, gufo::cache::Rows first,
+      gufo::cache::Rows end) const override;
   void BeginRestore(gufo::cache::Slot&,
                     std::span<const gufo::cache::ComponentPosition>) override;
-  gufo::cache::Completion CapturePrivate(const gufo::cache::Slot&, gufo::cache::ComponentId,
-                                        std::span<std::byte>, gufo::cache::Stream&) override;
-  gufo::cache::Completion CapturePrivatePiece(const gufo::cache::Slot&, gufo::cache::ComponentId,
-                                             std::size_t, std::span<std::byte>, gufo::cache::Stream&) override;
-  gufo::cache::Completion CopyRowsOut(const gufo::cache::Slot&, gufo::cache::ComponentId,
+  gufo::cache::Completion CapturePrivate(const gufo::cache::Slot&,
+                                         gufo::cache::ComponentId,
+                                         std::span<std::byte>,
+                                         gufo::cache::Stream&) override;
+  gufo::cache::Completion CapturePrivatePiece(const gufo::cache::Slot&,
+                                              gufo::cache::ComponentId,
+                                              std::size_t, std::span<std::byte>,
+                                              gufo::cache::Stream&) override;
+  gufo::cache::Completion CopyRowsOut(const gufo::cache::Slot&,
+                                      gufo::cache::ComponentId,
+                                      gufo::cache::Rows, gufo::cache::Rows,
+                                      std::span<std::byte>,
+                                      gufo::cache::Stream&) override;
+  gufo::cache::Completion CopyRowsIn(gufo::cache::Slot&,
+                                     gufo::cache::ComponentId,
                                      gufo::cache::Rows, gufo::cache::Rows,
-                                     std::span<std::byte>, gufo::cache::Stream&) override;
-  gufo::cache::Completion CopyRowsIn(gufo::cache::Slot&, gufo::cache::ComponentId,
-                                    gufo::cache::Rows, gufo::cache::Rows,
-                                    std::span<const std::byte>, gufo::cache::Stream&) override;
-  gufo::cache::Completion LoadPrivate(gufo::cache::Slot&, gufo::cache::ComponentId,
-                                     std::span<const std::byte>, gufo::cache::Stream&) override;
-  gufo::cache::Completion LoadPrivatePiece(gufo::cache::Slot&, gufo::cache::ComponentId,
-                                          std::size_t, std::span<const std::byte>, gufo::cache::Stream&) override;
-  bool Validate(gufo::cache::Slot&, std::span<const gufo::cache::ComponentPosition>) override;
+                                     std::span<const std::byte>,
+                                     gufo::cache::Stream&) override;
+  gufo::cache::Completion LoadPrivate(gufo::cache::Slot&,
+                                      gufo::cache::ComponentId,
+                                      std::span<const std::byte>,
+                                      gufo::cache::Stream&) override;
+  gufo::cache::Completion LoadPrivatePiece(gufo::cache::Slot&,
+                                           gufo::cache::ComponentId,
+                                           std::size_t,
+                                           std::span<const std::byte>,
+                                           gufo::cache::Stream&) override;
+  bool Validate(gufo::cache::Slot&,
+                std::span<const gufo::cache::ComponentPosition>) override;
   bool Invalidate(gufo::cache::Slot&) noexcept override;
 
 private:

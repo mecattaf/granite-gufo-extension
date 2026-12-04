@@ -50,7 +50,7 @@ with torch.inference_mode():
             for index, layer in enumerate(model.model.text_model.layers):
                 stage_hooks.append(layer.register_forward_hook(
                     lambda m, i, out, index=index: dump(root / f"expected-text.block.{index}.bin", out)))
-                if index == 2:
+                if index in (2, 13):
                     modules = {"norm1": layer.input_layernorm,
                                "query": layer.self_attn.q_proj, "key": layer.self_attn.k_proj,
                                "value": layer.self_attn.v_proj, "attention.out": layer.self_attn.o_proj,
@@ -59,12 +59,12 @@ with torch.inference_mode():
                                "down": layer.mlp.down_proj}
                     for stage, module in modules.items():
                         stage_hooks.append(module.register_forward_hook(
-                            lambda m, i, out, stage=stage: dump(root / f"expected-text.block.2.{stage}.bin", out)))
+                            lambda m, i, out, stage=stage, index=index: dump(root / f"expected-text.block.{index}.{stage}.bin", out)))
                     for stage, module in (("attention", layer.self_attn.o_proj),
                                           ("mid", layer.post_attention_layernorm),
                                           ("activation", layer.mlp.down_proj)):
                         stage_hooks.append(module.register_forward_pre_hook(
-                            lambda m, args, stage=stage: dump(root / f"expected-text.block.2.{stage}.bin", args[0])))
+                            lambda m, args, stage=stage, index=index: dump(root / f"expected-text.block.{index}.{stage}.bin", args[0])))
         unnormalized = []
         hook = model.model.text_model.layers[layers - 1].register_forward_hook(lambda m, i, out: unnormalized.append(out.detach()))
         output = model(input_ids=ids, use_cache=False)

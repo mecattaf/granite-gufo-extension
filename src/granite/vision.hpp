@@ -1,8 +1,5 @@
 #pragma once
 
-#include "image.hpp"
-#include "tensor.hpp"
-
 #include <hip/hip_runtime.h>
 
 #include <cstddef>
@@ -10,6 +7,9 @@
 #include <memory>
 #include <string_view>
 #include <vector>
+
+#include "image.hpp"
+#include "tensor.hpp"
 
 namespace granite {
 
@@ -24,7 +24,7 @@ struct LayerImageEmbeddings {
 };
 
 class VisionEmbeddings {
- public:
+public:
   ~VisionEmbeddings();
   VisionEmbeddings(const VisionEmbeddings&) = delete;
   VisionEmbeddings& operator=(const VisionEmbeddings&) = delete;
@@ -38,7 +38,7 @@ class VisionEmbeddings {
   std::vector<LayerImageEmbeddings> additions;
   [[nodiscard]] std::size_t ResidentBytes() const noexcept;
 
- private:
+private:
   friend class VisionEncoder;
   VisionEmbeddings() = default;
   std::vector<void*> allocations_;
@@ -52,11 +52,11 @@ struct VisionConfig {
 
 // Optional numerical-oracle hook. Borrowed device BF16 spans are valid during
 // the callback only. Any copy must use the supplied stream or synchronize it.
-using VisionObserver = std::function<void(std::string_view, const void*,
-                                         std::size_t, std::size_t, hipStream_t)>;
+using VisionObserver = std::function<void(
+    std::string_view, const void*, std::size_t, std::size_t, hipStream_t)>;
 
 class VisionEncoder {
- public:
+public:
   VisionEncoder(const TensorLookup& lookup, VisionConfig config);
   ~VisionEncoder();
   VisionEncoder(const VisionEncoder&) = delete;
@@ -74,7 +74,7 @@ class VisionEncoder {
   [[nodiscard]] std::size_t ScratchBytes(const PreparedImage& image) const;
   [[nodiscard]] std::size_t ScratchBytesForTiles(std::size_t tiles) const;
 
- private:
+private:
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };

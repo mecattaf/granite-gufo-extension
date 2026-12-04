@@ -31,17 +31,16 @@ struct MtpOutput {
   // Copy ready draft IDs (and sampled q distributions) into the owning
   // sequence before another request runs or a checkpoint is captured.
   const std::uint32_t* tokens = nullptr;  // device [depth]
-  const float* logits = nullptr;         // device [depth,vocabulary], raw draft logits
+  const float* logits = nullptr;  // device [depth,vocabulary], raw draft logits
   std::size_t depth = 0;
 };
 
 // The selector enqueues one token into device_output using the supplied draft
 // logits. Empty selector means deterministic smallest-id argmax. A sampled
 // caller keeps the returned q logits for lossless p/q verification.
-using DraftSelector = std::function<void(const float* logits,
-                                         std::uint32_t* device_output,
-                                         std::size_t head,
-                                         hipStream_t stream)>;
+using DraftSelector =
+    std::function<void(const float* logits, std::uint32_t* device_output,
+                       std::size_t head, hipStream_t stream)>;
 
 class MtpDecoder {
 public:
@@ -52,6 +51,10 @@ public:
   std::size_t heads() const noexcept;
   std::size_t ResidentBytes() const noexcept;
   std::size_t ScratchBytes() const noexcept;
+  // Pure cold bound. max_rows counts verified inputs; each head may assemble
+  // up to max_rows + heads() - 1 rows. Target decoder scratch is separate.
+  std::size_t ScratchBytesForRows(std::size_t max_rows,
+                                  std::size_t max_keys) const;
   // hidden[i] is the target's normalized hidden which predicted tokens[i].
   // On prefill, tokens are prompt[1:] followed by the target's first token.
   // Later calls provide only verified next tokens (accepted drafts + bonus),

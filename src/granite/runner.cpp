@@ -4,18 +4,17 @@
 #include <array>
 #include <cstdio>
 #include <cstring>
-#include <limits>
-#include <map>
-#include <mutex>
-#include <stdexcept>
-#include <utility>
-
 #include <gufo/ext/component_cache_resources.hpp>
 #include <gufo/ext/crypto.hpp>
 #include <gufo/ext/experimental/admission_query.hpp>
 #include <gufo/ext/families/qwen/vision/prompt.hpp>
 #include <gufo/ext/host_budget.hpp>
 #include <gufo/ext/sampling.hpp>
+#include <limits>
+#include <map>
+#include <mutex>
+#include <stdexcept>
+#include <utility>
 
 #include "image.hpp"
 #include "model_files.hpp"
@@ -29,7 +28,7 @@ namespace e = gufo::ext;
 namespace s = gufo::sampling;
 namespace {
 
-constexpr std::size_t kPassTokens = 256;
+constexpr std::size_t kMtpPrefillRows = 256;
 using Token = e::TextRunnerToken;
 
 TextConfig Config(const ModelFiles& files) {
@@ -45,12 +44,27 @@ TextConfig Config(const ModelFiles& files) {
   result.epsilon = text->member_double("rms_norm_eps", 1e-5);
   result.embedding_scale = text->member_double("embedding_multiplier", 12);
   result.residual_scale = text->member_double("residual_multiplier", .22);
-  result.attention_scale = text->member_double("attention_multiplier", 1.0 / result.head_dim);
+  result.attention_scale =
+      text->member_double("attention_multiplier", 1.0 / result.head_dim);
   result.logits_divisor = text->member_double("logits_scaling", 1);
   const auto* rope = text->find("rope_parameters");
-  result.rope_theta = rope ? rope->member_double("rope_theta", 10000000) : 10000000;
+  result.rope_theta =
+      rope ? rope->member_double("rope_theta", 10000000) : 10000000;
   if (files.kind() == ModelKind::kVision4B) {
     result.tensor_prefix = "model.language_model";
+    result.output_head_key = result.tensor_prefix + ".embed_tokens.weight";
+  } else {
+    // The pinned checkpoint publishes both names for the tied table. Verify
+    // all bytes before sharing its device allocation rather than assuming a
+    // checkpoint with contradictory tied tensors has defined load semantics.
+    const auto embedding =
+        files.Find(result.tensor_prefix + ".embed_tokens.weight");
+    const auto head = files.Find(result.output_head_key);
+    if (embedding.bytes.size() != head.bytes.size() ||
+        !std::equal(embedding.bytes.begin(), embedding.bytes.end(),
+                    head.bytes.begin()))
+      throw std::invalid_argument(
+          "Granite Docling tied embedding/head tensors disagree");
     result.output_head_key = result.tensor_prefix + ".embed_tokens.weight";
   }
   return result;
@@ -76,15 +90,25 @@ struct ImageContext final : e::TextPromptContext {
 };
 
 struct RunnerState final : e::TextRunnerState {
-  explicit RunnerState(GraniteSlot& value, GraniteAdapter& owner) : slot(value), adapter(owner) {}
+  explicit RunnerState(GraniteSlot& value, GraniteAdapter& owner)
+      : slot(value), adapter(owner) {}
   void Invalidate() noexcept override {
     if (!adapter.Invalidate(slot))
-      std::fprintf(stderr, "Granite state invalidation failed: device work did not settle\n");
+      std::fprintf(
+          stderr,
+          "Granite state invalidation failed: device work did not settle\n");
   }
-  std::shared_ptr<gufo::mem::StateAccount> state_account() const override { return slot.Account(); }
-  void SetCancellationCheck(const CancellationCheck& check) override { cancelled = check; }
+  std::shared_ptr<gufo::mem::StateAccount> state_account() const override {
+    return slot.Account();
+  }
+  void SetCancellationCheck(const CancellationCheck& check) override {
+    cancelled = check;
+  }
   e::TextRunnerMeasuredResources MeasuredResources() const noexcept override {
     std::size_t visual = 0;
+    if (input)
+      for (const auto& image : input->images)
+        visual += image.image.pixels.size() * sizeof(float);
     for (const auto& image : encoded)
       if (image)
         visual += image->ResidentBytes();
@@ -96,106 +120,154 @@ struct RunnerState final : e::TextRunnerState {
   std::shared_ptr<const ImageContext> input;
   std::vector<std::shared_ptr<const VisionEmbeddings>> encoded;
 };
-RunnerState& State(e::TextRunnerState& state) { return dynamic_cast<RunnerState&>(state); }
-const RunnerState& State(const e::TextRunnerState& state) { return dynamic_cast<const RunnerState&>(state); }
+RunnerState& State(e::TextRunnerState& state) {
+  return dynamic_cast<RunnerState&>(state);
+}
+const RunnerState& State(const e::TextRunnerState& state) {
+  return dynamic_cast<const RunnerState&>(state);
+}
 
 class Runner final : public e::HipTextModelRunner {
 public:
   Runner(const e::TextRunnerOptions& options, ModelKind expected)
       : files_(std::make_shared<ModelFiles>(options.model_path)),
-        tokenizer_(options.model_path), text_(files_->Lookup(), Config(*files_)),
+        tokenizer_(options.model_path),
+        text_(files_->Lookup(), Config(*files_)),
         vision_(files_->Lookup(), files_->kind() == ModelKind::kDocling2B
-                                    ? VisionConfig::Docling() : VisionConfig::Vision()) {
+                                      ? VisionConfig::Docling()
+                                      : VisionConfig::Vision()) {
     if (files_->kind() != expected)
-      throw std::invalid_argument("Granite provider does not match model directory");
+      throw std::invalid_argument(
+          "Granite provider does not match model directory");
     if (options.enable_yarn)
-      throw std::invalid_argument("Granite document models do not implement YaRN");
+      throw std::invalid_argument(
+          "Granite document models do not implement YaRN");
     const auto* config = files_->config().find("text_config");
     const auto native_context = config->member_size("max_position_embeddings");
     context_ = options.max_context ? options.max_context : native_context;
     if (!context_ || context_ > native_context)
-      throw std::invalid_argument("Granite context exceeds the model's trained configuration");
+      throw std::invalid_argument(
+          "Granite context exceeds the model's trained configuration");
     if (tokenizer_.VocabularySize() != text_.config().vocabulary)
-      throw std::invalid_argument("Granite tokenizer vocabulary differs from checkpoint");
+      throw std::invalid_argument(
+          "Granite tokenizer vocabulary differs from checkpoint");
     const auto backend = options.speculative.backend;
-    if (backend != e::TextSpeculativeBackend::kDisabled && backend != e::TextSpeculativeBackend::kMtp)
-      throw std::invalid_argument("Granite supports its checkpoint MTP heads only");
+    if (backend != e::TextSpeculativeBackend::kDisabled &&
+        backend != e::TextSpeculativeBackend::kMtp)
+      throw std::invalid_argument(
+          "Granite supports its checkpoint MTP heads only");
     if (backend == e::TextSpeculativeBackend::kMtp) {
       if (files_->kind() != ModelKind::kDocling2B)
-        throw std::invalid_argument("Granite Vision checkpoint has no trained MTP heads");
-      max_draft_ = std::min<std::size_t>(options.speculative.max_draft_tokens, 3);
+        throw std::invalid_argument(
+            "Granite Vision checkpoint has no trained MTP heads");
+      max_draft_ =
+          std::min<std::size_t>(options.speculative.max_draft_tokens, 3);
       min_draft_ = options.speculative.min_draft_tokens;
       if (!max_draft_ || !min_draft_ || min_draft_ > max_draft_)
-        throw std::invalid_argument("Granite MTP requires a draft range within one to three tokens");
+        throw std::invalid_argument(
+            "Granite MTP requires a draft range within one to three tokens");
       mtp_ = std::make_unique<MtpDecoder>(files_->Lookup(), text_, max_draft_);
     }
-    layout_ = std::make_shared<SessionLayout>(text_.config(), context_, mtp_ ? mtp_->heads() : 0);
-    const auto material = std::string("granite-bf16-state-v1\n") + files_->Identity() +
+    layout_ = std::make_shared<SessionLayout>(text_.config(), context_,
+                                              mtp_ ? mtp_->heads() : 0);
+    const auto material = std::string("granite-bf16-whole-prompt-v1\n") +
+                          files_->Identity() +
                           "\ncontext=" + std::to_string(context_) +
-                          "\nmtp=" + std::to_string(layout_->heads) + "\npreprocess=torchvision-v1\n";
+                          "\nmtp=" + std::to_string(layout_->heads) +
+                          "\npreprocess=torchvision-v1\n";
     identity_.assign(material.begin(), material.end());
     image_token_ = tokenizer_.TokenId("<image>");
-    device_tokens_.Resize((kPassTokens + 8) * sizeof(Token));
+    device_tokens_.Resize((kMtpPrefillRows + 8) * sizeof(Token));
     device_argmax_.Resize(sizeof(Token));
     host_logits_.resize(text_.config().vocabulary);
   }
 
   e::TextRunnerDescriptor Descriptor() const override {
     return {.model_id = std::string(ModelId(files_->kind())),
-            .state_abi = "granite-bf16-state-v1",
+            .state_abi = "granite-bf16-whole-prompt-v1",
             .max_context = static_cast<std::uint32_t>(context_),
-            .capabilities = {.supports_vision = true, .incremental_prefill = true,
+            .capabilities = {.supports_vision = true,
+                             .incremental_prefill = false,
                              .final_token_advance_required = true,
                              .incremental_text_is_exact = true,
-                             .multi_token_decode = mtp_ != nullptr},
-            .scheduling = {kPassTokens, 1, 1}};
+                             .multi_token_decode = mtp_ != nullptr,
+                             .prefill_alignment = context_},
+            .scheduling = {context_, 1, 1}};
   }
   e::TextRunnerResourceClaim ResourceClaim() const override {
-    const auto state = layout_->declaration.Bytes(gufo::mem::StateBytes::kPages);
-    const auto demand = gufo::mem::DemandMapped()
-                            ? layout_->declaration.ContextBytes(gufo::mem::StateBytes::kPages) : 0;
-    // This bound includes request-owned image features for the documented
-    // maximum tile count. Operator scratch is separate and shared serially.
-    const auto visual = context_ * text_.config().hidden * 2 *
-                        (files_->kind() == ModelKind::kDocling2B ? 4 : 8);
-    const auto scratch = std::max<std::size_t>(
-        text_.ScratchBytes() + (mtp_ ? mtp_->ScratchBytes() : 0),
-        vision_.ScratchBytesForTiles(files_->kind() == ModelKind::kDocling2B ? 55 : 11));
+    const auto state =
+        layout_->declaration.Bytes(gufo::mem::StateBytes::kPages);
+    const auto demand =
+        gufo::mem::DemandMapped()
+            ? layout_->declaration.ContextBytes(gufo::mem::StateBytes::kPages)
+            : 0;
+    const bool docling = files_->kind() == ModelKind::kDocling2B;
+    const auto streams = docling ? 4U : 8U;
+    const auto hidden = text_.config().hidden;
+    // Include both immutable image features and CPU preprocessed pixels.
+    // Docling emits 256 tokens per tile. Vision always keeps 144 overview
+    // tokens even when unpadding removes nearly all other image positions.
+    const auto pixels_per_token = docling ? 512U * 512U * 3U * 4U / 256U
+                                          : 11U * 384U * 384U * 3U * 4U / 144U;
+    const auto visual = context_ * (hidden * 2 * streams + pixels_per_token);
+    const auto verification_rows =
+        std::min(context_, mtp_ ? max_draft_ + 1 : 1);
+    // These are independently owned, retained allocations. Serial execution
+    // does not permit taking their maximum as though they shared an arena.
+    const auto scratch =
+        text_.ScratchBytesForRows(context_, context_ + 8, verification_rows,
+                                  verification_rows) +
+        (mtp_ ? mtp_->ScratchBytesForRows(std::min(context_, kMtpPrefillRows),
+                                          context_ + 8)
+              : 0) +
+        vision_.ScratchBytesForTiles(docling ? 55 : 11) +
+        context_ * hidden * 2 * (docling ? 3 : 8) + context_ * sizeof(Token) +
+        sizeof(Token) + host_logits_.size() * sizeof(float);
     const auto memory = gufo::hip::QueryAdmissionMemory();
-    const std::optional<std::size_t> capacity = memory
-        ? std::optional<std::size_t>(memory->free_bytes) : std::nullopt;
-    return {.resident_weights_bytes = text_.ResidentBytes() + vision_.ResidentBytes() +
-                                       (mtp_ ? mtp_->ResidentBytes() : 0),
-            .state_capacity_bytes = capacity,
-            .per_request_state_bytes = state + visual,
-            .temporary_scratch_bytes = scratch,
-            .retained_snapshot_capacity_bytes = std::size_t{1} << 30U,
-            .retained_snapshot_ceiling_bytes = std::size_t{8} << 30U,
-            .requires_device_runtime_lock = true,
-            .prompt_state_bytes_per_token = layout_->RowBytes() * 2 *
-                                             (text_.config().layers + layout_->heads),
-            .demand_mapped_state_bytes = demand};
+    const std::optional<std::size_t> capacity =
+        memory ? std::optional<std::size_t>(memory->free_bytes) : std::nullopt;
+    return {
+        .resident_weights_bytes = text_.ResidentBytes() +
+                                  vision_.ResidentBytes() +
+                                  (mtp_ ? mtp_->ResidentBytes() : 0),
+        .state_capacity_bytes = capacity,
+        .per_request_state_bytes = state + visual,
+        .temporary_scratch_bytes = scratch,
+        .retained_snapshot_capacity_bytes = std::size_t{1} << 30U,
+        .retained_snapshot_ceiling_bytes = std::size_t{8} << 30U,
+        .requires_device_runtime_lock = true,
+        .prompt_state_bytes_per_token =
+            layout_->RowBytes() * 2 * (text_.config().layers + layout_->heads),
+        .demand_mapped_state_bytes = demand};
   }
   std::vector<e::TextExecutionPlan> SupportedPlans() const override {
     return {{e::TextExecutionPlanKind::kSerial, 1}};
   }
-  std::shared_ptr<const s::ConstraintVocabulary> BuildConstraintVocabulary() const override {
-    return std::make_shared<s::ConstraintVocabulary>(tokenizer_.VocabularySize(),
-        [&](std::uint32_t id) { return s::ConstraintVocabulary::Piece{
-            tokenizer_.Pieces().at(id), tokenizer_.IsStop(id)}; });
+  std::shared_ptr<const s::ConstraintVocabulary> BuildConstraintVocabulary()
+      const override {
+    return std::make_shared<s::ConstraintVocabulary>(
+        tokenizer_.VocabularySize(), [&](std::uint32_t id) {
+          return s::ConstraintVocabulary::Piece{tokenizer_.Pieces().at(id),
+                                                tokenizer_.IsStop(id)};
+        });
   }
-  std::uint32_t VocabularySize() const override { return tokenizer_.VocabularySize(); }
+  std::uint32_t VocabularySize() const override {
+    return tokenizer_.VocabularySize();
+  }
   std::vector<Token> Tokenize(std::string_view text) const override {
     return CheckedTokens(tokenizer_.Encode(text, false));
   }
-  std::optional<std::vector<Token>> RenderAndTokenize(const e::ChatRequest& request) const override {
+  std::optional<std::vector<Token>> RenderAndTokenize(
+      const e::ChatRequest& request) const override {
     auto prepared = PreparePrompt(request);
     return std::move(prepared->tokens);
   }
-  std::optional<std::string> RenderPrompt(const e::ChatRequest& request) const override {
+  std::optional<std::string> RenderPrompt(
+      const e::ChatRequest& request) const override {
     return tokenizer_.RenderChat(request);
   }
-  e::InitialOutputState InitialOutputState(const e::ChatRequest&) const override {
+  e::InitialOutputState InitialOutputState(
+      const e::ChatRequest&) const override {
     return e::InitialOutputState::kText;
   }
   std::string Decode(std::span<const Token> tokens) const override {
@@ -203,9 +275,11 @@ public:
     return tokenizer_.Decode(ids, false);
   }
 
-  std::optional<e::TextPreparedPrompt> PreparePrompt(const e::ChatRequest& request) const override {
+  std::optional<e::TextPreparedPrompt> PreparePrompt(
+      const e::ChatRequest& request) const override {
     if (!request.tools.empty())
-      throw std::invalid_argument("Granite document providers do not advertise tool calling");
+      throw std::invalid_argument(
+          "Granite document providers do not advertise tool calling");
     auto context = std::make_shared<ImageContext>();
     std::vector<std::string> expansions;
     std::vector<std::array<std::uint8_t, 32>> image_hashes;
@@ -218,11 +292,15 @@ public:
         const auto image = gufo::core::DecodeImage(*input.bytes);
         const RgbImage rgb{image.width, image.height, image.pixels};
         auto prepared = files_->kind() == ModelKind::kDocling2B
-                            ? PrepareDoclingImage(rgb) : PrepareVisionImage(rgb);
+                            ? PrepareDoclingImage(rgb)
+                            : PrepareVisionImage(rgb);
         expansions.push_back(prepared.prompt_expansion);
         gufo::crypto::Sha256Hasher digest;
-        const auto geometry = std::to_string(image.width) + "x" + std::to_string(image.height) + "\n";
-        digest.Update(std::span(reinterpret_cast<const std::uint8_t*>(geometry.data()), geometry.size()));
+        const auto geometry = std::to_string(image.width) + "x" +
+                              std::to_string(image.height) + "\n";
+        digest.Update(
+            std::span(reinterpret_cast<const std::uint8_t*>(geometry.data()),
+                      geometry.size()));
         digest.Update(image.pixels);
         image_hashes.push_back(digest.Finish());
         context->images.push_back({std::move(prepared), {}});
@@ -231,7 +309,8 @@ public:
     const auto rendered = tokenizer_.RenderChat(request, expansions);
     auto tokens = CheckedTokens(tokenizer_.Encode(rendered, false));
     if (tokens.empty() || tokens.size() > context_)
-      throw std::invalid_argument("Granite prompt does not fit configured context");
+      throw std::invalid_argument(
+          "Granite prompt does not fit configured context");
     std::vector<std::size_t> image_positions;
     for (std::size_t i = 0; i < tokens.size(); ++i)
       if (tokens[i] == static_cast<Token>(image_token_))
@@ -242,14 +321,22 @@ public:
       auto& image = context->images[i];
       const auto count = image.image.ImageTokenCount();
       if (count > image_positions.size() - consumed)
-        throw std::invalid_argument("Granite processor image-token count mismatch");
-      image.positions.assign(image_positions.begin() + consumed, image_positions.begin() + consumed + count);
-      const auto previous = i ? digest.Digest() : std::array<std::uint8_t, 32>{};
-      context->cache_prefixes.push_back({image.positions.front(),
-          i ? std::vector<std::uint8_t>(previous.begin(), previous.end()) : std::vector<std::uint8_t>{}});
+        throw std::invalid_argument(
+            "Granite processor image-token count mismatch");
+      image.positions.assign(image_positions.begin() + consumed,
+                             image_positions.begin() + consumed + count);
+      const auto previous =
+          i ? digest.Digest() : std::array<std::uint8_t, 32>{};
+      context->cache_prefixes.push_back(
+          {image.positions.front(),
+           i ? std::vector<std::uint8_t>(previous.begin(), previous.end())
+             : std::vector<std::uint8_t>{}});
       digest.Update(image_hashes[i]);
-      const auto placement = std::to_string(image.positions.front()) + ":" + std::to_string(count) + "\n";
-      digest.Update(std::span(reinterpret_cast<const std::uint8_t*>(placement.data()), placement.size()));
+      const auto placement = std::to_string(image.positions.front()) + ":" +
+                             std::to_string(count) + "\n";
+      digest.Update(
+          std::span(reinterpret_cast<const std::uint8_t*>(placement.data()),
+                    placement.size()));
       consumed += count;
     }
     if (consumed != image_positions.size())
@@ -261,8 +348,9 @@ public:
     return e::TextPreparedPrompt{std::move(tokens), context};
   }
 
-  void SetPromptContext(e::TextRunnerState& value,
-                        std::shared_ptr<const e::TextPromptContext> context) const override {
+  void SetPromptContext(
+      e::TextRunnerState& value,
+      std::shared_ptr<const e::TextPromptContext> context) const override {
     auto& state = State(value);
     auto image = std::dynamic_pointer_cast<const ImageContext>(context);
     if (context && !image)
@@ -276,81 +364,102 @@ public:
       gufo::cache::ResourceLedger& ledger, std::size_t) const override {
     return Resources(ledger, 1);
   }
-  std::unique_ptr<e::ComponentCacheResources> CreateComponentCacheResourcesForSessions(
-      gufo::cache::ResourceLedger& ledger, std::size_t, std::size_t sessions) const override {
+  std::unique_ptr<e::ComponentCacheResources>
+  CreateComponentCacheResourcesForSessions(
+      gufo::cache::ResourceLedger& ledger, std::size_t,
+      std::size_t sessions) const override {
     return Resources(ledger, sessions);
   }
   std::unique_ptr<e::TextRunnerState> BindComponentState(
       gufo::cache::Adapter& adapter, gufo::cache::Slot& slot) const override {
-    return std::make_unique<RunnerState>(dynamic_cast<GraniteSlot&>(slot),
-                                        dynamic_cast<GraniteAdapter&>(adapter));
+    return std::make_unique<RunnerState>(
+        dynamic_cast<GraniteSlot&>(slot),
+        dynamic_cast<GraniteAdapter&>(adapter));
   }
-  void ReconcileComponentState(e::TextRunnerState& value, std::size_t position) const override {
+  void ReconcileComponentState(e::TextRunnerState& value,
+                               std::size_t position) const override {
     if (State(value).slot.position != position)
       throw std::logic_error("Granite restored checkpoint frontier mismatch");
   }
   bool HasDecodeFrontier(const e::TextRunnerState& value) const override {
     return State(value).slot.logits_ready;
   }
-  std::size_t CheckpointPosition(const e::TextRunnerState& value) const override {
+  bool CanContinue(const e::TextRunnerState& value,
+                   std::size_t prompt_tokens) const override {
+    const auto& slot = State(value).slot;
+    // A generated/live frontier may bypass prompt alignment in the host.
+    // Only the original whole-prompt snapshot has the exact cold arithmetic;
+    // a longer or edited request must let Gufo acquire a fresh state.
+    return slot.logits_ready && slot.position == slot.prompt_tokens &&
+           prompt_tokens == slot.prompt_tokens;
+  }
+  std::size_t CheckpointPosition(
+      const e::TextRunnerState& value) const override {
     return State(value).slot.position;
   }
 
-  e::TextPrefillStep Prefill(e::TextRunnerState& value, std::span<const Token> prompt,
-                             std::size_t offset, std::size_t budget) const override {
+  e::TextPrefillStep Prefill(e::TextRunnerState& value,
+                             std::span<const Token> prompt, std::size_t offset,
+                             std::size_t budget) const override {
     auto& state = State(value);
     auto& slot = state.slot;
     if (offset != slot.position || offset >= prompt.size() || !budget)
       throw std::invalid_argument("invalid Granite prefill frontier or budget");
+    // The pinned teacher changes its arithmetic dispatch when a prompt is
+    // split. Native Gufo capabilities request whole prompts and permit only
+    // complete-prompt retry checkpoints; reject a caller that violates that
+    // contract rather than silently producing a different numerical history.
+    if (offset || budget < prompt.size())
+      throw std::invalid_argument("Granite requires a whole-prompt prefill");
     if (state.cancelled && state.cancelled())
-      return {.interrupted = true};
-    const auto count = std::min({kPassTokens, budget, prompt.size() - offset});
+      throw std::runtime_error("generation cancelled");
+    const auto count = prompt.size();
     std::lock_guard lock(execution_mutex_);
-    slot.GuardExecution(offset > 8 ? offset - 8 : 0, offset + count + (mtp_ ? 3 : 0));
+    slot.GuardExecution(offset > 8 ? offset - 8 : 0,
+                        offset + count + (mtp_ ? 3 : 0));
     const auto hidden_bytes = text_.config().hidden * 2;
-    if (mtp_) {
-      mtp_commit_hidden_.Resize(count * hidden_bytes);
-      if (offset) {
-        if (slot.mtp_feed_position + 1 != offset)
-          throw std::logic_error("Granite MTP prefill frontier mismatch");
-        native::Check(hipMemcpyAsync(mtp_commit_hidden_.data(), slot.Hidden(), hidden_bytes,
-                                      hipMemcpyDeviceToDevice, slot.stream), "retain Granite MTP boundary hidden");
-      }
-    }
     UploadTokens(prompt.subspan(offset, count), slot.stream);
-    const auto* embeddings = text_.Embed(static_cast<const Token*>(device_tokens_.data()), count, false, slot.stream);
-    const auto additions = Images(state, offset, count, const_cast<void*>(embeddings));
-    const auto output = text_.Forward(embeddings, count, offset, slot.TargetKv(), additions, false, slot.stream);
+    const auto* embeddings =
+        text_.Embed(static_cast<const Token*>(device_tokens_.data()), count,
+                    false, slot.stream);
+    const auto additions =
+        Images(state, offset, count, const_cast<void*>(embeddings));
+    const auto output =
+        text_.Forward(embeddings, count, offset, slot.TargetKv(), additions,
+                      false, slot.stream);
     SaveFrontier(slot, output, count - 1);
     if (mtp_) {
-      // Never let a checkpoint depend on a lookahead token outside its
-      // captured prefix. Carry the preceding final hidden into this pass,
-      // then leave this pass's final row for the next known/selected token.
-      const auto shifted = offset ? count : count - 1;
-      if (shifted) {
-        auto* destination = static_cast<std::byte*>(mtp_commit_hidden_.data()) +
-                            (offset ? hidden_bytes : 0);
-        native::Check(hipMemcpyAsync(destination, output.normalized_hidden,
-                                      (count - 1) * hidden_bytes,
-                                      hipMemcpyDeviceToDevice, slot.stream), "assemble Granite MTP committed rows");
-        UploadTokens(prompt.subspan(offset + (offset ? 0 : 1), shifted), slot.stream);
-        (void)mtp_->Commit(static_cast<const Token*>(device_tokens_.data()),
-                            mtp_commit_hidden_.data(), shifted, slot.mtp, slot.stream);
+      // Draft prefill may be chunked independently: it proposes tokens, while
+      // the unchanged target distribution verifies every accepted proposal.
+      // Bound the explicit draft causal mask without splitting the target.
+      // The final target hidden remains pending until its next token is known.
+      for (std::size_t first = 0; first + 1 < count;) {
+        const auto shifted = std::min(kMtpPrefillRows, count - first - 1);
+        UploadTokens(prompt.subspan(first + 1, shifted), slot.stream);
+        (void)mtp_->Commit(
+            static_cast<const Token*>(device_tokens_.data()),
+            static_cast<const std::byte*>(output.normalized_hidden) +
+                first * hidden_bytes,
+            shifted, slot.mtp, slot.stream);
         slot.mtp_feed_position += shifted;
+        first += shifted;
       }
     }
     native::Check(hipStreamSynchronize(slot.stream), "finish Granite prefill");
     slot.position += count;
+    slot.prompt_tokens = count;
     slot.logits_ready = true;
     return {count, offset + count == prompt.size()};
   }
 
-  e::TextDecodeSelection SelectNext(e::TextRunnerState& value, s::SamplerState& sampler) const override {
+  e::TextDecodeSelection SelectNext(e::TextRunnerState& value,
+                                    s::SamplerState& sampler) const override {
     std::lock_guard lock(execution_mutex_);
     auto& state = State(value);
     if (!state.slot.logits_ready)
       throw std::logic_error("Granite decode without a logit frontier");
-    return Select(state.slot, state.slot.Logits(), sampler, value.stop_at_eos());
+    return Select(state.slot, state.slot.Logits(), sampler,
+                  value.stop_at_eos());
   }
   void Advance(e::TextRunnerState& value, Token token) const override {
     auto& slot = State(value).slot;
@@ -358,23 +467,29 @@ public:
     if (slot.position >= context_)
       throw std::invalid_argument("Granite context exhausted");
     slot.GuardExecution(slot.position > 8 ? slot.position - 8 : 0,
-                          slot.position + 1 + (mtp_ ? 3 : 0));
+                        slot.position + 1 + (mtp_ ? 3 : 0));
     UploadTokens(std::span(&token, 1), slot.stream);
     if (mtp_) {
-      (void)mtp_->Commit(static_cast<const Token*>(device_tokens_.data()), slot.Hidden(), 1, slot.mtp, slot.stream);
+      (void)mtp_->Commit(static_cast<const Token*>(device_tokens_.data()),
+                         slot.Hidden(), 1, slot.mtp, slot.stream);
       ++slot.mtp_feed_position;
     }
-    const auto* embeddings = text_.Embed(static_cast<const Token*>(device_tokens_.data()), 1, false, slot.stream);
-    const auto output = text_.Forward(embeddings, 1, slot.position, slot.TargetKv(), {}, false, slot.stream);
+    const auto* embeddings =
+        text_.Embed(static_cast<const Token*>(device_tokens_.data()), 1, false,
+                    slot.stream);
+    const auto output = text_.Forward(embeddings, 1, slot.position,
+                                      slot.TargetKv(), {}, false, slot.stream);
     SaveFrontier(slot, output, 0);
     native::Check(hipStreamSynchronize(slot.stream), "finish Granite decode");
     ++slot.position;
     slot.logits_ready = true;
   }
 
-  e::TextDecodeStep DecodeStep(e::TextRunnerState& value, std::size_t max_tokens,
-                                s::SamplerState& sampler) const override {
-    if (!mtp_ || max_tokens <= min_draft_ || context_ - State(value).slot.position <= min_draft_)
+  e::TextDecodeStep DecodeStep(e::TextRunnerState& value,
+                               std::size_t max_tokens,
+                               s::SamplerState& sampler) const override {
+    if (!mtp_ || max_tokens <= min_draft_ ||
+        context_ - State(value).slot.position <= min_draft_)
       return e::TextModelRunner::DecodeStep(value, max_tokens, sampler);
     std::lock_guard lock(execution_mutex_);
     auto& state = State(value);
@@ -388,7 +503,8 @@ public:
       result.terminal_logprobs = std::move(first.logprobs);
       return result;
     }
-    const auto depth = std::min({max_draft_, max_tokens - 1, context_ - slot.position - 1});
+    const auto depth =
+        std::min({max_draft_, max_tokens - 1, context_ - slot.position - 1});
     const auto start = slot.position;
     slot.GuardExecution(start > 8 ? start - 8 : 0, start + depth + 4);
     const Token first_id = first.token;
@@ -396,27 +512,38 @@ public:
     auto proposal_sampler = sampler.WithoutConstraint();
     proposal_sampler.Accept(first_id);
     std::vector<s::SamplingDistribution> proposals;
-    const auto selector = [&](const float* logits, Token* destination, std::size_t, hipStream_t stream) {
+    const auto selector = [&](const float* logits, Token* destination,
+                              std::size_t, hipStream_t stream) {
       Download(logits, slot.stream);
       proposals.push_back(proposal_sampler.Distribution(host_logits_));
       const auto token = proposal_sampler.Sample(host_logits_);
       proposal_sampler.Accept(token);
-      native::Check(hipMemcpyAsync(destination, &token, sizeof(token), hipMemcpyHostToDevice, stream), "upload Granite draft token");
-      native::Check(hipStreamSynchronize(stream), "commit Granite draft selection");
+      native::Check(hipMemcpyAsync(destination, &token, sizeof(token),
+                                   hipMemcpyHostToDevice, stream),
+                    "upload Granite draft token");
+      native::Check(hipStreamSynchronize(stream),
+                    "commit Granite draft selection");
     };
     const bool sampled = sampler.config().uses_random_sampling();
-    const auto draft = mtp_->Commit(static_cast<const Token*>(device_tokens_.data()), slot.Hidden(),
-                                     1, slot.mtp, slot.stream,
-                                     sampled ? DraftSelector(selector) : DraftSelector{});
+    const auto draft =
+        mtp_->Commit(static_cast<const Token*>(device_tokens_.data()),
+                     slot.Hidden(), 1, slot.mtp, slot.stream,
+                     sampled ? DraftSelector(selector) : DraftSelector{});
     ++slot.mtp_feed_position;
     std::array<Token, 4> candidates{first_id};
     const auto offered = std::min(depth, draft.depth);
-    native::Check(hipMemcpyAsync(candidates.data() + 1, draft.tokens, offered * sizeof(Token),
-                                  hipMemcpyDeviceToHost, slot.stream), "read Granite MTP proposal");
-    native::Check(hipStreamSynchronize(slot.stream), "finish Granite MTP proposal");
+    native::Check(hipMemcpyAsync(candidates.data() + 1, draft.tokens,
+                                 offered * sizeof(Token), hipMemcpyDeviceToHost,
+                                 slot.stream),
+                  "read Granite MTP proposal");
+    native::Check(hipStreamSynchronize(slot.stream),
+                  "finish Granite MTP proposal");
     UploadTokens(std::span(candidates).first(offered + 1), slot.stream);
-    const auto* embeddings = text_.Embed(static_cast<const Token*>(device_tokens_.data()), offered + 1, false, slot.stream);
-    const auto output = text_.Forward(embeddings, offered + 1, start, slot.TargetKv(), {}, true, slot.stream);
+    const auto* embeddings =
+        text_.Embed(static_cast<const Token*>(device_tokens_.data()),
+                    offered + 1, false, slot.stream);
+    const auto output = text_.Forward(embeddings, offered + 1, start,
+                                      slot.TargetKv(), {}, true, slot.stream);
     auto tentative = sampler;
     if (sampled)
       tentative.SetRngState(proposal_sampler.rng_state());
@@ -431,7 +558,9 @@ public:
         Download(logits, slot.stream);
         const auto target = tentative.Distribution(host_logits_);
         const auto& proposal = proposals.at(accepted);
-        const bool keep = tentative.Uniform() * proposal.probability(candidate) < target.probability(candidate);
+        const bool keep =
+            tentative.Uniform() * proposal.probability(candidate) <
+            target.probability(candidate);
         if (!keep) {
           std::vector<Token> ids;
           std::vector<float> probabilities;
@@ -439,11 +568,13 @@ public:
             ids.push_back(entry.token);
             probabilities.push_back(static_cast<float>(entry.value));
           }
-          const auto corrected = target.SampleResidual(ids, probabilities, tentative.mutable_rng_state());
+          const auto corrected = target.SampleResidual(
+              ids, probabilities, tentative.mutable_rng_state());
           tentative.DeferSample(corrected);
           break;
         }
-        selection = Selection(candidate, host_logits_, tentative, value.stop_at_eos());
+        selection =
+            Selection(candidate, host_logits_, tentative, value.stop_at_eos());
       } else {
         selection = Select(slot, logits, tentative, value.stop_at_eos());
         if (selection.token != candidate)
@@ -464,10 +595,12 @@ public:
     if (accepted) {
       UploadTokens(std::span(candidates).subspan(1, accepted), slot.stream);
       (void)mtp_->Commit(static_cast<const Token*>(device_tokens_.data()),
-                          output.normalized_hidden, accepted, slot.mtp, slot.stream);
+                         output.normalized_hidden, accepted, slot.mtp,
+                         slot.stream);
       slot.mtp_feed_position += accepted;
     }
-    native::Check(hipStreamSynchronize(slot.stream), "finish Granite verified decode");
+    native::Check(hipStreamSynchronize(slot.stream),
+                  "finish Granite verified decode");
     sampler.CopyDrawStateFrom(tentative);
     slot.logits_ready = true;
     result.draft_rounds = 1;
@@ -477,62 +610,88 @@ public:
   }
 
 private:
-  std::unique_ptr<e::ComponentCacheResources> Resources(gufo::cache::ResourceLedger& ledger,
-                                                       std::size_t sessions) const {
+  std::unique_ptr<e::ComponentCacheResources> Resources(
+      gufo::cache::ResourceLedger& ledger, std::size_t sessions) const {
     gufo::hip::ComponentCacheHooks hooks;
     hooks.host_ceiling = [] { return e::HostSnapshotCeilingBytes(); };
     const auto transfers = gufo::hip::PlanComponentTransfers(sessions);
     hooks.transfer_streams = transfers.native_streams;
     hooks.transfer_leases = transfers.leases;
-    hooks.warn = [](std::string_view message) { std::fprintf(stderr, "[granite cache] %.*s\n", int(message.size()), message.data()); };
+    hooks.warn = [](std::string_view message) {
+      std::fprintf(stderr, "[granite cache] %.*s\n", int(message.size()),
+                   message.data());
+    };
     return gufo::hip::CreateHipComponentCacheResources(
-        std::make_unique<GraniteAdapter>(layout_, identity_), ledger, std::move(hooks));
+        std::make_unique<GraniteAdapter>(layout_, identity_), ledger,
+        std::move(hooks));
   }
   void UploadTokens(std::span<const Token> tokens, hipStream_t stream) const {
     device_tokens_.Resize(tokens.size_bytes());
-    native::Check(hipMemcpyAsync(device_tokens_.data(), tokens.data(), tokens.size_bytes(),
-                                  hipMemcpyHostToDevice, stream), "upload Granite input tokens");
+    native::Check(
+        hipMemcpyAsync(device_tokens_.data(), tokens.data(),
+                       tokens.size_bytes(), hipMemcpyHostToDevice, stream),
+        "upload Granite input tokens");
   }
-  void SaveFrontier(GraniteSlot& slot, const TextOutput& output, std::size_t row) const {
+  void SaveFrontier(GraniteSlot& slot, const TextOutput& output,
+                    std::size_t row) const {
     const auto width = text_.config().hidden;
-    const auto* hidden = static_cast<const std::uint16_t*>(output.normalized_hidden) + row * width;
-    const auto* logits = output.logits + (output.logit_rows == 1 ? 0 : row * text_.config().vocabulary);
-    native::Check(hipMemcpyAsync(slot.Hidden(), hidden, width * 2, hipMemcpyDeviceToDevice, slot.stream), "save Granite hidden frontier");
-    native::Check(hipMemcpyAsync(slot.Logits(), logits, text_.config().vocabulary * sizeof(float),
-                                  hipMemcpyDeviceToDevice, slot.stream), "save Granite logit frontier");
+    const auto* hidden =
+        static_cast<const std::uint16_t*>(output.normalized_hidden) +
+        row * width;
+    const auto* logits =
+        output.logits +
+        (output.logit_rows == 1 ? 0 : row * text_.config().vocabulary);
+    native::Check(hipMemcpyAsync(slot.Hidden(), hidden, width * 2,
+                                 hipMemcpyDeviceToDevice, slot.stream),
+                  "save Granite hidden frontier");
+    native::Check(hipMemcpyAsync(slot.Logits(), logits,
+                                 text_.config().vocabulary * sizeof(float),
+                                 hipMemcpyDeviceToDevice, slot.stream),
+                  "save Granite logit frontier");
   }
   void Download(const float* logits, hipStream_t stream) const {
-    native::Check(hipMemcpyAsync(host_logits_.data(), logits, host_logits_.size() * sizeof(float),
-                                  hipMemcpyDeviceToHost, stream), "read Granite logits");
+    native::Check(hipMemcpyAsync(host_logits_.data(), logits,
+                                 host_logits_.size() * sizeof(float),
+                                 hipMemcpyDeviceToHost, stream),
+                  "read Granite logits");
     native::Check(hipStreamSynchronize(stream), "finish Granite logit read");
   }
   e::TextDecodeSelection Selection(Token token, std::span<const float> logits,
-                                    const s::SamplerState& sampler, bool stop_at_eos) const {
+                                   const s::SamplerState& sampler,
+                                   bool stop_at_eos) const {
     const bool stop = stop_at_eos && tokenizer_.IsStop(token);
-    return {.stop = stop, .token = token,
+    return {.stop = stop,
+            .token = token,
             .piece = stop ? std::string{} : tokenizer_.Pieces().at(token),
-            .logprobs = s::CollectLogprobs(logits, token, sampler.config().logprobs)};
+            .logprobs =
+                s::CollectLogprobs(logits, token, sampler.config().logprobs)};
   }
   e::TextDecodeSelection Select(const GraniteSlot& slot, const float* logits,
-                                 s::SamplerState& sampler, bool stop_at_eos) const {
-    if (!sampler.config().logprobs && sampler.config().can_use_unmodified_argmax()) {
+                                s::SamplerState& sampler,
+                                bool stop_at_eos) const {
+    if (!sampler.config().logprobs &&
+        sampler.config().can_use_unmodified_argmax()) {
       native::Argmax(logits, static_cast<Token*>(device_argmax_.data()), 1,
-                      text_.config().vocabulary, slot.stream);
+                     text_.config().vocabulary, slot.stream);
       Token token = 0;
       native::Check(hipMemcpyAsync(&token, device_argmax_.data(), sizeof(token),
-                                    hipMemcpyDeviceToHost, slot.stream), "read Granite argmax");
+                                   hipMemcpyDeviceToHost, slot.stream),
+                    "read Granite argmax");
       native::Check(hipStreamSynchronize(slot.stream), "finish Granite argmax");
-      if (token < tokenizer_.VocabularySize() && sampler.CanSelectArgmax(token)) {
+      if (token < tokenizer_.VocabularySize() &&
+          sampler.CanSelectArgmax(token)) {
         const auto stop = stop_at_eos && tokenizer_.IsStop(token);
-        return {.stop = stop, .token = token,
+        return {.stop = stop,
+                .token = token,
                 .piece = stop ? std::string{} : tokenizer_.Pieces().at(token)};
       }
     }
     Download(logits, slot.stream);
-    return Selection(sampler.Sample(host_logits_), host_logits_, sampler, stop_at_eos);
+    return Selection(sampler.Sample(host_logits_), host_logits_, sampler,
+                     stop_at_eos);
   }
   std::vector<LayerAddition> Images(RunnerState& state, std::size_t offset,
-                                     std::size_t rows, void* embeddings) const {
+                                    std::size_t rows, void* embeddings) const {
     std::vector<LayerAddition> additions;
     if (!state.input)
       return additions;
@@ -541,28 +700,39 @@ private:
     const auto row_bytes = hidden * 2;
     for (std::size_t i = 0; i < state.input->images.size(); ++i) {
       const auto& input = state.input->images[i];
-      const auto begin = std::lower_bound(input.positions.begin(), input.positions.end(), offset);
-      const auto end = std::lower_bound(input.positions.begin(), input.positions.end(), offset + rows);
+      const auto begin = std::lower_bound(input.positions.begin(),
+                                          input.positions.end(), offset);
+      const auto end = std::lower_bound(input.positions.begin(),
+                                        input.positions.end(), offset + rows);
       if (begin == end)
         continue;
       if (!state.encoded[i])
         state.encoded[i] = vision_.Encode(input.image, state.slot.stream);
       const auto& visual = *state.encoded[i];
       if (visual.rows != input.positions.size() || visual.width != hidden)
-        throw std::runtime_error("Granite vision output shape differs from processor tokens");
+        throw std::runtime_error(
+            "Granite vision output shape differs from processor tokens");
       for (auto at = begin; at != end; ++at) {
         const auto image_row = std::size_t(at - input.positions.begin());
-        auto* destination = static_cast<std::byte*>(embeddings) + (*at - offset) * row_bytes;
+        auto* destination =
+            static_cast<std::byte*>(embeddings) + (*at - offset) * row_bytes;
         if (visual.initial_data)
-          native::Check(hipMemcpyAsync(destination,
-              static_cast<const std::byte*>(visual.initial_data) + image_row * row_bytes,
-              row_bytes, hipMemcpyDeviceToDevice, state.slot.stream), "insert Granite image embedding");
+          native::Check(
+              hipMemcpyAsync(
+                  destination,
+                  static_cast<const std::byte*>(visual.initial_data) +
+                      image_row * row_bytes,
+                  row_bytes, hipMemcpyDeviceToDevice, state.slot.stream),
+              "insert Granite image embedding");
         else
-          native::Check(hipMemsetAsync(destination, 0, row_bytes, state.slot.stream), "zero Granite Vision image embedding");
+          native::Check(
+              hipMemsetAsync(destination, 0, row_bytes, state.slot.stream),
+              "zero Granite Vision image embedding");
       }
       for (const auto& layer : visual.additions) {
         const auto position = layer.injection == ImageInjection::kBeforeLayer
-                                  ? AdditionPosition::kBeforeLayer : AdditionPosition::kAfterLayer;
+                                  ? AdditionPosition::kBeforeLayer
+                                  : AdditionPosition::kAfterLayer;
         const auto key = std::make_pair(layer.decoder_layer, position);
         auto found = buffers.find(key);
         if (found == buffers.end()) {
@@ -570,17 +740,24 @@ private:
           if (addition_buffers_.size() <= index)
             addition_buffers_.emplace_back();
           addition_buffers_[index].Resize(rows * row_bytes);
-          native::Check(hipMemsetAsync(addition_buffers_[index].data(), 0, rows * row_bytes,
-                                        state.slot.stream), "clear Granite layer image additions");
+          native::Check(hipMemsetAsync(addition_buffers_[index].data(), 0,
+                                       rows * row_bytes, state.slot.stream),
+                        "clear Granite layer image additions");
           found = buffers.emplace(key, index).first;
-          additions.push_back({layer.decoder_layer, position, addition_buffers_[index].data()});
+          additions.push_back(
+              {layer.decoder_layer, position, addition_buffers_[index].data()});
         }
         for (auto at = begin; at != end; ++at) {
           const auto image_row = std::size_t(at - input.positions.begin());
-          native::Check(hipMemcpyAsync(
-              static_cast<std::byte*>(addition_buffers_[found->second].data()) + (*at - offset) * row_bytes,
-              static_cast<const std::byte*>(layer.data) + image_row * row_bytes,
-              row_bytes, hipMemcpyDeviceToDevice, state.slot.stream), "insert Granite layer image addition");
+          native::Check(
+              hipMemcpyAsync(static_cast<std::byte*>(
+                                 addition_buffers_[found->second].data()) +
+                                 (*at - offset) * row_bytes,
+                             static_cast<const std::byte*>(layer.data) +
+                                 image_row * row_bytes,
+                             row_bytes, hipMemcpyDeviceToDevice,
+                             state.slot.stream),
+              "insert Granite layer image addition");
         }
       }
     }
@@ -598,13 +775,13 @@ private:
   std::int32_t image_token_{};
   gufo::cache::Identity identity_;
   mutable std::mutex execution_mutex_;
-  mutable native::DeviceBuffer device_tokens_, device_argmax_, mtp_commit_hidden_;
+  mutable native::DeviceBuffer device_tokens_, device_argmax_;
   mutable std::vector<native::DeviceBuffer> addition_buffers_;
   mutable std::vector<float> host_logits_;
 };
 
 std::shared_ptr<e::TextModelRunner> Create(const e::TextRunnerOptions& options,
-                                          ModelKind kind, std::string* error) {
+                                           ModelKind kind, std::string* error) {
   try {
     return std::make_shared<Runner>(options, kind);
   } catch (const std::exception& failure) {

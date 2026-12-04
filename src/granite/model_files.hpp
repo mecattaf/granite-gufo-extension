@@ -1,15 +1,14 @@
 #pragma once
 
 #include <filesystem>
+#include <gufo/ext/json.hpp>
+#include <gufo/ext/platform/mapped_file.hpp>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <string_view>
 #include <vector>
-
-#include <gufo/ext/json.hpp>
-#include <gufo/ext/platform/mapped_file.hpp>
 
 #include "tensor.hpp"
 

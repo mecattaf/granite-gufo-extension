@@ -1,0 +1,87 @@
+{
+  "all_exact": true,
+  "source_commit": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+  "public_facade": "gufo/ext/families/qwen/vision/prompt.hpp",
+  "pages": [
+    {
+      "input": "/tmp/gufo-ibm-inputs/p1-regression.png",
+      "input_mode": "RGB",
+      "pil_dimensions": [
+        1182,
+        1536
+      ],
+      "gufo_dimensions": [
+        1182,
+        1536
+      ],
+      "rgb_bytes": 5446656,
+      "bytes_different": 0,
+      "pil_sha256": "bbdc9ba5a279989f5ecb974e12f3e186f65e84e5c3cd4aa5e87a105bb2c8eb29",
+      "gufo_sha256": "bbdc9ba5a279989f5ecb974e12f3e186f65e84e5c3cd4aa5e87a105bb2c8eb29"
+    },
+    {
+      "input": "/tmp/gufo-ibm-inputs/p2-factor.png",
+      "input_mode": "RGB",
+      "pil_dimensions": [
+        1261,
+        1711
+      ],
+      "gufo_dimensions": [
+        1261,
+        1711
+      ],
+      "rgb_bytes": 6472713,
+      "bytes_different": 0,
+      "pil_sha256": "8e059772a38b455491fea063978d8e0c2c1f05949815f65e4bbe933c4ff25c75",
+      "gufo_sha256": "8e059772a38b455491fea063978d8e0c2c1f05949815f65e4bbe933c4ff25c75"
+    },
+    {
+      "input": "/tmp/gufo-ibm-inputs/p3-triangular.png",
+      "input_mode": "RGB",
+      "pil_dimensions": [
+        1182,
+        1536
+      ],
+      "gufo_dimensions": [
+        1182,
+        1536
+      ],
+      "rgb_bytes": 5446656,
+      "bytes_different": 0,
+      "pil_sha256": "e10592728cb5058dc04f68e74b362149cf1403aaef9861b52130df1dca033df9",
+      "gufo_sha256": "e10592728cb5058dc04f68e74b362149cf1403aaef9861b52130df1dca033df9"
+    },
+    {
+      "input": "/tmp/gufo-ibm-inputs/p4-ranking.png",
+      "input_mode": "RGB",
+      "pil_dimensions": [
+        1275,
+        1650
+      ],
+      "gufo_dimensions": [
+        1275,
+        1650
+      ],
+      "rgb_bytes": 6311250,
+      "bytes_different": 0,
+      "pil_sha256": "292add586ba85dfa28321674883d833af227833d2ce2d455b4b73cb596b76e6b",
+      "gufo_sha256": "292add586ba85dfa28321674883d833af227833d2ce2d455b4b73cb596b76e6b"
+    },
+    {
+      "input": "/tmp/gufo-ibm-inputs/p5-panels.png",
+      "input_mode": "RGB",
+      "pil_dimensions": [
+        1275,
+        1834
+      ],
+      "gufo_dimensions": [
+        1275,
+        1834
+      ],
+      "rgb_bytes": 7015050,
+      "bytes_different": 0,
+      "pil_sha256": "c1a0122a74a5b625d22a067852e1e9ada4fb21a09359c7d8371f461e933d2be4",
+      "gufo_sha256": "c1a0122a74a5b625d22a067852e1e9ada4fb21a09359c7d8371f461e933d2be4"
+    }
+  ]
+}

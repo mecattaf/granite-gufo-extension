@@ -42,6 +42,19 @@ if(TARGET gufo_granite_hip)
 endif()
 
 gufo_extension_target(
+  NAME granite_model_contract_test
+  SOURCES tests/model_contract_test.cpp src/granite/model_files.cpp
+  LINK_LIBRARIES gufo_ext_runtime gufo_ext_core
+)
+if(TARGET granite_model_contract_test)
+  target_include_directories(granite_model_contract_test PRIVATE
+    "${GUFO_EXTENSION_BUILD_ROOT}/src")
+  add_test(NAME granite.model_contract COMMAND granite_model_contract_test
+    "${GUFO_EXTENSION_BUILD_ROOT}/tests/fixtures/model-configs.json")
+  set_tests_properties(granite.model_contract PROPERTIES LABELS "granite;cpu;metadata")
+endif()
+
+gufo_extension_target(
   NAME granite_session_test
   SOURCES tests/session_test.cpp
   LINK_LIBRARIES

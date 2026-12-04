@@ -138,8 +138,12 @@ def main() -> int:
             groups = [[prepared[(start + index) % len(prepared)] for index in range(concurrency)]
                       for start in range(0, len(prepared), concurrency)]
             for warmup in range(args.warmup):
-                report["rounds"].append(round_(groups[0], concurrency, warmup, 0, True))
-                save()
+                # Lazy allocation and kernel plans vary with every image and
+                # prompt shape. Match the legacy adapter's complete-corpus
+                # warmup, retaining all observations outside headline totals.
+                for group, cases_ in enumerate(groups):
+                    report["rounds"].append(round_(cases_, concurrency, warmup, group, True))
+                    save()
             for repetition in range(args.repetitions):
                 for group, cases_ in enumerate(groups):
                     report["rounds"].append(round_(cases_, concurrency, repetition, group))

@@ -1,0 +1,90 @@
+[
+  {
+    "stage": "image.before.9",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.before.6",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.before.3",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.before.0",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.before.12",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.before.15",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.before.18",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.before.21",
+    "shape": [
+      936,
+      2560
+    ],
+    "mismatches": 0,
+    "elements": 2396160,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  }
+]

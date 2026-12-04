@@ -169,6 +169,13 @@ def main() -> None:
         ends = {eos} if isinstance(eos, int) else set(eos or [])
         metadata["finish"] = "eos" if generated and generated[-1] in ends else "length"
         metadata["decoded_with_special_tokens"] = processor.tokenizer.decode(generated, skip_special_tokens=False, clean_up_tokenization_spaces=False)
+        # The HTTP API omits only its terminating EOS. Keep DocLang/task
+        # markup and every whitespace byte when creating a serving oracle.
+        serving_ids = generated[:-1] if metadata["finish"] == "eos" else generated
+        serving_text = processor.tokenizer.decode(serving_ids, skip_special_tokens=False,
+                                                   clean_up_tokenization_spaces=False)
+        metadata["serving_output_sha256"] = hashlib.sha256(serving_text.encode("utf-8")).hexdigest()
+        (args.out / "serving-output.txt").write_text(serving_text)
         metadata["seconds_generate"] = time.perf_counter() - started
         metadata["status"] = "complete"
         (args.out / "output.txt").write_text(metadata["decoded_with_special_tokens"])

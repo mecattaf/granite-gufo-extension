@@ -30,7 +30,6 @@
       modules = pkgs.runCommand "gufo-granite-modules-0.1.0" {
         nativeBuildInputs = [ pkgs.pkg-config ];
       } ''
-        export HOME="$TMPDIR"
         export CARGO_HOME="$TMPDIR/cargo-home"
         mkdir -p "$CARGO_HOME"
         cat > "$CARGO_HOME/config.toml" <<CARGO_CONFIG
