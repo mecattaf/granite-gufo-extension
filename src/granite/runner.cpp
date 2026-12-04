@@ -195,6 +195,13 @@ public:
                          .final_token_advance_required = true,
                          .incremental_text_is_exact = true,
                          .multi_token_decode = mtp_ != nullptr,
+                         // Peers consume ordinary shared target anchors;
+                         // only a lone request takes the trained MTP burst.
+                         // DecodeBatch carries each actual cohort width,
+                         // including rows removed by EOS or cancellation.
+                         .batched_multi_token_decode = mtp_ != nullptr,
+                         .batched_multi_token_decode_max_width =
+                             mtp_ ? kMaxBatchWidth : 0,
                          .prefill_alignment = context_},
         .sampling_defaults = s::TextSamplingDefaults{greedy, greedy, greedy},
         .scheduling = {context_, 1, 1}};
@@ -217,7 +224,7 @@ public:
     const auto visual = context_ * (hidden * 2 * streams + pixels_per_token);
     const auto verification_rows =
         std::min(context_, mtp_ ? max_draft_ + 1 : 1);
-    const auto logit_rows = mtp_ ? verification_rows : kMaxBatchWidth;
+    const auto logit_rows = std::max(verification_rows, kMaxBatchWidth);
     // These are independently owned, retained allocations. Serial execution
     // does not permit taking their maximum as though they shared an arena.
     const auto scratch =
@@ -249,9 +256,8 @@ public:
   std::vector<e::TextExecutionPlan> SupportedPlans() const override {
     std::vector<e::TextExecutionPlan> plans{
         {e::TextExecutionPlanKind::kSerial, 1}};
-    if (!mtp_)
-      for (std::size_t width = 2; width <= kMaxBatchWidth; ++width)
-        plans.push_back({e::TextExecutionPlanKind::kBatched, width});
+    for (std::size_t width = 2; width <= kMaxBatchWidth; ++width)
+      plans.push_back({e::TextExecutionPlanKind::kBatched, width});
     return plans;
   }
   std::shared_ptr<const s::ConstraintVocabulary> BuildConstraintVocabulary()
@@ -498,7 +504,7 @@ public:
 
   void AdvanceBatch(
       std::span<const e::TextRunnerAdvance> advances) const override {
-    if (mtp_ || advances.size() < 2 || advances.size() > kMaxBatchWidth ||
+    if (advances.size() < 2 || advances.size() > kMaxBatchWidth ||
         !ShareExecutionStream(advances)) {
       const auto references = ReferenceCounts(advances);
       std::vector<e::TextRunnerAdvance> independent;
@@ -531,7 +537,7 @@ public:
       if (references.at(&decodes[i].state.get()) != 1)
         steps[i].failure = std::make_exception_ptr(std::invalid_argument(
             "Granite batch contains a duplicate request"));
-    if (mtp_ || decodes.size() < 2 || decodes.size() > kMaxBatchWidth ||
+    if (decodes.size() < 2 || decodes.size() > kMaxBatchWidth ||
         !ShareExecutionStream(decodes)) {
       std::vector<e::TextRunnerDecode> independent;
       std::vector<std::size_t> indices;
@@ -569,7 +575,21 @@ public:
         advances.push_back({state, token, &steps[i].failure});
         indices.push_back(i);
       } catch (...) {
-        steps[i].failure = std::current_exception();
+        std::lock_guard lock(execution_mutex_);
+        bool unsettled = false;
+        const auto failure = SettleFailure(
+            dynamic_cast<RunnerState&>(decodes[i].state.get()).slot.stream,
+            std::current_exception(), &unsettled);
+        steps[i].failure = failure;
+        if (unsettled) {
+          for (std::size_t row = 0; row < decodes.size(); ++row) {
+            dynamic_cast<RunnerState&>(decodes[row].state.get())
+                .slot.logits_ready = false;
+            steps[row].selections.clear();
+            steps[row].failure = failure;
+          }
+          return steps;
+        }
       }
     }
     const auto widths = AdvanceIndependentRows(advances);
@@ -709,6 +729,24 @@ public:
   }
 
 private:
+  static std::exception_ptr SettleFailure(hipStream_t stream,
+                                          std::exception_ptr failure,
+                                          bool* unsettled = nullptr) {
+    const auto status = hipStreamSynchronize(stream);
+    if (status == hipSuccess)
+      return failure;
+    if (unsettled)
+      *unsettled = true;
+    std::fprintf(stderr, "Granite failed batch did not settle: %s\n",
+                 hipGetErrorString(status));
+    try {
+      native::Check(status, "settle failed Granite batch");
+    } catch (...) {
+      return std::current_exception();
+    }
+    return failure;
+  }
+
   template<typename Row>
   static std::map<const e::TextRunnerState*, std::size_t> ReferenceCounts(
       std::span<const Row> rows) {
@@ -736,7 +774,10 @@ private:
     if (advances.empty())
       return widths;
     std::lock_guard lock(execution_mutex_);
+    const auto stream =
+        dynamic_cast<RunnerState&>(advances.front().state.get()).slot.stream;
     std::exception_ptr unreported;
+    std::exception_ptr settlement_failure;
     const auto fail = [&](std::size_t index, std::exception_ptr failure) {
       if (advances[index].failure)
         *advances[index].failure = failure;
@@ -767,21 +808,50 @@ private:
         if (advances[i].token >= tokenizer_.VocabularySize())
           throw std::invalid_argument("Granite batch token exceeds vocabulary");
         slot.GuardExecution(slot.position > 8 ? slot.position - 8 : 0,
-                            slot.position + 1);
+                            slot.position + 1 + (mtp_ ? 3 : 0));
         active.push_back(i);
         tokens.push_back(advances[i].token);
         requests.push_back({slot.position, slot.TargetKv()});
       } catch (...) {
-        fail(i, std::current_exception());
+        bool unsettled = false;
+        const auto failure =
+            SettleFailure(stream, std::current_exception(), &unsettled);
+        fail(i, failure);
+        if (unsettled) {
+          settlement_failure = failure;
+          break;
+        }
       }
     }
+    if (settlement_failure) {
+      for (std::size_t i = 0; i < advances.size(); ++i) {
+        dynamic_cast<RunnerState&>(advances[i].state.get()).slot.logits_ready =
+            false;
+        fail(i, settlement_failure);
+      }
+      if (unreported)
+        std::rethrow_exception(unreported);
+      return widths;
+    }
     if (!active.empty()) {
-      const auto stream =
-          State(advances[active.front()].state.get()).slot.stream;
       for (const auto index : active)
         State(advances[index].state.get()).slot.logits_ready = false;
       try {
         UploadTokens(tokens, stream);
+        if (mtp_) {
+          // Preserve exactly Advance's per-sequence MTP history. Each chosen
+          // token belongs to the PRE-advance target hidden, before Embed and
+          // ForwardBatch reuse target scratch or SaveFrontier replaces it.
+          // Commit is deliberately eager and unchanged: its discarded draft
+          // work is a cost to measure, not a claimed batching improvement.
+          for (std::size_t row = 0; row < active.size(); ++row) {
+            auto& slot = State(advances[active[row]].state.get()).slot;
+            (void)mtp_->Commit(
+                static_cast<const Token*>(device_tokens_.data()) + row,
+                slot.Hidden(), 1, slot.mtp, stream);
+            ++slot.mtp_feed_position;
+          }
+        }
         const auto* embeddings =
             text_.Embed(static_cast<const Token*>(device_tokens_.data()),
                         active.size(), false, stream);
@@ -798,11 +868,7 @@ private:
           widths[index] = active.size();
         }
       } catch (...) {
-        const auto failure = std::current_exception();
-        const auto settled = hipStreamSynchronize(stream);
-        if (settled != hipSuccess)
-          std::fprintf(stderr, "Granite failed batch did not settle: %s\n",
-                       hipGetErrorString(settled));
+        const auto failure = SettleFailure(stream, std::current_exception());
         for (const auto index : active)
           fail(index, failure);
       }

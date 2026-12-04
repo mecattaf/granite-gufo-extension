@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <gufo/ext/adapter.hpp>
@@ -11,12 +12,14 @@
 #include <gufo/ext/json.hpp>
 #include <gufo/ext/ledger.hpp>
 #include <gufo/ext/sampling.hpp>
+#include <gufo/ext/transfer_pool.hpp>
 #include <iostream>
 #include <memory>
 #include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "granite/model_files.hpp"
@@ -71,6 +74,7 @@ struct Instance {
   std::vector<Token> generated;
   bool eos{};
   std::size_t batched_steps{};
+  std::size_t draft_rounds{}, draft_tokens{}, draft_accepted{};
   std::array<std::size_t, 9> width_steps{};
 };
 std::unique_ptr<Instance> Prepare(e::TextModelRunner& runner,
@@ -107,6 +111,215 @@ std::unique_ptr<Instance> Prepare(e::TextModelRunner& runner,
       sampling, result->prompt.tokens);
   return result;
 }
+
+struct Snapshot {
+  std::vector<c::ComponentPosition> positions;
+  std::vector<std::vector<std::byte>> payloads;
+};
+void Settled(c::Completion completion) {
+  Require(completion.Wait() == c::TransferResult::kSucceeded,
+          "hybrid checkpoint transfer failed");
+}
+Snapshot Capture(granite::GraniteAdapter& adapter, granite::GraniteSlot& slot,
+                 c::Stream& stream) {
+  Snapshot result{adapter.Positions(slot), {}};
+  for (std::size_t i = 0; i < adapter.Components().size(); ++i) {
+    const auto& d = adapter.Components()[i];
+    auto& bytes = result.payloads.emplace_back(
+        c::HasRows(d.kind) ? result.positions[i].valid_rows * d.row_bytes
+                           : d.state_bytes);
+    if (c::HasRows(d.kind))
+      Settled(adapter.CopyRowsOut(slot, d.id, 0, result.positions[i].valid_rows,
+                                  bytes, stream));
+    else
+      Settled(adapter.CapturePrivate(slot, d.id, bytes, stream));
+  }
+  return result;
+}
+void Restore(granite::GraniteAdapter& adapter, granite::GraniteSlot& slot,
+             const Snapshot& saved, c::Stream& stream) {
+  Require(adapter.Invalidate(slot), "hybrid checkpoint reset failed");
+  adapter.BeginRestore(slot, saved.positions);
+  for (std::size_t i = saved.positions.size(); i-- > 0;) {
+    const auto& d = adapter.Components()[i];
+    if (c::HasRows(d.kind))
+      Settled(adapter.CopyRowsIn(slot, d.id, 0, saved.positions[i].valid_rows,
+                                 saved.payloads[i], stream));
+    else
+      Settled(adapter.LoadPrivate(slot, d.id, saved.payloads[i], stream));
+  }
+  Require(adapter.Validate(slot, saved.positions),
+          "hybrid checkpoint restore refused");
+  Require(Capture(adapter, slot, stream).payloads == saved.payloads,
+          "hybrid checkpoint bytes changed on restore");
+}
+void FeedAligned(const granite::GraniteSlot& slot) {
+  Require(slot.mtp_feed_position + 1 == slot.position,
+          "hybrid MTP feed lost the target frontier");
+  for (std::size_t head = 0; head < slot.layout->heads; ++head)
+    if (slot.mtp_feed_position >= head) {
+      Require(slot.mtp.draft_positions[head] <= slot.mtp.positions[head],
+              "hybrid MTP rollback exceeds its head position");
+      Require(slot.mtp.positions[head] - slot.mtp.draft_positions[head] ==
+                  slot.mtp_feed_position - head,
+              "hybrid MTP committed history lost a head");
+    }
+}
+j::Value HybridTransition(e::TextModelRunner& runner,
+                          e::ComponentCacheResources& resources,
+                          Instance& control, Instance& lane, Instance& peer,
+                          const j::Value& reference) {
+  auto& adapter = dynamic_cast<granite::GraniteAdapter&>(*resources.adapter);
+  auto& a = dynamic_cast<granite::GraniteSlot&>(*lane.slot);
+  auto& b = dynamic_cast<granite::GraniteSlot&>(*peer.slot);
+  auto& serial = dynamic_cast<granite::GraniteSlot&>(*control.slot);
+  gufo::hip::TransferPool pool(1);
+  auto transfer = pool.TryAcquire();
+  Require(transfer != nullptr, "hybrid checkpoint has no transfer stream");
+  const auto original_a = Capture(adapter, a, *transfer);
+  const auto original_b = Capture(adapter, b, *transfer);
+  const auto original_control = Capture(adapter, serial, *transfer);
+  const auto sampler_a = *lane.sampler;
+  const auto sampler_b = *peer.sampler;
+  const auto sampler_control = *control.sampler;
+  const auto teacher = Ids(reference, "generated_ids");
+  Require(teacher.size() >= 20, "hybrid transition needs a nonterminal prefix");
+  for (std::size_t round = 0; round < 4; ++round) {
+    auto first = runner.SelectNext(*lane.state, *lane.sampler);
+    auto second = runner.SelectNext(*peer.state, *peer.sampler);
+    Require(!first.stop && !second.stop,
+            "hybrid transition prefix stopped too early");
+    Require(first.token == teacher[round],
+            "hybrid anchor differs from the independent teacher");
+    if (round == 0) {
+      auto expected = runner.SelectNext(*control.state, *control.sampler);
+      Require(!expected.stop && expected.token == first.token,
+              "hybrid first anchor differs from serial");
+      runner.Advance(*control.state, expected.token);
+      control.sampler->Accept(expected.token);
+    }
+    std::array<std::exception_ptr, 2> failures;
+    const std::array<e::TextRunnerAdvance, 2> advances{
+        {{*lane.state, first.token, &failures[0]},
+         {*peer.state, second.token, &failures[1]}}};
+    runner.AdvanceBatch(advances);
+    for (const auto& failure : failures)
+      if (failure)
+        std::rethrow_exception(failure);
+    lane.sampler->Accept(first.token);
+    peer.sampler->Accept(second.token);
+    FeedAligned(a);
+    FeedAligned(b);
+    if (round == 0) {
+      // Both first feeds see the identical prefill hidden and chosen token.
+      // Compare only MTP state: a target batch may use a different GEMM
+      // geometry, but must never feed that NEW hidden to the MTP heads.
+      const auto expected = Capture(adapter, serial, *transfer);
+      const auto actual = Capture(adapter, a, *transfer);
+      const auto begin = 2 + 2 * a.layout->text.layers;
+      for (std::size_t i = begin; i < expected.payloads.size(); ++i)
+        Require(expected.payloads[i] == actual.payloads[i],
+                "hybrid first MTP KV differs from serial Advance");
+      const auto bytes = a.layout->text.hidden * 2;
+      for (std::size_t head = 0; head < a.layout->heads; ++head) {
+        if (!a.mtp.pending_valid[head])
+          continue;
+        const auto offset = a.layout->pending_offset + head * bytes;
+        Require(std::equal(expected.payloads[1].begin() + offset,
+                           expected.payloads[1].begin() + offset + bytes,
+                           actual.payloads[1].begin() + offset),
+                "hybrid first MTP pending hidden differs from serial Advance");
+      }
+      Require(serial.mtp.positions == a.mtp.positions &&
+                  serial.mtp.draft_positions == a.mtp.draft_positions &&
+                  serial.mtp.pending_valid == a.mtp.pending_valid,
+              "hybrid first MTP rollback metadata differs from serial");
+    }
+  }
+  const auto checkpoint = Capture(adapter, a, *transfer);
+  const auto peer_checkpoint = Capture(adapter, b, *transfer);
+  const auto peer_writes = peer.guard.writes;
+  const auto checkpoint_sampler = *lane.sampler;
+  const auto alone = [&](bool teacher_prefix) {
+    std::vector<Token> tokens;
+    std::size_t rounds = 0, drafts = 0;
+    while (tokens.size() < 16) {
+      auto step =
+          runner.DecodeStep(*lane.state, 16 - tokens.size(), *lane.sampler);
+      if (step.failure)
+        std::rethrow_exception(step.failure);
+      Require(step.stop || !step.selections.empty(),
+              "hybrid singleton made no progress");
+      for (const auto& selection : step.selections) {
+        tokens.push_back(selection.token);
+        lane.sampler->Accept(selection.token);
+      }
+      rounds += step.draft_rounds;
+      drafts += step.draft_tokens;
+      FeedAligned(a);
+      if (step.stop) {
+        Require(step.terminal_logprobs.has_value(),
+                "hybrid singleton omitted the actual EOS");
+        tokens.push_back(step.terminal_logprobs->selected.token);
+        break;
+      }
+    }
+    Require(rounds > 0 && drafts > 0,
+            "hybrid singleton did not execute trained MTP heads");
+    if (teacher_prefix)
+      Require(tokens.size() == 16 &&
+                  std::equal(tokens.begin(), tokens.end(), teacher.begin() + 4),
+              "hybrid singleton differs from the independent teacher");
+    return std::pair{std::move(tokens), rounds};
+  };
+  const auto first = alone(true);
+  Restore(adapter, a, checkpoint, *transfer);
+  *lane.sampler = checkpoint_sampler;
+  const auto replay = alone(true);
+  Require(first == replay, "hybrid MTP replay changed after cache restore");
+
+  // The target teacher is greedy. A separate seeded replay checks the same
+  // restored mixed-mode frontier without pretending sampled IDs are that
+  // teacher, or requiring equality across different scheduling algorithms.
+  auto config = lane.sampler->config();
+  config.temperature = 0.7F;
+  config.seed = 443;
+  auto history = lane.prompt.tokens;
+  history.insert(history.end(), teacher.begin(), teacher.begin() + 4);
+  const gufo::sampling::SamplerState sampled_sampler(config, history);
+  Restore(adapter, a, checkpoint, *transfer);
+  *lane.sampler = sampled_sampler;
+  const auto sampled = alone(false);
+  const auto sampled_draw = lane.sampler->SaveDrawState();
+  Restore(adapter, a, checkpoint, *transfer);
+  *lane.sampler = sampled_sampler;
+  const auto sampled_replay = alone(false);
+  const auto replay_draw = lane.sampler->SaveDrawState();
+  Require(sampled == sampled_replay && sampled_draw.rng == replay_draw.rng &&
+              sampled_draw.pending == replay_draw.pending,
+          "hybrid sampled MTP or RNG changed after cache restore");
+  Require(Capture(adapter, b, *transfer).payloads == peer_checkpoint.payloads &&
+              peer.guard.writes == peer_writes,
+          "hybrid restore or singleton MTP changed its live peer");
+  Restore(adapter, a, original_a, *transfer);
+  Restore(adapter, b, original_b, *transfer);
+  Restore(adapter, serial, original_control, *transfer);
+  *lane.sampler = sampler_a;
+  *peer.sampler = sampler_b;
+  *control.sampler = sampler_control;
+  auto result = j::Value::object();
+  result["ordinary_advance_batch_calls"] = 4;
+  result["first_anchor_mtp_bytes_match_serial_advance"] = true;
+  result["singleton_mtp_rounds"] =
+      static_cast<unsigned long long>(first.second);
+  result["singleton_teacher_prefix_exact"] = true;
+  result["mtp_cache_replay_exact"] = true;
+  result["sampled_cache_rng_replay_exact"] = true;
+  result["live_peer_bytes_unchanged"] = true;
+  result["original_prefill_restored"] = true;
+  return result;
+}
+
 void Run(e::TextModelRunner& runner,
          std::vector<std::unique_ptr<Instance>>& states, std::size_t maximum,
          bool batched) {
@@ -136,6 +349,9 @@ void Run(e::TextModelRunner& runner,
       auto& state = *states[indices[i]];
       if (step.failure)
         std::rethrow_exception(step.failure);
+      state.draft_rounds += step.draft_rounds;
+      state.draft_tokens += step.draft_tokens;
+      state.draft_accepted += step.draft_accepted_tokens;
       for (const auto& selection : step.selections) {
         state.generated.push_back(selection.token);
         state.sampler->Accept(selection.token);
@@ -177,17 +393,34 @@ j::Value Isolation(e::TextModelRunner& runner,
   Require(first.stream == second.stream,
           "slots do not share actual execution stream");
   const auto first_position = first.position;
+  const auto first_metadata = first.Metadata();
   const auto first_writes = cancelled->guard.writes;
   const auto second_position = second.position;
   cancelled->state->SetCancellationCheck([] { return true; });
+  gufo::sampling::SamplingConfig filtered_config;
+  filtered_config.temperature = 0.7F;
+  filtered_config.seed = 443;
+  filtered_config.logprobs = 1;
+  *peer->sampler =
+      gufo::sampling::SamplerState(filtered_config, peer->prompt.tokens);
+  peer->sampler->DeferSample(7);
+  auto expected_sampler = *peer->sampler;
+  const auto expected_selection =
+      runner.SelectNext(*peer->state, expected_sampler);
+  const auto expected_draw = expected_sampler.SaveDrawState();
   const std::array<e::TextRunnerDecode, 2> requests{
       {{*cancelled->state, 1, *cancelled->sampler},
-       {*peer->state, 1, *peer->sampler}}};
+       {*peer->state, 8, *peer->sampler}}};
   const auto steps = runner.DecodeBatch(requests);
   Require(steps[0].failure && steps[0].selections.empty(),
           "cancelled row was executed");
   Require(!steps[1].failure && steps[1].selections.size() == 1,
           "cancelled row prevented a valid peer");
+  const auto filtered_draw = peer->sampler->SaveDrawState();
+  Require(steps[1].selections.front().token == expected_selection.token &&
+              filtered_draw.rng == expected_draw.rng &&
+              filtered_draw.pending == expected_draw.pending,
+          "filtered singleton sampled more than its ordinary anchor");
   Require(first.position == first_position &&
               cancelled->guard.writes == first_writes,
           "cancelled state or mutation guard was touched");
@@ -228,7 +461,7 @@ j::Value Isolation(e::TextModelRunner& runner,
   const std::array<e::TextRunnerDecode, 3> duplicate_decodes{
       {{*cancelled->state, 1, duplicate_sampler},
        {*cancelled->state, 1, duplicate_sampler},
-       {*peer->state, 1, *peer->sampler}}};
+       {*peer->state, 8, *peer->sampler}}};
   const auto duplicate_steps = runner.DecodeBatch(duplicate_decodes);
   const auto draw_after = duplicate_sampler.SaveDrawState();
   Require(duplicate_steps[0].failure && duplicate_steps[1].failure &&
@@ -243,19 +476,24 @@ j::Value Isolation(e::TextModelRunner& runner,
           "duplicate decode touched state");
   Require(!duplicate_steps[2].failure &&
               duplicate_steps[2].selections.size() == 1 &&
+              duplicate_steps[2].draft_rounds == 0 &&
               second.position == before_duplicate_peer + 1,
           "duplicate decode prevented an unaffected peer");
   peer->sampler->Accept(duplicate_steps[2].selections.front().token);
   const auto before_fallback_peer = second.position;
-  const std::array<e::TextRunnerDecode, 5> fallback_duplicates{
+  const std::array<e::TextRunnerDecode, 9> fallback_duplicates{
       {{*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
        {*cancelled->state, 1, duplicate_sampler},
        {*cancelled->state, 1, duplicate_sampler},
        {*cancelled->state, 1, duplicate_sampler},
        {*peer->state, 1, *peer->sampler}}};
   const auto fallback_steps = runner.DecodeBatch(fallback_duplicates);
   const auto fallback_draw = duplicate_sampler.SaveDrawState();
-  for (std::size_t i = 0; i < 4; ++i)
+  for (std::size_t i = 0; i < 8; ++i)
     Require(fallback_steps[i].failure && fallback_steps[i].selections.empty(),
             "serial fallback selected a duplicate state");
   Require(draw_before.rng == fallback_draw.rng &&
@@ -263,11 +501,11 @@ j::Value Isolation(e::TextModelRunner& runner,
               first.position == first_position &&
               cancelled->guard.writes == first_writes,
           "serial fallback mutated duplicate state or sampler");
-  Require(!fallback_steps[4].failure &&
-              fallback_steps[4].selections.size() == 1 &&
+  Require(!fallback_steps[8].failure &&
+              fallback_steps[8].selections.size() == 1 &&
               second.position == before_fallback_peer + 1,
           "serial fallback lost the independent peer");
-  peer->sampler->Accept(fallback_steps[4].selections.front().token);
+  peer->sampler->Accept(fallback_steps[8].selections.front().token);
   cancelled->state->SetStopAtEos(true);
   cancelled->sampler->DeferSample(eos);
   const auto before_eos_peer = second.position;
@@ -277,13 +515,15 @@ j::Value Isolation(e::TextModelRunner& runner,
               eos_steps[0].terminal_logprobs->selected.token == eos,
           "EOS row did not retain the actual terminal token");
   Require(first.position == first_position &&
-              cancelled->guard.writes == first_writes,
+              cancelled->guard.writes == first_writes &&
+              first.Metadata() == first_metadata,
           "EOS row advanced or touched guards");
   Require(!eos_steps[1].failure && second.position == before_eos_peer + 1,
           "EOS row prevented a valid peer");
   auto result = j::Value::object();
   result["shared_stream"] = true;
   result["cancelled_row_untouched"] = true;
+  result["filtered_singleton_preserves_single_selection_rng"] = true;
   result["invalid_token_isolation"] = true;
   result["duplicate_request_rejection"] = true;
   result["duplicate_decode_preserves_rng_and_pending"] = true;
@@ -294,9 +534,9 @@ j::Value Isolation(e::TextModelRunner& runner,
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 6) {
+  if (argc != 6 && argc != 7) {
     std::cerr << "usage: granite_batch_runner_probe MODEL_DIR MANIFEST "
-                 "MAX_TOKENS WIDTH OUTPUT_JSON\n";
+                 "MAX_TOKENS WIDTH OUTPUT_JSON [MTP_0_OR_1]\n";
     return 2;
   }
   const std::filesystem::path output(argv[5]);
@@ -321,13 +561,16 @@ int main(int argc, char** argv) {
   try {
     const auto maximum = std::stoull(argv[3]);
     const auto width = std::stoull(argv[4]);
+    const std::string mtp_flag = argc == 7 ? argv[6] : "0";
+    Require(mtp_flag == "0" || mtp_flag == "1", "invalid MTP flag");
+    const bool hybrid = mtp_flag == "1";
     Require(maximum && maximum <= 16384 && width >= 2 && width <= 8,
             "invalid batch probe dimensions");
     report["executable_sha256"] = gufo::crypto::Sha256FileHex(argv[0]);
     report["max_new_tokens"] = static_cast<unsigned long long>(maximum);
     report["temperature"] = 0;
     report["logprobs"] = 1;
-    report["speculative"] = "disabled";
+    report["speculative"] = hybrid ? "hybrid-mtp" : "disabled";
     const auto manifest = granite::ReadJson(argv[2]);
     Require(manifest.is_array() && manifest.size(), "empty case manifest");
     const auto manifest_root = std::filesystem::path(argv[2]).parent_path();
@@ -347,11 +590,16 @@ int main(int argc, char** argv) {
       cases.push_back(std::move(input));
     }
     const auto kind = granite::ReadModelKind(argv[1]);
+    Require(!hybrid || kind == granite::ModelKind::kDocling2B,
+            "hybrid MTP requires the trained Docling checkpoint");
     e::TextRunnerOptions options;
     options.model_path = argv[1];
     options.max_context = 32768;
     options.session_count = width;
-    options.speculative.backend = e::TextSpeculativeBackend::kDisabled;
+    options.speculative.backend = hybrid ? e::TextSpeculativeBackend::kMtp
+                                         : e::TextSpeculativeBackend::kDisabled;
+    options.speculative.max_draft_tokens = 3;
+    options.speculative.min_draft_tokens = 1;
     std::string error;
     auto runner = kind == granite::ModelKind::kDocling2B
                       ? granite::CreateDoclingRunner(options, &error)
@@ -376,6 +624,13 @@ int main(int argc, char** argv) {
       serial.push_back(Prepare(*runner, *resources, input, maximum));
     for (const auto& input : cases)
       batched.push_back(Prepare(*runner, *resources, input, maximum));
+    if (hybrid) {
+      Require(maximum >= 32 && cases.front().reference.has_value(),
+              "hybrid probe needs >=32 tokens and an independent teacher");
+      report["transition"] =
+          HybridTransition(*runner, *resources, *serial[0], *batched[0],
+                           *batched[1], *cases.front().reference);
+    }
     auto begin = std::chrono::steady_clock::now();
     Run(*runner, serial, maximum, false);
     report["instrumented_seconds_serial"] = Seconds(begin);
@@ -399,6 +654,12 @@ int main(int argc, char** argv) {
       item["serial_match"] = matched;
       item["batched_steps"] =
           static_cast<unsigned long long>(batched[i]->batched_steps);
+      item["draft_rounds"] =
+          static_cast<unsigned long long>(batched[i]->draft_rounds);
+      item["draft_tokens"] =
+          static_cast<unsigned long long>(batched[i]->draft_tokens);
+      item["draft_accepted_tokens"] =
+          static_cast<unsigned long long>(batched[i]->draft_accepted);
       const auto widths = [](const Instance& state) {
         auto counts = j::Value::object();
         for (std::size_t width = 1; width < state.width_steps.size(); ++width)
