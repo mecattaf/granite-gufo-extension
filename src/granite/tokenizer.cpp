@@ -44,29 +44,30 @@ std::string Role(gufo::ext::ChatRole role) {
   throw std::invalid_argument("Granite: invalid chat role");
 }
 Json Content(const gufo::ext::ChatMessage& message) {
-  if (!message.thought.empty() || !message.framing_suffix.empty())
+  if (!message.thought.empty())
     throw std::invalid_argument(
-        "Granite templates do not support separate thought/framing parts");
+        "Granite templates do not support separate thought parts");
   if (message.images.empty() && message.parts.empty())
-    return Json(message.content);
+    return Json(message.content + message.framing_suffix);
+  const auto content = message.content + message.framing_suffix;
   Json result = Json::array();
   auto text = [&](std::size_t begin, std::size_t end) {
     if (begin == end)
       return;
     Json part = Json::object();
     part["type"] = "text";
-    part["text"] = message.content.substr(begin, end - begin);
+    part["text"] = content.substr(begin, end - begin);
     result.push_back(std::move(part));
   };
   std::size_t cursor = 0;
   std::size_t image = 0;
   auto through = [&](std::size_t end) {
-    if (end < cursor || end > message.content.size())
+    if (end < cursor || end > content.size())
       throw std::invalid_argument("Granite: invalid text part offset");
     while (image < message.images.size() &&
            message.images[image].offset <= end) {
       const auto offset = message.images[image].offset;
-      if (offset < cursor)
+      if (offset < cursor || offset > message.content.size())
         throw std::invalid_argument("Granite: unordered image offset");
       text(cursor, offset);
       Json part = Json::object();
@@ -81,9 +82,11 @@ Json Content(const gufo::ext::ChatMessage& message) {
   for (const auto& part : message.parts) {
     if (part.thought)
       throw std::invalid_argument("Granite: thought blocks are unsupported");
+    if (part.end > message.content.size())
+      throw std::invalid_argument("Granite: invalid text part offset");
     through(part.end);
   }
-  through(message.content.size());
+  through(content.size());
   if (image != message.images.size())
     throw std::invalid_argument(
         "Granite: image offset is past message content");
