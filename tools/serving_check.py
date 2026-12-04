@@ -15,15 +15,18 @@ import hashlib
 import json
 import sys
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 GUFO_REVISION = "ca42c1761cc900cd823961e58d9c02ee9bf86133"
+GUFO_HARNESS_FILES = {
+    "tools/gufo/serving_bench.py": "afcb069b36fe7e55d06e6496db959c8d7618097389a728b0ef2501c6584cb6f4",
+    "tools/gufo/model_bench/servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22",
+}
 
 
 def main() -> int:
-    import subprocess
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gufo-checkout", type=Path, required=True)
     parser.add_argument("--gufo-bin", type=Path, required=True)
@@ -34,14 +37,16 @@ def main() -> int:
     parser.add_argument("--mtp", action="store_true")
     parser.add_argument("--max-tokens", type=int, default=64)
     parser.add_argument("--sessions", type=int, default=2)
+    parser.add_argument("--conversation-check", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.out.exists() or args.max_tokens < 4 or args.sessions < 2:
         raise SystemExit("require a new output directory, >=4 tokens and >=2 sessions")
-    revision = subprocess.check_output(
-        ["git", "-C", str(args.gufo_checkout), "rev-parse", "HEAD"], text=True).strip()
-    if revision != GUFO_REVISION:
-        raise SystemExit(f"requires pinned Gufo {GUFO_REVISION}")
+    # Compute receives a source-only staged checkout, without NAS Git metadata.
+    # Verify the exact imported release files rather than trusting its path.
+    for relative, expected in GUFO_HARNESS_FILES.items():
+        if hashlib.sha256((args.gufo_checkout / relative).read_bytes()).hexdigest() != expected:
+            raise SystemExit(f"requires unchanged Gufo {GUFO_REVISION}: {relative}")
     sys.path.insert(0, str(args.gufo_checkout / "tools"))
     from gufo.model_bench.servers import Server
     from gufo.serving_bench import benchmark_sampling, run_request
@@ -69,7 +74,8 @@ def main() -> int:
         raise SystemExit("image isolation needs different image contents")
     args.out.mkdir(parents=True)
     report = {"schema": "granite.serving-prefix.v1", "status": "running",
-              "gufo_revision": revision, "model": args.model, "mtp": args.mtp,
+              "gufo_revision": GUFO_REVISION, "harness_files_sha256": GUFO_HARNESS_FILES,
+              "model": args.model, "mtp": args.mtp,
               "max_tokens": args.max_tokens, "sessions": args.sessions,
               "image_sha256": hashes, "requests": {}, "checks": {},
               "scope": "real host prefix behavior; not full-page quality or speed qualification"}
@@ -115,8 +121,11 @@ def main() -> int:
         body = json.dumps(payload).encode()
         req = urllib.request.Request(server.base_url + "/v1/chat/completions", data=body,
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=180) as response:
-            return json.load(response)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            raise RuntimeError(f"HTTP {error.code}: {error.read().decode()}") from error
 
     save()
     try:
@@ -186,6 +195,48 @@ def main() -> int:
             require(received, "stream_cancelled_after_real_content")
             after = request(server, "after-cancel", messages[0])
             require(after.completion_sha256 == cold.completion_sha256, "retry_after_cancel_exact")
+            if args.conversation_check:
+                # Exercise Gufo's documented six-turn session boundary check.
+                # Semantic recall is recorded, not assumed for a document model.
+                turns = [
+                    "Remember the codeword maple and the number 17. Reply OK.",
+                    "Explain that remembered fact in detail.",
+                    "Which codeword and number did I ask you to remember?",
+                    "Update the remembered fact to codeword cedar and number 29. Reply OK.",
+                    "Recall the updated codeword and number.",
+                    "Return JSON with answer equal to 7.",
+                ]
+                report["conversation"] = {}
+                for temperature in (0.0, 0.6):
+                    histories = []
+                    for repetition in range(2):
+                        history, observations = [], []
+                        for index, turn in enumerate(turns):
+                            history.append({"role": "user", "content": turn})
+                            payload = {"model": args.model, "messages": history,
+                                       "stream": False, "cache_prompt": True,
+                                       "max_tokens": 1 if index == 1 else args.max_tokens,
+                                       "seed": 7, **benchmark_sampling(temperature, "gufo")}
+                            if index == 5:
+                                payload["response_format"] = controls["response_format"]
+                            response = post(server, payload)
+                            choice = response["choices"][0]
+                            text = choice["message"]["content"]
+                            observations.append({
+                                "completion_sha256": hashlib.sha256(text.encode()).hexdigest(),
+                                "finish_reason": choice["finish_reason"],
+                                "usage": response["usage"],
+                            })
+                            history.append({"role": "assistant", "content": text})
+                        histories.append(observations)
+                    label = "greedy" if temperature == 0 else "sampled"
+                    report["conversation"][label] = histories
+                    require([x["completion_sha256"] for x in histories[0]] ==
+                            [x["completion_sha256"] for x in histories[1]],
+                            f"six_turn_{label}_seeded_replay")
+                    require(histories[0][1]["finish_reason"] == "length" and
+                            histories[0][-1]["finish_reason"] == "stop",
+                            f"six_turn_{label}_mixed_stop_boundaries")
         with create_server("disk-restart", "off") as server:
             restored = request(server, "disk-restored", messages[0])
             require(restored.completion_sha256 == cold.completion_sha256,

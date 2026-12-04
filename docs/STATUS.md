@@ -2,7 +2,7 @@
 
 This is an implementation in progress. Docling now passes complete generated
 token parity on five original pages, with MTP both enabled and disabled.
-Vision's first complete table crop passes; its remaining cases are running.
+Vision also passes all seven complete table/chart generation cases.
 Serving, persistent-cache and performance qualification remain open. No speed
 claim is made for the new engines.
 
@@ -64,10 +64,13 @@ must be qualified before proposing this extension to the registry.
   row. All 32 real-row RMS replays pass, a small 24-layer trace including all
   1,204,200 FP32 logits is byte-exact, and all 222 page-5 prefill/forced-decode
   artifacts match. See `MODEL-CONTRACTS.md` for the arithmetic contract.
-- Vision complete generation: the first table crop passes all 1,320 input IDs
-  and 1,149 generated IDs including EOS against the pinned BF16 SDPA teacher.
-  The remaining six chart/table cases are being checked independently; the
-  first result does not qualify the whole corpus.
+- Vision complete generation: all seven cases pass: five academic table crops
+  plus IBM's example chart as CSV and summary. All 8,303 input IDs and 8,966
+  generated IDs, including seven actual EOS tokens, exactly match the pinned
+  BF16 SDPA batch-1 teacher. The retained proof is
+  `tests/fixtures/vision-qualification/generation.json`. These captures use the
+  declared native control dependencies; the source-built replacements remain
+  a separate open gate.
 - Production runner and correctness probe compile against Gufo 0.39.0. Native
   module installation and discovery pass. The Nix wrapper closure builds;
   its final rebuild after integration remains required.
@@ -75,8 +78,15 @@ must be qualified before proposing this extension to the registry.
   counters, piece ordering, incomplete-restore rejection, failure latch,
   repeated restore and mutation guards. The first run exposed a race in the
   test's external default-stream corruption; an explicit test barrier fixes
-  that race. Actual generated continuation with MTP and checkpoint reuse is
-  still unqualified.
+  that race. The real Gufo HTTP host now passes 13 prefix checks with MTP:
+  image generation, exact unchanged-prompt RAM reuse, different-image and
+  interleaved request isolation, sampled JSON schema, identical seeded SSE
+  and nonstream output, actual draft rejection, cancellation/retry, and
+  exact disk restore after a process restart. These exercise 64-token
+  prefixes; complete-page serving and the six-turn boundary check remain.
+  Startup exposed our missing cache info callback; structured output exposed
+  our rejection of server-authored framing suffixes. Both adapter bugs are
+  fixed; no host workaround or altered reference was needed.
 - CPU model metadata: both original IBM configs pass; 26 incompatible graph
   mutations are rejected explicitly instead of being silently ignored.
   The focused CTest passes in 0.06 seconds.

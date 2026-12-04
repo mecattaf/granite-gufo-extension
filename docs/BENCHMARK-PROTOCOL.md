@@ -138,9 +138,11 @@ Measure after `/ready` and retain `/v1/status` and `/v1/models`. Use the
 existing `tools/benchmark_pages.py` with `--endpoint-profile openai`,
 `--base-url http://127.0.0.1:18990`, and
 `--model ibm-granite/granite-vision-5.0-4b`. The original card has four physical
-rows and a 4096-output-token ceiling. Use that same limit on both Vision
-runtimes for matched timing; a truncated request is not a verified page.
-Do not silently edit the original card to lift its ceiling.
+rows and a 4096-output-token default. The native request's `max_tokens`
+overrides that default; ordinary context/pool admission still applies.
+Use the same explicit output limit on both Vision runtimes: 4096 for a
+bounded smoke comparison or 16384 for complete-output qualification.
+A truncated request is not a verified page. No card edit is required.
 
 For native Gufo, use the same HTTP tool with `--endpoint-profile gufo` and its
 served model ID. Run Docling MTP off/on as separate candidates and record draft
@@ -164,6 +166,13 @@ is absent unless every included request reaches EOS below the limit and
 matches its complete reference. The legacy helper's TTFT includes preparation;
 its decode span is shared by the static batch, not a separately measured
 per-row decode latency. HTTP client TTFT includes transport/queueing.
+For complete-page HTTP measurements, use the separately pinned native
+finish-reason harness fix `5ce3ad36be9ed25a3048daf41086cf554790d6ed`
+([upstream PR](https://github.com/gufo-org/gufo/pull/1621)). Its only request
+path change retains the terminal reason already present in SSE. The adapter
+records its actual revision and SHA and requires `stop`, a complete reference
+hash match and a count below the limit for verified-page throughput. The stock
+0.39 harness remains accepted for bounded timing but does not establish EOS.
 Torch allocator peaks are distinct from system GTT/VRAM usage; do not compare
 them as the same memory measurement.
 

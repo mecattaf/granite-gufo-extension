@@ -1,0 +1,229 @@
+{
+  "schema": "granite.vision-full-generation.v1",
+  "pass": true,
+  "scope": "complete production-runner input and greedy generated IDs, including actual EOS; numerical correctness probe, no benchmark timing claim",
+  "model_revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+  "config_sha256": "f359b665851041fd2fbc53f14a2f92d3224d48b30028f184df7139f5d31ac469",
+  "corpus_sha256": "d6e1a92bb07967ab5818101d865fb223570987916ec89e6bad9080b0d462575d",
+  "host_release": "v0.39.0",
+  "host_revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+  "api": "0.3.65",
+  "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+  "teacher_versions": {
+    "python": "3.13.14",
+    "transformers": "5.23.0",
+    "tokenizers": "0.23.1",
+    "torch": "2.13.0+rocm10.1.0",
+    "hip": "7.16.26385",
+    "pillow": "12.3.0",
+    "numpy": "2.5.1"
+  },
+  "settings": {
+    "batch": 1,
+    "dtype": "bfloat16",
+    "greedy": true,
+    "attention": "sdpa",
+    "max_new_tokens": 16384,
+    "max_context": 32768,
+    "mtp": false
+  },
+  "source_dependency_qualification": "pending; these captures use preserved declared native controls",
+  "cases": [
+    {
+      "schema": "granite.vision-generation-comparison.v1",
+      "case": "p1-regression-table",
+      "pass": true,
+      "native_sha256": "3f334f850267c4ca0ab4b91ce999087935bbf824eb0cbd7253eb47fe9f20ee2e",
+      "reference_sha256": "7fc8bbdbfcef6b3a20f3002c714ed130236922349287000819ccdb24f0f10fe1",
+      "input_count": {
+        "native": 1320,
+        "reference": 1320
+      },
+      "generated_count": {
+        "native": 1149,
+        "reference": 1149
+      },
+      "input_first_difference": null,
+      "generated_first_difference": null,
+      "finish": {
+        "native": "eos",
+        "reference": "eos"
+      },
+      "terminal_id": {
+        "native": 100257,
+        "reference": 100257
+      },
+      "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+      "image_sha256": "bae89018ff6bce8e0caea3b279bc1735d2f9c8df3def8c635195fabe2c9b88b8"
+    },
+    {
+      "schema": "granite.vision-generation-comparison.v1",
+      "case": "p2-factor-table",
+      "pass": true,
+      "native_sha256": "d3b2d63c26d7d7ced4ee9c4dc2e3e9824ac6dd16938ab6a3fd7735ab171738e5",
+      "reference_sha256": "eba17326d79129b584bf0846221531dacab67c52b953915959a98c7c0fa5686b",
+      "input_count": {
+        "native": 950,
+        "reference": 950
+      },
+      "generated_count": {
+        "native": 2158,
+        "reference": 2158
+      },
+      "input_first_difference": null,
+      "generated_first_difference": null,
+      "finish": {
+        "native": "eos",
+        "reference": "eos"
+      },
+      "terminal_id": {
+        "native": 100257,
+        "reference": 100257
+      },
+      "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+      "image_sha256": "ea147c55b4c9c9dd2c6ebd4bce38fb1bf5a69a1cd58da1fe40b4dae10f817d32"
+    },
+    {
+      "schema": "granite.vision-generation-comparison.v1",
+      "case": "p3-triangular-table",
+      "pass": true,
+      "native_sha256": "3db2ab6386c2c0bd392344dee2dbe3a801ebfcfb50d577eaf0e22e153fba9a74",
+      "reference_sha256": "756053d5725e557607b045095406efeeb55e8aaedce87b70c541fd6c709482c9",
+      "input_count": {
+        "native": 1410,
+        "reference": 1410
+      },
+      "generated_count": {
+        "native": 1757,
+        "reference": 1757
+      },
+      "input_first_difference": null,
+      "generated_first_difference": null,
+      "finish": {
+        "native": "eos",
+        "reference": "eos"
+      },
+      "terminal_id": {
+        "native": 100257,
+        "reference": 100257
+      },
+      "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+      "image_sha256": "801cedd615be7361826ba2190efcd16df3963640c1a9215c87b66abee3f20ab7"
+    },
+    {
+      "schema": "granite.vision-generation-comparison.v1",
+      "case": "p4-ranking-table",
+      "pass": true,
+      "native_sha256": "b84521acef18803e7dddf1147cc89115773d2936bb26fb1b4cd49b702748fb00",
+      "reference_sha256": "c45ed22efbd4112503a387e34324de023f1d5ec45ac0056fb778bf4bbc96f834",
+      "input_count": {
+        "native": 1470,
+        "reference": 1470
+      },
+      "generated_count": {
+        "native": 1746,
+        "reference": 1746
+      },
+      "input_first_difference": null,
+      "generated_first_difference": null,
+      "finish": {
+        "native": "eos",
+        "reference": "eos"
+      },
+      "terminal_id": {
+        "native": 100257,
+        "reference": 100257
+      },
+      "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+      "image_sha256": "3806fee4a4a00feb3c3bf057ef456d8b9c1de04f558ec583d044ca0c7e5b7f3e"
+    },
+    {
+      "schema": "granite.vision-generation-comparison.v1",
+      "case": "p5-panels-table",
+      "pass": true,
+      "native_sha256": "a15a4c79db7f0e6165d95d517cf6aa67979396c5c0d6484c46843aef54222ea7",
+      "reference_sha256": "e08a65d511a18b0b2b863f09da7d5bc18cdea74d5fd32bce9ff6dc229d275450",
+      "input_count": {
+        "native": 1394,
+        "reference": 1394
+      },
+      "generated_count": {
+        "native": 1658,
+        "reference": 1658
+      },
+      "input_first_difference": null,
+      "generated_first_difference": null,
+      "finish": {
+        "native": "eos",
+        "reference": "eos"
+      },
+      "terminal_id": {
+        "native": 100257,
+        "reference": 100257
+      },
+      "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+      "image_sha256": "871eb56f8bf5dad8b6f1b75bd8d877fc6172430174f5c983ae5ca8d62c47eddf"
+    },
+    {
+      "schema": "granite.vision-generation-comparison.v1",
+      "case": "ibm-example-chart-csv",
+      "pass": true,
+      "native_sha256": "19375fe7e45c4c5d1481fb14f7a2a64a377b73feea25ec44f7f3ed1687f079c2",
+      "reference_sha256": "010cc83ead4695b08cadf56bce8606b4c7d908f94edb989abd758d7e13e22fff",
+      "input_count": {
+        "native": 911,
+        "reference": 911
+      },
+      "generated_count": {
+        "native": 63,
+        "reference": 63
+      },
+      "input_first_difference": null,
+      "generated_first_difference": null,
+      "finish": {
+        "native": "eos",
+        "reference": "eos"
+      },
+      "terminal_id": {
+        "native": 100257,
+        "reference": 100257
+      },
+      "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+      "image_sha256": "7be3d669154a309feeec652502b9f7cbca1bc8e6a664e70729399d67e8583a6b"
+    },
+    {
+      "schema": "granite.vision-generation-comparison.v1",
+      "case": "ibm-example-chart-summary",
+      "pass": true,
+      "native_sha256": "3d8c899f4ddf0128d86478022c2068ca3f4798edc057a975d7fd27f3eef1f597",
+      "reference_sha256": "7bd50e1eae0402a2424118a3d7bc6e267494413b60d39377c93798715f6f8f31",
+      "input_count": {
+        "native": 848,
+        "reference": 848
+      },
+      "generated_count": {
+        "native": 435,
+        "reference": 435
+      },
+      "input_first_difference": null,
+      "generated_first_difference": null,
+      "finish": {
+        "native": "eos",
+        "reference": "eos"
+      },
+      "terminal_id": {
+        "native": 100257,
+        "reference": 100257
+      },
+      "binary_sha256": "3989e3f1442f9d4af723cb4bc5cb07bb031a2916c3001543429c1dd765e165eb",
+      "image_sha256": "7be3d669154a309feeec652502b9f7cbca1bc8e6a664e70729399d67e8583a6b"
+    }
+  ],
+  "totals": {
+    "cases": 7,
+    "input_ids_compared": 8303,
+    "generated_ids_compared": 8966,
+    "eos_compared": 7
+  },
+  "full_captures": "/tmp/gufo-ibm-evidence/vision-final-rsqrt-v1"
+}

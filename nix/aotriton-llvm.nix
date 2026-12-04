@@ -22,6 +22,7 @@ stdenv.mkDerivation {
     "-DLLVM_OPTIMIZED_TABLEGEN=ON"
     "-DLLVM_INCLUDE_TESTS=OFF"
     "-DMLIR_INCLUDE_TESTS=OFF"
+    "-DLLVM_INCLUDE_BENCHMARKS=OFF"
     "-DLLVM_ENABLE_ZSTD=OFF"
     "-DLLVM_ENABLE_ZLIB=OFF"
     "-DLLVM_ENABLE_LIBXML2=OFF"
@@ -31,6 +32,10 @@ stdenv.mkDerivation {
     "-DLLVM_INSTALL_UTILS=ON"
     "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;llvm-libraries;cmake-exports;mlir-headers;mlir-libraries;mlir-cmake-exports;lld-headers;lld-libraries;lld-cmake-exports;clang;clang-resource-headers;FileCheck;not;split-file;llc;opt;llvm-config;mlir-tblgen;mlir-translate"
   ];
+  # The upstream distribution target builds precisely the declared compiler,
+  # headers and libraries. Its default ALL also includes unrelated benchmark
+  # and developer utilities; none are inputs to Triton's offline compiler.
+  ninjaFlags = [ "distribution" ];
   enableParallelBuilding = true;
   installPhase = ''
     runHook preInstall

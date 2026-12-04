@@ -24,6 +24,8 @@ the images with the exact source compiler, and assembles both source-built
 outputs. The final library and images share one directory because upstream
 locates the images relative to the loaded native library. Python, Triton and
 LLVM are build inputs; inference does not call Torch, Python or a compiler.
+LLVM's native `distribution` target builds the declared compiler, headers and
+libraries; `LLVM_INCLUDE_BENCHMARKS=OFF` excludes its unrelated benchmark suite.
 
 The image derivation selects upstream's exact `attn_fwd.zip` Ninja output and
 `__signature__.json` generator. Its two dependency-edge corrections replace

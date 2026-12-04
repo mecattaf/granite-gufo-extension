@@ -1,5 +1,6 @@
 #include "granite/tokenizer.hpp"
 
+#include <cstdlib>
 #include <fstream>
 #include <gufo/ext/json.hpp>
 #include <gufo/ext/text.hpp>
@@ -9,10 +10,10 @@
 
 using Json = gufo::json::Value;
 namespace {
-const Json& Get(const Json& value, const std::string& key) {
+const Json& Get(const Json& value, const char* key) {
   const auto* found = value.find(key);
   if (!found)
-    throw std::runtime_error("fixture missing " + key);
+    throw std::runtime_error(std::string("fixture missing ") + key);
   return *found;
 }
 std::vector<std::int32_t> Ids(const Json& value) {
@@ -32,9 +33,20 @@ int main(int argc, char** argv) {
     if (argc < 3)
       throw std::runtime_error(
           "usage: granite_tokenizer_test MODEL_DIR FIXTURE...");
-    granite::Tokenizer tokenizer(argv[1]);
+    const char* model = argv[1];
+    int first_fixture = 2;
+    if (argc == 4 && std::string(argv[1]) == "--from-env") {
+      model = std::getenv(argv[2]);
+      if (!model || !*model) {
+        std::cout << "Set " << argv[2]
+                  << " to the original BF16 model directory\n";
+        return 77;
+      }
+      first_fixture = 3;
+    }
+    granite::Tokenizer tokenizer(model);
     std::size_t cases = 0;
-    for (int file = 2; file < argc; ++file) {
+    for (int file = first_fixture; file < argc; ++file) {
       std::ifstream in(argv[file]);
       if (!in)
         throw std::runtime_error("cannot read fixture");
@@ -66,6 +78,13 @@ int main(int argc, char** argv) {
         if (const auto* ids = test.find("ids"))
           Require(tokenizer.Encode(rendered, false) == Ids(*ids),
                   "chat encoding mismatch");
+        if (Get(test, "name").str() == "text") {
+          gufo::ext::ChatMessage message(gufo::ext::ChatRole::kUser, "Hel");
+          message.framing_suffix = "lo";
+          Require(tokenizer.RenderChat(gufo::ext::ChatRequest({message})) ==
+                      rendered,
+                  "server-authored framing suffix was not rendered");
+        }
         if (Get(test, "name").str() == "blocks") {
           gufo::ext::ChatMessage message(gufo::ext::ChatRole::kUser,
                                          "beforeafter");
@@ -79,6 +98,14 @@ int main(int argc, char** argv) {
           const auto expanded = tokenizer.RenderChat(request, replacements);
           Require(expanded == tokenizer.ExpandImages(rendered, replacements),
                   "image expansion mismatch");
+          request.messages[0].content = "beforeaf";
+          request.messages[0].framing_suffix = "ter";
+          Require(tokenizer.RenderChat(request) == rendered,
+                  "framing suffix after image text mismatch");
+          request.messages[0].content = "before";
+          request.messages[0].framing_suffix = "after";
+          Require(tokenizer.RenderChat(request) == rendered,
+                  "framing suffix after final image mismatch");
         }
         ++cases;
       }

@@ -77,6 +77,12 @@ back to ordinary decoding.
 `tools/tokenizer_reference.py` uses official HF tokenizers and Python Jinja to
 capture independent CPU fixtures; `tools/test_tokenizer.py` checks the native
 bridge against them. `tools/preprocessing_oracle.py` checks image processing.
+The native CTest targets `granite.tokenizer.docling` and
+`granite.tokenizer.vision` also check the public C++ wrapper, including
+server-authored structured-output instructions beside image parts. Set
+`GUFO_GRANITE_DOCLING_MODEL` and `GUFO_GRANITE_VISION_MODEL` to the corresponding
+original model directories when running them; absent model inputs skip with
+code 77. `granite.model_contract` requires only the distributed config fixtures.
 Tests, model parity, cache behavior and benchmark evidence are described in
 [STATUS.md](docs/STATUS.md).
 

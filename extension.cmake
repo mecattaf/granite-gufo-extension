@@ -24,9 +24,29 @@ gufo_extension_target(
     PkgConfig::granite-miopen
 )
 
-if(TARGET gufo_granite_hip)
+gufo_extension_target(
+  NAME granite_tokenizer_test
+  SOURCES tests/tokenizer_test.cpp src/granite/tokenizer.cpp
+  LINK_LIBRARIES gufo_ext_runtime gufo_ext_core
+)
+if(TARGET gufo_granite_hip OR TARGET granite_tokenizer_test)
   add_subdirectory("${GUFO_EXTENSION_BUILD_ROOT}/src/granite/tokenizer-rs"
                    "${CMAKE_CURRENT_BINARY_DIR}/tokenizer-rs")
+endif()
+if(TARGET granite_tokenizer_test)
+  target_include_directories(granite_tokenizer_test PRIVATE
+    "${GUFO_EXTENSION_BUILD_ROOT}/src")
+  target_link_libraries(granite_tokenizer_test PRIVATE granite_hf_tokenizer)
+  foreach(kind IN ITEMS docling vision)
+    string(TOUPPER "${kind}" model_env)
+    add_test(NAME "granite.tokenizer.${kind}" COMMAND granite_tokenizer_test
+      --from-env "GUFO_GRANITE_${model_env}_MODEL"
+      "${GUFO_EXTENSION_BUILD_ROOT}/tests/fixtures/${kind}_tokenizer.json")
+    set_tests_properties("granite.tokenizer.${kind}" PROPERTIES
+      LABELS "granite;cpu;tokenizer" SKIP_RETURN_CODE 77)
+  endforeach()
+endif()
+if(TARGET gufo_granite_hip)
   target_link_libraries(gufo_granite_hip PRIVATE granite_hf_tokenizer)
   target_compile_definitions(gufo_granite_hip PRIVATE GRANITE_PROVIDER_RUNTIME=1)
   target_include_directories(gufo_granite_hip PRIVATE

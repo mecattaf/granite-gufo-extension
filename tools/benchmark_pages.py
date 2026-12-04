@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Benchmark local page/crop requests with Gufo's own serving measurement code.
 
-Thin image-corpus adapter for the pinned Gufo v0.39.0 serving benchmark. The
-upstream request/SSE/usage/timing implementation is reused without modification.
+Thin image-corpus adapter for Gufo's serving benchmark. Accepts the exact stock
+v0.39.0 harness or the separately pinned finish-reason reporting fix. The
+upstream request/SSE/usage/timing implementation is reused directly.
 Run on the compute host. This tool starts no server and downloads no models.
 """
 from __future__ import annotations
@@ -13,12 +14,16 @@ import concurrent.futures
 import hashlib
 import json
 import statistics
-import subprocess
 import sys
 import threading
 from pathlib import Path
 
 GUFO_REVISION = "ca42c1761cc900cd823961e58d9c02ee9bf86133"
+HARNESS_REVISIONS = {
+    "afcb069b36fe7e55d06e6496db959c8d7618097389a728b0ef2501c6584cb6f4": GUFO_REVISION,
+    "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623":
+        "5ce3ad36be9ed25a3048daf41086cf554790d6ed",
+}
 
 
 def sha256(data: bytes) -> str:
@@ -49,10 +54,11 @@ def main() -> int:
     levels = [int(value) for value in args.concurrency.split(",")]
     if not levels or min(levels) < 1 or args.repetitions < 1 or args.warmup < 0 or args.max_tokens < 1:
         raise SystemExit("invalid benchmark dimensions")
-    revision = subprocess.check_output(
-        ["git", "-C", str(args.gufo_checkout), "rev-parse", "HEAD"], text=True).strip()
-    if revision != GUFO_REVISION:
-        raise SystemExit(f"benchmark adapter requires Gufo {GUFO_REVISION}, got {revision}")
+    reference = args.gufo_checkout / "tools/gufo/serving_bench.py"
+    harness_hash = hashlib.sha256(reference.read_bytes()).hexdigest()
+    if harness_hash not in HARNESS_REVISIONS:
+        raise SystemExit("requires an exact explicitly pinned Gufo serving benchmark")
+    revision = HARNESS_REVISIONS[harness_hash]
     sys.path.insert(0, str(args.gufo_checkout / "tools"))
     from gufo.serving_bench import run_request
 
@@ -114,6 +120,7 @@ def main() -> int:
             result["reference_output_match"] = None if expected is None else observation.completion_sha256 == expected
             result["verified_complete_page"] = bool(expected and result["reference_output_match"]
                                                       and case["expected_finish"] == "eos"
+                                                      and getattr(observation, "finish_reason", None) == "stop"
                                                       and observation.completion_tokens < args.max_tokens)
             return observation, result
 
