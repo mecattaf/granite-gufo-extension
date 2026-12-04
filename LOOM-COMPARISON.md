@@ -197,7 +197,7 @@ Both set four initial and maximum sessions, zero automatic session/prefix
 cache, zero cache target bytes, no draft, and a 4096 output default. The native
 0.2 parser explicitly supports those fields in
 [configuration.c](https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/server/configuration.c#L388).
-GPU registration is still pending. The published preset and its context
+SDK 0.2 GPU registration is still pending; SDK 0.3 registration and the targeted complete-output quality captures pass. The published preset and its context
 capacity remain intact.
 
 The card's `max_tokens: 4096` is a default, not a hard model ceiling. Both
@@ -235,8 +235,8 @@ This host's observed soft/hard memlock limits are both 8 MiB, so Gufo's native
 embed selects preload, matching the explicit standalone setting.
 
 Use `tools/benchmark_pages.py --endpoint-profile openai` for standalone and
-`--endpoint-profile gufo` for both Gufo candidates. Reuse identical seven
-Vision images and canonical prompt text already proven equivalent by the
+`--endpoint-profile gufo` for both Gufo candidates. Reuse the matched eight-request manifest covering the same seven unique
+Vision image/task cases and canonical prompt text already proven equivalent by the
 native tokenizer. Set greedy decoding, output ceiling 4096, C1/C2/C4 and warm
 the actual corpus/group shapes for smoke runs; use explicit 16384 on every
 candidate for complete-output qualification. Capture readiness, model and status/plan
