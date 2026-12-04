@@ -206,6 +206,58 @@ j::Value Isolation(e::TextModelRunner& runner,
   Require(failures[0] && failures[1] && first.position == first_position &&
               cancelled->guard.writes == first_writes,
           "duplicate requests were not refused before mutation");
+  gufo::sampling::SamplingConfig stochastic;
+  stochastic.temperature = 0.7F;
+  stochastic.seed = 443;
+  stochastic.logprobs = 1;
+  gufo::sampling::SamplerState duplicate_sampler(stochastic,
+                                                 cancelled->prompt.tokens);
+  duplicate_sampler.DeferSample(7);
+  const auto draw_before = duplicate_sampler.SaveDrawState();
+  const auto before_duplicate_peer = second.position;
+  const std::array<e::TextRunnerDecode, 3> duplicate_decodes{
+      {{*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
+       {*peer->state, 1, *peer->sampler}}};
+  const auto duplicate_steps = runner.DecodeBatch(duplicate_decodes);
+  const auto draw_after = duplicate_sampler.SaveDrawState();
+  Require(duplicate_steps[0].failure && duplicate_steps[1].failure &&
+              duplicate_steps[0].selections.empty() &&
+              duplicate_steps[1].selections.empty(),
+          "duplicate decode states were selected");
+  Require(draw_before.rng == draw_after.rng &&
+              draw_before.pending == draw_after.pending,
+          "duplicate decode consumed sampled RNG or deferred token");
+  Require(first.position == first_position &&
+              cancelled->guard.writes == first_writes,
+          "duplicate decode touched state");
+  Require(!duplicate_steps[2].failure &&
+              duplicate_steps[2].selections.size() == 1 &&
+              second.position == before_duplicate_peer + 1,
+          "duplicate decode prevented an unaffected peer");
+  peer->sampler->Accept(duplicate_steps[2].selections.front().token);
+  const auto before_fallback_peer = second.position;
+  const std::array<e::TextRunnerDecode, 5> fallback_duplicates{
+      {{*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
+       {*cancelled->state, 1, duplicate_sampler},
+       {*peer->state, 1, *peer->sampler}}};
+  const auto fallback_steps = runner.DecodeBatch(fallback_duplicates);
+  const auto fallback_draw = duplicate_sampler.SaveDrawState();
+  for (std::size_t i = 0; i < 4; ++i)
+    Require(fallback_steps[i].failure && fallback_steps[i].selections.empty(),
+            "serial fallback selected a duplicate state");
+  Require(draw_before.rng == fallback_draw.rng &&
+              draw_before.pending == fallback_draw.pending &&
+              first.position == first_position &&
+              cancelled->guard.writes == first_writes,
+          "serial fallback mutated duplicate state or sampler");
+  Require(!fallback_steps[4].failure &&
+              fallback_steps[4].selections.size() == 1 &&
+              second.position == before_fallback_peer + 1,
+          "serial fallback lost the independent peer");
+  peer->sampler->Accept(fallback_steps[4].selections.front().token);
   cancelled->state->SetStopAtEos(true);
   cancelled->sampler->DeferSample(eos);
   const auto before_eos_peer = second.position;
@@ -224,6 +276,8 @@ j::Value Isolation(e::TextModelRunner& runner,
   result["cancelled_row_untouched"] = true;
   result["invalid_token_isolation"] = true;
   result["duplicate_request_rejection"] = true;
+  result["duplicate_decode_preserves_rng_and_pending"] = true;
+  result["duplicate_fallback_preserves_rng_and_pending"] = true;
   result["eos_peer_isolation"] = true;
   return result;
 }

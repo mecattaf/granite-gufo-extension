@@ -500,7 +500,24 @@ public:
       std::span<const e::TextRunnerAdvance> advances) const override {
     if (mtp_ || advances.size() < 2 || advances.size() > kMaxBatchWidth ||
         !ShareExecutionStream(advances)) {
-      e::TextModelRunner::AdvanceBatch(advances);
+      const auto references = ReferenceCounts(advances);
+      std::vector<e::TextRunnerAdvance> independent;
+      std::exception_ptr unreported;
+      for (const auto& advance : advances) {
+        if (references.at(&advance.state.get()) == 1) {
+          independent.push_back(advance);
+        } else {
+          const auto failure = std::make_exception_ptr(std::invalid_argument(
+              "Granite batch contains a duplicate request"));
+          if (advance.failure)
+            *advance.failure = failure;
+          else if (!unreported)
+            unreported = failure;
+        }
+      }
+      e::TextModelRunner::AdvanceBatch(independent);
+      if (unreported)
+        std::rethrow_exception(unreported);
       return;
     }
     (void)AdvanceIndependentRows(advances);
@@ -508,16 +525,34 @@ public:
 
   std::vector<e::TextDecodeStep> DecodeBatch(
       std::span<const e::TextRunnerDecode> decodes) const override {
-    if (mtp_ || decodes.size() < 2 || decodes.size() > kMaxBatchWidth ||
-        !ShareExecutionStream(decodes))
-      return e::TextModelRunner::DecodeBatch(decodes);
     std::vector<e::TextDecodeStep> steps(decodes.size());
+    const auto references = ReferenceCounts(decodes);
+    for (std::size_t i = 0; i < decodes.size(); ++i)
+      if (references.at(&decodes[i].state.get()) != 1)
+        steps[i].failure = std::make_exception_ptr(std::invalid_argument(
+            "Granite batch contains a duplicate request"));
+    if (mtp_ || decodes.size() < 2 || decodes.size() > kMaxBatchWidth ||
+        !ShareExecutionStream(decodes)) {
+      std::vector<e::TextRunnerDecode> independent;
+      std::vector<std::size_t> indices;
+      for (std::size_t i = 0; i < decodes.size(); ++i)
+        if (!steps[i].failure) {
+          independent.push_back(decodes[i]);
+          indices.push_back(i);
+        }
+      auto completed = e::TextModelRunner::DecodeBatch(independent);
+      for (std::size_t i = 0; i < completed.size(); ++i)
+        steps[indices[i]] = std::move(completed[i]);
+      return steps;
+    }
     std::vector<e::TextRunnerAdvance> advances;
     std::vector<std::size_t> indices;
     advances.reserve(decodes.size());
     indices.reserve(decodes.size());
     for (std::size_t i = 0; i < decodes.size(); ++i) {
       try {
+        if (steps[i].failure)
+          continue;
         if (!decodes[i].max_tokens)
           continue;
         auto& state = State(decodes[i].state.get());
@@ -674,6 +709,15 @@ public:
   }
 
 private:
+  template<typename Row>
+  static std::map<const e::TextRunnerState*, std::size_t> ReferenceCounts(
+      std::span<const Row> rows) {
+    std::map<const e::TextRunnerState*, std::size_t> references;
+    for (const auto& row : rows)
+      ++references[&row.state.get()];
+    return references;
+  }
+
   template<typename Row>
   bool ShareExecutionStream(std::span<const Row> rows) const {
     hipStream_t stream = nullptr;
