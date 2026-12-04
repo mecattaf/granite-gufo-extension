@@ -1,0 +1,30 @@
+[
+  {
+    "source": "hrx02",
+    "revision": "0cd370f2baaa0cfef47cc23007f1a109906f8a52",
+    "path": "loom/src/loom/tools/loom-serve/main.c",
+    "git_blob_sha1": "66ae2a46ae3d90f18fbfdfab92dc3dfd179e8be8",
+    "sha256": "119a280dfe139f9dff807bef93a7850a6a0c17c8fe1d0267957426113044cc1f"
+  },
+  {
+    "source": "hrx03",
+    "revision": "e2c41a720363911c04606ce0f4417e2d55630352",
+    "path": "loom/src/loom/tools/loom-serve/main.c",
+    "git_blob_sha1": "250867fbe370b028123b777dde0d4222ea271600",
+    "sha256": "b770596243774518c23f90b3cbac77bed8c508285f52856b27097c5b7f39a4f7"
+  },
+  {
+    "source": "hrx02",
+    "revision": "0cd370f2baaa0cfef47cc23007f1a109906f8a52",
+    "path": "loom/src/loom/tools/loom-serve/signals.c",
+    "git_blob_sha1": "74e897eda50ee1dc99c4144cb62cd88d700a0c35",
+    "sha256": "6ff27c00b08e44a949fc90e25533591e77a7d45a818cce9d75bee394e80cfc3c"
+  },
+  {
+    "source": "hrx03",
+    "revision": "e2c41a720363911c04606ce0f4417e2d55630352",
+    "path": "loom/src/loom/tools/loom-serve/signals.c",
+    "git_blob_sha1": "74e897eda50ee1dc99c4144cb62cd88d700a0c35",
+    "sha256": "6ff27c00b08e44a949fc90e25533591e77a7d45a818cce9d75bee394e80cfc3c"
+  }
+]

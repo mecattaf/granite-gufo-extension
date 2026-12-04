@@ -88,17 +88,25 @@ def main():
     fingerprint['targeted_cell_evidence'] = quality or {'scope': 'no same-runtime C1 capture; no cell score transferred'}
     fp = args.out / 'fingerprint.json'
     fp.write_text(json.dumps(fingerprint, indent=2) + '\n')
-    request_report = args.out / 'pages.json'
+    raw_fp = args.out / 'fingerprint.raw.json'
+    raw_fp.write_text(json.dumps(fingerprint | {
+        'timing_qualified': False,
+        'qualification_note': 'Child observations only; parent server lifecycle has not qualified this report.'
+    }, indent=2) + '\n')
+    request_report = args.out / 'pages.raw.json'
+    final_report = args.out / 'pages.json'
     command = [sys.executable, '/tmp/gufo-ibm-extensions/tools/benchmark_pages.py',
                '--gufo-checkout', str(HARNESS), '--base-url', server.base_url, '--model', MODEL,
                '--runtime-label', args.runtime, '--precision', 'Q4_K_M/F16',
-               '--manifest', str(CORPUS / 'manifest-matched-eight.json'), '--fingerprint', str(fp),
+               '--manifest', str(CORPUS / 'manifest-matched-eight.json'), '--fingerprint', str(raw_fp),
                '--endpoint-profile', profile, '--concurrency', args.concurrency or ('4' if args.mode == 'memory' else '1,2,4'),
                '--max-tokens', '16384', '--repetitions', str(args.repetitions if args.repetitions is not None else (1 if args.mode == 'memory' else 3)),
                '--warmup', str(args.warmup if args.warmup is not None else (0 if args.mode == 'memory' else 1)),
                '--out', str(request_report)]
     record = {'schema': 'granite.loom-native-run.v1', 'status': 'starting', 'runtime': args.runtime, 'mode': args.mode, 'precision': 'Q4_K_M/F16',
               'server_command': server.command, 'benchmark_command': command, 'helper_sha256': PINNED,
+              'driver_sha256': sha(Path(__file__)),
+              'raw_request_report': str(request_report), 'qualified_request_report': str(final_report),
               'memory_scope': 'device-global HIP total-minus-free GiB; separate diagnostic only; no RSS/weight-byte sum',
               'targeted_cell_evidence': quality, 'timed_p3_hash_comparisons': [], 'conditional_c4_captures': []}
     if args.mode == 'memory':
@@ -205,8 +213,8 @@ def main():
                 futures = [executor.submit(capture, index, case) for index, case in enumerate(cases)]
                 gate.wait()
                 record['conditional_c4_captures'] = [future.result() for future in futures]
-        record['status'] = 'complete'
-        record['request_report_sha256'] = sha(request_report)
+        record['status'] = 'requests-complete; server lifecycle pending'
+        record['raw_request_report_sha256'] = sha(request_report)
         save()
     except BaseException as error:
         record['status'] = 'failed'
@@ -214,7 +222,57 @@ def main():
         save()
         raise
     finally:
-        server.stop()
+        process = server.process
+        before_stop = None if process is None else process.poll()
+        lifecycle = {
+            'native_server_sha256': PINNED['tools/gufo/model_bench/servers.py'],
+            'pid': None if process is None else process.pid,
+            'pre_stop_returncode': before_stop,
+            'alive_before_owned_stop': process is not None and before_stop is None,
+            'native_start_failure_returncode': server.failure_exit_code,
+            'owned_termination_requested': process is not None and before_stop is None,
+            'termination_intent': 'Pinned native Server.stop(): SIGTERM to its own POSIX process group',
+            'requested_signal': 'SIGTERM' if process is not None and before_stop is None else None,
+            'allowed_final_returncodes': [0],
+            'source_contract': 'Gufo 0.39 and pinned Loom 0.2/0.3 handle termination and return 0 after successful cleanup; early exit, signal death and SIGKILL timeout are failures',
+        }
+        record['server_lifecycle'] = lifecycle
+        save()
+        stopped_at = time.perf_counter()
+        try:
+            server.stop()
+        except BaseException as error:
+            lifecycle['stop_error'] = repr(error)
+            raise
+        finally:
+            lifecycle['stop_seconds'] = time.perf_counter() - stopped_at
+            lifecycle['final_returncode'] = None if process is None else process.poll()
+            lifecycle['pass'] = (lifecycle['alive_before_owned_stop'] and
+                                 lifecycle['final_returncode'] == 0 and 'stop_error' not in lifecycle)
+            if not lifecycle['pass']:
+                record['status'] = 'failed'
+                record['lifecycle_error'] = 'Server was not alive before owned termination or did not drain and exit0'
+            save()
+    if not lifecycle['pass']:
+        raise RuntimeError(record['lifecycle_error'])
+    try:
+        if pages.get('status') != 'complete' or pages.get('errors') or pages.get('error'):
+            raise RuntimeError('Child request report is not complete and error-free')
+        fingerprint['server_lifecycle'] = lifecycle
+        fp.write_text(json.dumps(fingerprint, indent=2) + '\n')
+        qualified = pages | {'fingerprint': fingerprint, 'server_lifecycle': lifecycle,
+                             'raw_request_report_sha256': sha(request_report)}
+        document = json.dumps(qualified, indent=2, allow_nan=False) + '\n'
+        with final_report.open('x', encoding='utf-8') as output:
+            output.write(document)
+        record['request_report_sha256'] = sha(final_report)
+        record['status'] = 'complete'
+        save()
+    except BaseException as error:
+        record['status'] = 'failed'
+        record['error'] = repr(error)
+        save()
+        raise
 
 if __name__ == '__main__':
     main()

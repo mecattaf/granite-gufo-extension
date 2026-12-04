@@ -1,0 +1,66 @@
+{
+  "schema": "granite.loom-lifecycle-cpu-regression.v1",
+  "scope": "nine in-memory fixtures executing the inspected actual finalizer block; no service, process, GPU or benchmark artifacts",
+  "driver_sha256": "7b96e09ab57df6c716515a622b43a442a4063909be9ebfb6671a0c7e10fd65bb",
+  "inspected_finalizer_source_lines": [
+    225,
+    255
+  ],
+  "checks": [
+    {
+      "scenario": "owned graceful exit",
+      "qualified": true,
+      "expected_qualification": true,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "early successful death",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "early crash",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "unhandled SIGTERM",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "SIGKILL timeout",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "cleanup error exit",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "no process started",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "process still alive",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    },
+    {
+      "scenario": "native stop raised",
+      "qualified": false,
+      "expected_qualification": false,
+      "single_native_stop_call": true
+    }
+  ],
+  "status": "pass"
+}
