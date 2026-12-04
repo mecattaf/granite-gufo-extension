@@ -1,0 +1,16 @@
+{
+  "name": "ibm-granite/granite-vision-5.0-4b",
+  "model": {
+    "path": "/tmp/gufo-loom-package-p3-hf-prefix-v0.3.0/model.json"
+  },
+  "definition": {
+    "kind": "text",
+    "rows": 4,
+    "max_sessions": 4,
+    "session_cache_capacity": 0,
+    "prefix_cache_capacity": 0,
+    "cache_target_bytes": 0,
+    "max_tokens": 4096,
+    "draft_depth": 0
+  }
+}

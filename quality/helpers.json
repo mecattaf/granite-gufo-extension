@@ -1,0 +1,17 @@
+{
+  "scope": "exact pure helpers copied from notes; imports/execution only under /tmp; selected5keyed cases only",
+  "files": {
+    "gold.py": {
+      "staged": "gold.py",
+      "sha256": "39dbecc54598c29b1f66681e0e5aee5b8fc4b36492a4bd56153a06c235d8dc1e"
+    },
+    "score.py": {
+      "staged": "score.py",
+      "sha256": "911a492c1804df1442451d0ccd91d9c8fd999b84511ba33aad1f657b8697b731"
+    },
+    "strix/tools/dclg.py": {
+      "staged": "dclg.py",
+      "sha256": "3de892edeade17343c6e78e44c53c4c16de9a1a65366370c2f043482eacaa5a3"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "scope": "CPU template-only probe; native HF message content, no harness modifications or inference",
+  "matches_loom_space_prefix": true,
+  "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        <image>\nIdentify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid HTML tables<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>",
+  "expected": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        <image>\nIdentify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid HTML tables<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+}

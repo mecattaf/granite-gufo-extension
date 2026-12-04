@@ -1,0 +1,11 @@
+--- official/program/control.loom
++++ experiment/program/control.loom
+@@ -409,7 +409,7 @@
+ // {"bos": "", "system_prefix": "<|start_of_role|>system<|end_of_role|>", "suffix": "<|end_of_text|>\n", "user_prefix": "<|start_of_role|>user<|end_of_role|>        ", "assistant_prefix": "<|start_of_role|>assistant<|end_of_role|>        ", "default_system": "You are a helpful assistant. Please ensure responses are professional, accurate, and safe.", "trim_content": false, "think_open": "", "think_cl
+ global.rodata.def @system_prefix = bytes("3c7c73746172745f6f665f726f6c657c3e73797374656d3c7c656e645f6f665f726f6c657c3e")
+ 
+-global.rodata.def @user_prefix = bytes("3c7c73746172745f6f665f726f6c657c3e757365723c7c656e645f6f665f726f6c657c3e2020202020202020")
++global.rodata.def @user_prefix = bytes("3c7c73746172745f6f665f726f6c657c3e757365723c7c656e645f6f665f726f6c657c3e")
+ 
+ global.rodata.def @assistant_prefix = bytes("3c7c73746172745f6f665f726f6c657c3e617373697374616e743c7c656e645f6f665f726f6c657c3e2020202020202020")
+ 

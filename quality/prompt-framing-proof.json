@@ -1,0 +1,42 @@
+{
+  "schema": "granite.loom-framing-probe.v1",
+  "scope": "CPU source and tokenizer replay, no inference; exact input token counts checked against observed native serving counts",
+  "package_revision": "83ee802d8f43ee5babdaed291d6781d9cc3babe1",
+  "tokenizer_sha256": "ee2afc79dfb7345b01de0a9e5a81db27253c43805f0e671b94e4a1a74d3119d8",
+  "bos": null,
+  "extra_token": {
+    "id": 260,
+    "text": "        ",
+    "location": "after user role delimiter and before image embeddings"
+  },
+  "source": "program/control.loom:chat_message selects full user_prefix when an image is present (short_prefix=has_parts AND vision_absent); vision_prepare_input tokenizes the preceding segment separately; no BOS is added",
+  "cases": [
+    {
+      "case_id": "p3-triangular-table",
+      "image_rows": 1344,
+      "hf_input_tokens": 1410,
+      "replayed_loom_input_tokens": 1411,
+      "observed_loom_input_tokens": 1411,
+      "difference": 1,
+      "all_other_nonimage_token_ids_equal": true
+    },
+    {
+      "case_id": "p1-regression-table",
+      "image_rows": 1254,
+      "hf_input_tokens": 1320,
+      "replayed_loom_input_tokens": 1321,
+      "observed_loom_input_tokens": 1321,
+      "difference": 1,
+      "all_other_nonimage_token_ids_equal": true
+    },
+    {
+      "case_id": "p4-ranking-table",
+      "image_rows": 1404,
+      "hf_input_tokens": 1470,
+      "replayed_loom_input_tokens": 1471,
+      "observed_loom_input_tokens": 1471,
+      "difference": 1,
+      "all_other_nonimage_token_ids_equal": true
+    }
+  ]
+}

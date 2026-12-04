@@ -1,0 +1,55 @@
+--- tools/reference.py
++++ experiment/reference_with_space_prefix.py
+@@ -33,6 +33,7 @@
+     parser.add_argument("--image", type=Path, action="append", default=[])
+     parser.add_argument("--prompt", default="<doclang>")
+     parser.add_argument("--messages", type=Path, help="JSON HF messages; image parts correspond in order to --image")
++    parser.add_argument("--prefix-reference", type=Path, required=True, help="original immutable p3 reference; explicit token260 insertion control only")
+     parser.add_argument("--out", type=Path, required=True, help="new, absent capture directory")
+     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+     parser.add_argument("--dtype", choices=("bfloat16", "float32"), default="bfloat16")
+@@ -74,12 +75,32 @@
+     inputs = processor(**kwargs)
+     if inputs["input_ids"].shape[0] != 1:
+         raise SystemExit("Reference requires batch size exactly one")
++    original_reference = json.loads(args.prefix_reference.read_text())
++    if original_reference["model_revision"] != args.revision or original_reference["finish"] != "eos":
++        raise SystemExit("source teacher is not the pinned complete reference")
++    original_ids = original_reference["input_ids"]
++    if inputs["input_ids"][0].tolist() != original_ids or rendered != original_reference["rendered_chat"]:
++        raise SystemExit("current unmodified preprocessing differs from the original teacher")
++    image_id = processor.tokenizer.convert_tokens_to_ids("<image>")
++    image_at = original_ids.index(image_id)
++    prefix_ids = processor.tokenizer.encode("        ", add_special_tokens=False)
++    if prefix_ids != [260]:
++        raise SystemExit("eight-space token is not260 in this tokenizer")
++    inputs["input_ids"] = torch.cat((inputs["input_ids"][:, :image_at], torch.tensor([[260]], dtype=inputs["input_ids"].dtype), inputs["input_ids"][:, image_at:]), dim=1)
++    inputs["attention_mask"] = torch.cat((inputs["attention_mask"][:, :image_at], torch.ones((1, 1), dtype=inputs["attention_mask"].dtype), inputs["attention_mask"][:, image_at:]), dim=1)
++    expected_ids = original_ids[:image_at] + [260] + original_ids[image_at:]
++    if inputs["input_ids"][0].tolist() != expected_ids:
++        raise SystemExit("explicit input token insertion failed")
++    rendered = rendered.replace("<image>", "        <image>", 1)
+     args.out.mkdir(parents=True)
+     metadata = {"schema": 1, "status": "capturing", "model_revision": args.revision, "model_dir": str(root),
+                 "messages": messages, "rendered_chat": rendered, "image_inputs": [{"path": str(p), "sha256": digest(p), "size": list(i.size)} for p, i in zip(args.image, images)],
+                 "versions": {"python": platform.python_version(), "transformers": transformers.__version__, "tokenizers": tokenizers.__version__, "torch": torch.__version__, "hip": torch.version.hip, "pillow": pillow_version, "numpy": np.__version__},
+                 "settings": {"batch": 1, "dtype": args.dtype, "device": args.device, "attention": args.attention, "greedy": True, "use_mtp": args.mtp, "max_new_tokens": args.max_new_tokens},
+                 "files": {}, "tensors": {}, "stages": {}}
++    metadata["settings"]["prompt_control"] = "Exactly token260 (eight spaces) inserted before the first image placeholder; attention mask extended by one; all pixel tensors and every other input token unchanged"
++    metadata["source_reference"] = {"path": str(args.prefix_reference), "sha256": digest(args.prefix_reference), "input_tokens": len(original_ids), "inserted_at": image_at, "inserted_ids": [260]}
++    metadata["control_generator"] = {"original_generator": str(Path(__file__)), "sha256": digest(Path(__file__))}
+     for name in ("config.json", "generation_config.json", "processor_config.json", "preprocessor_config.json", "tokenizer.json", "tokenizer_config.json", "chat_template.jinja", "model.safetensors.index.json"):
+         path = root / name
+         if path.exists():
+@@ -116,6 +137,11 @@
+         image_id = processor.tokenizer.convert_tokens_to_ids("<image>")
+     metadata["image_token_id"] = image_id
+     metadata["image_token_count"] = sum(token == image_id for token in metadata["input_ids"])
++    if metadata["versions"] != original_reference["versions"]:
++        raise SystemExit("reference package versions differ from original teacher")
++    for key, original_tensor in original_reference["tensors"].items():
++        if key not in ("preprocess.input_ids", "preprocess.attention_mask") and metadata["tensors"][key]["sha256"] != original_tensor["sha256"]:
++            raise SystemExit("non-token preprocessing tensor differs: " + key)
+     def write():
+         (args.out / "reference.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
+     write()

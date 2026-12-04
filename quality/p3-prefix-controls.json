@@ -1,0 +1,68 @@
+{
+  "schema": "granite.p3-space-prefix-controls.v1",
+  "status": "CPU prepared; GPU execution requires explicit team lease",
+  "original_gold_unchanged": true,
+  "baseline_q4_report": {
+    "path": "/tmp/gufo-ibm-cell-quality/matched-loom-0.3/report.json",
+    "sha256": "b6cafb23c0ebbcd4da10f64a899d17131582ab5365d58ef5d15a3474c6e914af"
+  },
+  "framing_proof": {
+    "path": "/tmp/gufo-ibm-cell-quality/prompt-framing-proof.json",
+    "sha256": "ec59be2ab56dfac698c20dc2d9ee2fc09cacc4b5872db364f4cf9b851f19c616"
+  },
+  "controls": [
+    {
+      "id": "bf16-with-loom-space-token",
+      "source": "/tmp/gufo-ibm-cell-quality/reference_with_space_prefix.py",
+      "source_sha256": "9d8fa8f7eb67d79d825c16e29c9a8eb84f3a86c1e9ea4b37dc689460f2f0fc88",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--allow-gpu",
+        "/dev/dri/renderD128",
+        "--",
+        "env",
+        "OMP_NUM_THREADS=2",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python3",
+        "/tmp/gufo-ibm-extensions/tools/reference_python.py",
+        "/tmp/gufo-ibm-cell-quality/reference_with_space_prefix.py",
+        "--model-dir",
+        "/var/lib/local-models/granite-vision-5.0-4b-bf16",
+        "--revision",
+        "3f336654d2c97e104c69039dbaa86aad50754069",
+        "--image",
+        "/tmp/gufo-ibm-benchmark-corpus-vision/images/p3-triangular-table.png",
+        "--prompt",
+        "Identify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid HTML tables",
+        "--prefix-reference",
+        "/tmp/gufo-ibm-evidence/vision-final-rsqrt-v1/p3-triangular-table/teacher/reference.json",
+        "--out",
+        "/tmp/gufo-ibm-cell-quality/p3-bf16-loom-space-prefix",
+        "--device",
+        "cuda",
+        "--dtype",
+        "bfloat16",
+        "--attention",
+        "sdpa",
+        "--max-new-tokens",
+        "16384"
+      ]
+    },
+    {
+      "id": "q4-with-hf-image-prefix",
+      "source": "/tmp/gufo-ibm-cell-quality/matched_loom_hf_prefix_quality.py",
+      "source_sha256": "c5b0163f72421827c92ded641fa801ec58198183ff36605432794241a850970a",
+      "package": "/tmp/gufo-loom-package-p3-hf-prefix-v0.3.0",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--allow-gpu",
+        "/dev/dri/renderD128",
+        "--",
+        "env",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python3",
+        "/tmp/gufo-ibm-cell-quality/matched_loom_hf_prefix_quality.py"
+      ]
+    }
+  ]
+}

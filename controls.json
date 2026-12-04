@@ -1,6 +1,6 @@
 {
   "schema": "granite.loom-controls.v1",
-  "status": "prepared; no GPU measurements",
+  "status": "exact runtime configurations prepared; bounded correctness/quality measurements recorded separately; qualified speed pending",
   "gufo_revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
   "gufo_sdk_build_id": "45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9",
   "request_max_context_including_output": 32768,
@@ -26,7 +26,8 @@
     "loom-0.3": {
       "binary": "/nix/store/hmi8j6qs0hdzxzkldmbpm2yvjf68pydm-hrx-loom-0.3.0/lib/hrx-loom/loom-serve",
       "sha256": "3dac91385f6d0be14382decd7b964cabb4cb758c0de75104603d853528a8f0d1",
-      "banner": "loom-serve 0.3.0 (commit e2c41a720363911c04606ce0f4417e2d55630352)"
+      "banner": "loom-serve 0.3.0 (commit e2c41a720363911c04606ce0f4417e2d55630352)",
+      "parameter_mode_source": "ROCm/hrx-system@e2c41a720363911c04606ce0f4417e2d55630352 runtime/src/iree/tooling/parameter_util.c:22-58"
     }
   },
   "candidates": [
@@ -375,7 +376,7 @@
         "--model=/tmp/gufo-loom-comparison-evidence/loom-0.3-cache-off.deployment.json",
         "--device=amdgpu://?completion_spin_ns=4294967295",
         "--pool_backing=fixed",
-        "--parameter_mode=preload",
+        "--parameter_mode=file",
         "--listen=127.0.0.1:18990"
       ],
       "base_url": "http://127.0.0.1:18990",
@@ -383,7 +384,7 @@
       "precision": "Q4_K_M language + F16 projector",
       "request_model": "ibm-granite/granite-vision-5.0-4b",
       "max_tokens": 16384,
-      "status": "CPU compiled/configured; GPU registration/parity/timing pending team lease",
+      "status": "native registration and3 matched full-EOS/hash-matched quality cases pass; both isolated p3 framing controls retain original outputs; qualified speed pending",
       "benchmark_argv": [
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
@@ -413,7 +414,8 @@
         "1",
         "--out",
         "/tmp/gufo-ibm-evidence/loom-comparison-final/standalone-loom-0.3-pages.json"
-      ]
+      ],
+      "parameter_mode_semantics": "0.3 native default file means buffered source reads; direct means aligned uncached file IO, not preload. Runtime parameter activation retains active GPU backing independently."
     }
   ],
   "primitive_probe": {

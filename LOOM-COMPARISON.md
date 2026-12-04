@@ -160,6 +160,8 @@ SDK controls so a change of Loom version does not masquerade as Gufo overhead.
 | Loom in Gufo 0.39 | Source-built embedded SDK 0.2 | Same official 0.2 tag | Host/scheduler/API integration comparison |
 | Standalone Loom 0.3 | Retained published runtime | Retained current 0.3 package | Current Loom alternative and SDK version control |
 
+Standalone Loom 0.3 uses the documented native `--parameter_mode=file` default. Its pinned runtime rejects the older `preload` spelling; `direct` means uncached aligned disk reads, not eager residency. Runtime parameter activation separately uploads and retains active device storage. Actual 0.3 registration was inspected with `/v1/status`, including active primary/image components and fixed backing. The rejected preload control is archived and contributes no inference measurement. Source: [`parameter_util.c:22–58`](https://github.com/ROCm/hrx-system/blob/e2c41a720363911c04606ce0f4417e2d55630352/runtime/src/iree/tooling/parameter_util.c#L22).
+
 The standalone 0.2 executable is ready at
 `/tmp/gufo-loom-reference-0.2/bin/loom-serve` on compute. It was packaged under
 `/tmp` from the exact published wheel with a pinned Nix recipe, without a
@@ -290,3 +292,68 @@ The Loom program is MIT licensed; GGUF weights retain the upstream model
 license. The candidates above are independent adaptations of mechanisms,
 not copied quantized kernels. Published reference binaries remain benchmark
 controls, never opaque dependencies in the native extension submission.
+
+
+## Targeted quality comparison and prompt framing
+
+Three deliberately selected historical problem pages were replayed with the
+same current image bytes and official `tables_html` user task as the BF16
+teacher. The official Loom 0.3 Q4_K_M/F16 package produced complete responses
+with actual finish reason `stop`; each untimed private full capture matched
+the canonical SSE harness content hash. Active CPU build load means these
+runs establish quality evidence, not headline speed.
+
+| Selected page | Official Loom Q4 pipeline | Original BF16 teacher, matched by native Gufo |
+| --- | --- | --- |
+| p3 triangular correlation table | 76 keyed-cell discrepancies | 1 keyed-cell discrepancy |
+| p1 regression table | 0 after faithful all-cell HTML-to-GFM projection | 0 under the same projection |
+| p4 two ranking panels | 0 | 0 |
+
+This is the unchanged historical partial keyed-cell scorer. It ignores many
+labels, captions and structural properties, normalizes several glyphs and
+industry labels, and aligns rows dynamically. The full five-page denominator
+of 786 counts nonempty gold cells, while discrepancies can also occur in gold
+blanks. These selected cases are not a population-wide accuracy estimate.
+For p1, raw HTML scores 126 discrepancies for both pipelines because its HTML
+branch does not split coefficient/SE pairs. Retaining every cell in GFM lets
+the scorer's existing Markdown branch perform that split; no gold, scorer,
+columns or input values were changed.
+
+Actual visually reviewed p3 examples survive the improved Q4 task: variable1,
+correlation2 is blank in the article but Q4 writes `1`; variable3,
+correlation1 prints `0.29` but Q4 writes `−0.29`. BF16 preserves both. Both
+pipelines still fail variable12's diagonal: the source prints `1`, Q4 writes
+`0`, and BF16 leaves it blank. Conversely, the old p1 doubled digit and the
+old omitted second p4 panel are fixed by the current Q4 crop/task too. Those
+workflow improvements cannot be attributed to precision.
+
+The official Loom package also renders eight spaces after the user role
+before an image. CPU replay of its exact source and tokenizer identifies
+one additional token, id260, before the image embeddings; this is not BOS.
+All other nonimage token IDs match the HF teacher in the three cases. Source
+`program/control.loom:chat_message` selects the full `user_prefix` when an
+image is present; its `vision_prepare_input` tokenizes this preceding segment.
+The pinned generator deliberately follows llama.cpp here: `starter/vision/build_vision.py:48–55` explains that llama-server converts image part lists to string content with the full indented prefix, while `starter/chat_probe.py:682–710` records that HF Granite lists render without it. This is a declared fidelity target difference, not an unexplained runtime bug. Observed prompt counts match the replay: p3 1411 versus1410, p1 1321 versus1320,
+and p4 1471 versus1470. Therefore the official-package result is a matched
+crop/task pipeline comparison, with explicit framing, vision preprocessing,
+projector-precision and runtime confounds; it is not isolated quantization
+causality.
+
+Both isolated framing controls now pass. BF16 with exactly token260 inserted
+before the first image placeholder, with its attention mask extended and all
+other preprocessing hashes/versions unchanged, produces the same complete
+1757 generated IDs/EOS as the original BF16 teacher. The copied Q4 package
+with only eight user-prefix spaces removed now has 1410 input tokens and
+produces byte-identical complete 1909-token output to the official package,
+independently hash-matched to the canonical SSE harness with actual `stop`.
+All other Q4 source/metadata files and weight locks are preserved; verified
+weights are linked and opened only for reading. This exact prefix difference
+explains none of the observed p3 quality gap. The other pipeline differences
+still prevent isolated quantization causality.
+
+Private reviewed example snippets, capture hashes, source patches and framing
+proofs live under `/tmp/gufo-ibm-cell-quality`; full paper outputs are kept
+outside source history. The primary p3 source is Soda and Zaheer (2012),
+[A network perspective on organizational architecture: performance effects of
+the interplay of formal and informal organization](https://sms.onlinelibrary.wiley.com/doi/abs/10.1002/smj.1966),
+Strategic Management Journal 33(6):751–771, Table 1 on printed p764.

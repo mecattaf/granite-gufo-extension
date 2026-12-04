@@ -1,0 +1,26 @@
+{
+  "schema": "gufo.optional-diagnostics-audit.v1",
+  "source_revision": "a23fa6357d44cdeb99dbb614217fc79e06810fee",
+  "patch_commit": "0a2b7da8a1fea7e1ca0a3db9bcfbd5df2536936c",
+  "worktree": "/tmp/gufo-cache-optional-diagnostics",
+  "scope": "three omitted info/warn guards; required host_ceiling policy unchanged; no public-header declarations changed",
+  "test_target": "cache_transfer_pool_test",
+  "test_method": "existing production component cache + fake HIP under runtime-test withoutGPU",
+  "red": {
+    "unmodified_main_with_focused_test": "failed with omitted cache diagnostic callback was invoked",
+    "seconds": 0.01,
+    "ctest_exit": 8
+  },
+  "green": {
+    "focused_target": "passed all four provided/omitted info/warn combinations",
+    "seconds": 0.01
+  },
+  "fixture_correction": "An initial new test incorrectly required an allocation return exactly32bytes, while the allocator returns a whole4096byteblock. The test was corrected to require at least the request bytes; this was not a production issue.",
+  "format": {
+    "version": "clang-format21.1.8",
+    "canonical_check_files": 1299,
+    "pass": true
+  },
+  "diff_check": "pass",
+  "github_writes_by_child": false
+}
