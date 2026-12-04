@@ -44,6 +44,14 @@ build. The native library retains its original full head-size axis. BF16 and
 F16 stay enabled; collapsing a type axis to one choice can change the persisted
 signature grammar and is not an equivalent configuration.
 
+`tools/aotriton_inventory.py` checks the compiled ZIP/AKS2 inventory against
+the generated `attn_fwd.nsv` manifest. The original archive contains all 1784
+required gfx1151 images with nonempty ELF payloads; the other gfx115x hardware
+variants are separate entries. Its `--reference` check compares the final
+source package's complete key set with that control archive and records
+binary and launch-resource differences. Numerical fixture checks remain
+required for source-library qualification.
+
 The target is `gfx1151_mod0`, with BF16/F16 image support and no FP32 image
 support. The pinned source predicates exclude FlyDSL kernels on this target
 (they serve gfx950/gfx1201) and AITER kernels (gfx942/gfx950). The packaging
@@ -56,10 +64,19 @@ regular FlyDSL wheel for its required LLVM78302f03 source build is unsafe:
 upstream documents a register-spill miscompilation.
 
 Triton's source archive itself contains precompiled AMD and NVIDIA bitcode.
-The recipe removes it, selects only the AMD compiler backend, and supplies
-Gufo's declared source-built OCML/OCKL device libraries. The compiler is used
-without AddressSanitizer. These packaging changes still require numerical
-qualification; the existing goldens must not be changed to accommodate drift.
+The recipe removes it and supplies Gufo's declared source-built OCML/OCKL
+device libraries. Upstream's common GPU passes require both source dialect
+backends; native offline mode skips CUDA-tool downloads, and source-built LLVM
+generates the freestanding GSan IR. Kernel compilation targets gfx1151 without
+AddressSanitizer. These packaging changes still require numerical qualification;
+the existing goldens must not be changed to accommodate drift.
+
+The Python compiler distribution keeps upstream's actual name, `triton`, and
+the exact version `3.8.0+gitaa3cf1a1.aotriton0.14`. Native metadata, runtime
+dependency and import checks remain enabled. The native zlib build input
+satisfies Triton's explicit `-lz` link dependency; LLVM's exported system
+libraries are `rt`, `dl` and `m`. NVIDIA dialect headers are a source compiler
+dependency and do not introduce a NVIDIA inference runtime.
 
 `miopen-source.nix` derives from Gufo's native MIOpen recipe, pins the underlying
 source commit, and uses the reference's `MIOPEN_USE_MLIR=OFF`. CK, rocBLAS,

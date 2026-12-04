@@ -68,10 +68,15 @@ retain the original evidence checksums and workflow scope.
 
 The native baseline matches all teacher input/generated IDs through EOS on
 five complete Docling pages in AR and MTP, and seven Vision table/chart tasks.
-The separate batching candidate passes complete C4 head/tail gates for both
-models. Broad C2 gates and combined image-span/residual-RMS/batching
-qualification remain open. Matching the BF16 teacher preserves its behavior;
+The separate batching candidate matches every complete C2/C4 input/generated
+ID and EOS comparison for both models. Combined image-span/residual-RMS/batching
+and source-dependency qualification remain open. Matching the BF16 teacher preserves its behavior;
 semantic correctness is checked separately above.
+
+One frozen C2 run returned exit 143 after writing exact output comparisons.
+A deliberate traced replay exited cleanly, but the original cause remains
+unexplained and retained in qualification evidence. No fix is claimed; final
+combined/source-release process gates must complete cleanly.
 
 Final PR measurements must pair each hard case with its actual time and memory
 cost, then report the fixed eight-request cycle at matched C1/C2/C4 settings:

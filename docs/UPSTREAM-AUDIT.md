@@ -85,8 +85,11 @@ before reporting verified-page throughput.
 allocation, refusal and cleanup remain unchanged. The existing fake-HIP test
 fails on unpatched main and passes for neither, either and both callbacks after
 the change. The source also passes the pinned formatter and API/title checks.
-Both PRs were authored and verified as `mecattaf`; their completed build and
-repository CI checks pass, with GPU checks still pending at this checkpoint.
+Both PRs were authored and verified as `mecattaf`. PR #1621 merged as
+`acb3d058e3d4ed0e999b40f11d754ad961ab628a`; the pinned benchmark helper remains
+byte-identical to that merged implementation. PR #1623 remains open, with its
+completed build and repository checks passing and GPU checks still pending at
+this checkpoint.
 
 ### Diagnostic provenance
 
