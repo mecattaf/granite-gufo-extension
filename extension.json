@@ -29,6 +29,76 @@
     }
   ],
   "options": [],
+  "models": [
+    {
+      "id": "granite-docling-v2-2b",
+      "provider": "granite-docling-v2-2b",
+      "license": "apache-2.0",
+      "description": "IBM Granite Docling V2 2B, original BF16 safetensors including three trained MTP heads",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "ibm-granite/granite-docling-v2-2b",
+            "revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a"
+          },
+          "include": [
+            "*.safetensors",
+            "model.safetensors.index.json",
+            "config.json",
+            "generation_config.json",
+            "processor_config.json",
+            "preprocessor_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "added_tokens.json",
+            "chat_template.jinja",
+            "LICENSE*",
+            "NOTICE*",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "granite-vision-5.0-4b",
+      "provider": "granite-vision-5-0-4b",
+      "license": "apache-2.0",
+      "description": "IBM Granite Vision 5.0 4B, original BF16 safetensors",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "ibm-granite/granite-vision-5.0-4b",
+            "revision": "3f336654d2c97e104c69039dbaa86aad50754069"
+          },
+          "include": [
+            "*.safetensors",
+            "model.safetensors.index.json",
+            "config.json",
+            "generation_config.json",
+            "processor_config.json",
+            "preprocessor_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "added_tokens.json",
+            "chat_template.jinja",
+            "LICENSE*",
+            "NOTICE*",
+            "README.md"
+          ]
+        }
+      ]
+    }
+  ],
   "targets": {
     "gufo_granite": {"requires": []},
     "gufo_granite_hip": {"requires": ["hip", "linux"]},
@@ -45,11 +115,11 @@
   ],
   "test_labels": ["granite"],
   "packages": [
-    {"pkg_config": "granite-aotriton", "nix": "granite-aotriton"},
-    {"pkg_config": "granite-miopen", "nix": "granite-miopen"}
+    {"pkg_config": "granite-aotriton"},
+    {"pkg_config": "granite-miopen"}
   ],
   "runtime_libraries": ["libaotriton_v2.so.0.14.50", "libMIOpen.so.1", "libMIOpenCKGroupedConv_gfx1151.so"],
-  "install_data": ["aotriton.images", "share/miopen/db", ".kpack/miopen_lib_gfx1151.kpack"],
+  "install_data": ["lib/aotriton.images", "share/miopen/db"],
   "licenses": ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/aotriton-MIT.txt", "licenses/miopen-LICENSE.md", "third_party/pytorch-LICENSE", "third_party/mlx-vlm-LICENSE"],
   "production_paths": {"include": ["src/"], "exclude": []}
 }

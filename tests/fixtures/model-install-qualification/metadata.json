@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "scope": "model-install metadata only; no model download, native installation, model execution, speed or final source-AOT qualification is claimed",
+  "gufo_revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+  "lock_generator": {
+    "path": "tools/models/lock.py",
+    "sha256": "e3cae65ee6792363d672fa1165b44bbd5b9ae71e7580ce0c3d2da1de8850e9a8",
+    "large_files": "Hugging Face LFS SHA256 object IDs; no safetensors download"
+  },
+  "checks": {
+    "native_lock_generation": "pass",
+    "offline_lock_check": "pass, including an unreachable HF_ENDPOINT",
+    "native_production_cmake_metadata": "pass; project NONE; no C++/HIP compile",
+    "release_json_schema": "pass",
+    "local_file_sizes": "18 of 18 pass",
+    "local_small_file_sha256": "15 of 15 pass",
+    "large_weight_rehash": "not repeated during active qualification; immutable LFS OIDs retained",
+    "vision_acquisition_manifest": "all 10 sizes and SHA256 values match retained manifest"
+  },
+  "checkpoints": {
+    "granite-docling-v2-2b": {
+      "revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+      "files": 8,
+      "bytes": 5380667411
+    },
+    "granite-vision-5.0-4b": {
+      "revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+      "files": 10,
+      "bytes": 8001877672
+    }
+  },
+  "artifact_sha256": {
+    "extension.json": "592150f9e6dead28260ce22667d621e37e55c6aae097abd4547b6406988d6f46",
+    "models.lock.json": "f1938d0254cfa3cbbdc686a53f3bd6e5435aa2c4520b97422d11bc33f660467e"
+  }
+}

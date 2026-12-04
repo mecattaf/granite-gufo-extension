@@ -1,0 +1,3740 @@
+{
+  "schema": "granite.serving-prefix.v1",
+  "status": "pass",
+  "gufo_revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+  "harness_files_sha256": {
+    "tools/gufo/serving_bench.py": "afcb069b36fe7e55d06e6496db959c8d7618097389a728b0ef2501c6584cb6f4",
+    "tools/gufo/model_bench/servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22"
+  },
+  "model": "granite-vision-5.0-4b",
+  "mtp": false,
+  "max_tokens": 64,
+  "sessions": 2,
+  "image_sha256": [
+    "bae89018ff6bce8e0caea3b279bc1735d2f9c8df3def8c635195fabe2c9b88b8",
+    "ea147c55b4c9c9dd2c6ebd4bce38fb1bf5a69a1cd58da1fe40b4dae10f817d32"
+  ],
+  "requests": {
+    "cold": {
+      "concurrency": 1,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 1320,
+      "cached_prompt_tokens": 0,
+      "completion_tokens": 64,
+      "prefill_tokens": 1320,
+      "wall_ms": 4110.6061490718275,
+      "client_ttft_ms": 1417.195763089694,
+      "client_event_inter_token_ms": 42.01068815826956,
+      "queue_ms": 52.861324,
+      "prefill_ms": 1362.355951,
+      "decode_ms": 2676.7140890000005,
+      "server_ttft_ms": 1415.454351,
+      "server_inter_token_ms": 42.00928869841268,
+      "server_max_inter_token_ms": 54.759992,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": false,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "cold",
+      "category": null,
+      "completion_sha256": "8eb5cacc5cc766e120811856b9114aebbed3e7df2a2a044bcae989fde5bc0841",
+      "prefill_tokens_per_second": 968.9097765023085,
+      "decode_tokens_per_second": 23.909912628699878,
+      "whole_request_tokens_per_second": 336.69000381184816
+    },
+    "unchanged": {
+      "concurrency": 1,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 1320,
+      "cached_prompt_tokens": 1320,
+      "completion_tokens": 64,
+      "prefill_tokens": 0,
+      "wall_ms": 2747.3399330629036,
+      "client_ttft_ms": 65.6060540350154,
+      "client_event_inter_token_ms": 41.898803301303396,
+      "queue_ms": 63.596025,
+      "prefill_ms": 0.0,
+      "decode_ms": 2680.9278530000006,
+      "server_ttft_ms": 64.128058,
+      "server_inter_token_ms": 41.89352303174603,
+      "server_max_inter_token_ms": 57.346657,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": true,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "unchanged",
+      "category": null,
+      "completion_sha256": "8eb5cacc5cc766e120811856b9114aebbed3e7df2a2a044bcae989fde5bc0841",
+      "prefill_tokens_per_second": null,
+      "decode_tokens_per_second": 23.87233208397719,
+      "whole_request_tokens_per_second": 23.295260710111275
+    },
+    "other-image": {
+      "concurrency": 1,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 950,
+      "cached_prompt_tokens": 0,
+      "completion_tokens": 64,
+      "prefill_tokens": 950,
+      "wall_ms": 3380.115292966366,
+      "client_ttft_ms": 792.9081210168079,
+      "client_event_inter_token_ms": 40.38227904802336,
+      "queue_ms": 32.264737,
+      "prefill_ms": 759.240641,
+      "decode_ms": 2575.280724,
+      "server_ttft_ms": 791.795013,
+      "server_inter_token_ms": 40.37999904761905,
+      "server_max_inter_token_ms": 51.038038,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": false,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "other-image",
+      "category": null,
+      "completion_sha256": "40d45540814db405b6d0b97b5aa180a84392d3bc721cfad367bfe655b2a97df5",
+      "prefill_tokens_per_second": 1251.2501948641077,
+      "decode_tokens_per_second": 24.85165962823399,
+      "whole_request_tokens_per_second": 299.9897672455192
+    },
+    "peer-1": {
+      "concurrency": 2,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 950,
+      "cached_prompt_tokens": 950,
+      "completion_tokens": 64,
+      "prefill_tokens": 0,
+      "wall_ms": 5251.818338991143,
+      "client_ttft_ms": 47.42980794981122,
+      "client_event_inter_token_ms": 81.91686987300359,
+      "queue_ms": 45.628733,
+      "prefill_ms": 0.0,
+      "decode_ms": 2585.773172,
+      "server_ttft_ms": 46.129567,
+      "server_inter_token_ms": 81.91095936507935,
+      "server_max_inter_token_ms": 112.837678,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": true,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "peer-1",
+      "category": null,
+      "completion_sha256": "40d45540814db405b6d0b97b5aa180a84392d3bc721cfad367bfe655b2a97df5",
+      "prefill_tokens_per_second": null,
+      "decode_tokens_per_second": 24.750817547735,
+      "whole_request_tokens_per_second": 12.186255477430354
+    },
+    "peer-0": {
+      "concurrency": 2,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 1320,
+      "cached_prompt_tokens": 1320,
+      "completion_tokens": 64,
+      "prefill_tokens": 0,
+      "wall_ms": 5293.2441720040515,
+      "client_ttft_ms": 112.50242602545768,
+      "client_event_inter_token_ms": 81.57264160191906,
+      "queue_ms": 107.42677,
+      "prefill_ms": 0.0,
+      "decode_ms": 2645.231174999999,
+      "server_ttft_ms": 107.872009,
+      "server_inter_token_ms": 81.5631639047619,
+      "server_max_inter_token_ms": 90.360738,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": true,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "peer-0",
+      "category": null,
+      "completion_sha256": "8eb5cacc5cc766e120811856b9114aebbed3e7df2a2a044bcae989fde5bc0841",
+      "prefill_tokens_per_second": null,
+      "decode_tokens_per_second": 24.19448273741142,
+      "whole_request_tokens_per_second": 12.090883760567056
+    },
+    "sampled-stream": {
+      "concurrency": 1,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 62,
+      "cached_prompt_tokens": 62,
+      "completion_tokens": 6,
+      "prefill_tokens": 0,
+      "wall_ms": 232.7863189857453,
+      "client_ttft_ms": 4.943305975757539,
+      "client_event_inter_token_ms": 37.925782590173185,
+      "queue_ms": 3.826782,
+      "prefill_ms": 0.0,
+      "decode_ms": 227.15483800000004,
+      "server_ttft_ms": 4.167033,
+      "server_inter_token_ms": 37.8582094,
+      "server_max_inter_token_ms": 38.010767,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": true,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "sampled-stream",
+      "category": null,
+      "completion_sha256": "15c326b7d99584351a5f4ba331a55737fb8bbbf8738da87d25c069faba3c6d3b",
+      "prefill_tokens_per_second": null,
+      "decode_tokens_per_second": 26.41370112486884,
+      "whole_request_tokens_per_second": 25.774710584978195
+    },
+    "sampled-replay": {
+      "concurrency": 1,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 62,
+      "cached_prompt_tokens": 62,
+      "completion_tokens": 6,
+      "prefill_tokens": 0,
+      "wall_ms": 232.99272800795734,
+      "client_ttft_ms": 5.015031085349619,
+      "client_event_inter_token_ms": 37.94446578249335,
+      "queue_ms": 3.895171,
+      "prefill_ms": 0.0,
+      "decode_ms": 227.38187999999994,
+      "server_ttft_ms": 4.245311,
+      "server_inter_token_ms": 37.888448200000006,
+      "server_max_inter_token_ms": 38.109783,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": true,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "sampled-replay",
+      "category": null,
+      "completion_sha256": "15c326b7d99584351a5f4ba331a55737fb8bbbf8738da87d25c069faba3c6d3b",
+      "prefill_tokens_per_second": null,
+      "decode_tokens_per_second": 26.387326905732337,
+      "whole_request_tokens_per_second": 25.751876684301852
+    },
+    "after-cancel": {
+      "concurrency": 1,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 1320,
+      "cached_prompt_tokens": 1320,
+      "completion_tokens": 64,
+      "prefill_tokens": 0,
+      "wall_ms": 2752.401593956165,
+      "client_ttft_ms": 76.84551691636443,
+      "client_event_inter_token_ms": 41.809563221971665,
+      "queue_ms": 74.768411,
+      "prefill_ms": 0.0,
+      "decode_ms": 2674.705909,
+      "server_ttft_ms": 75.302248,
+      "server_inter_token_ms": 41.80342641269842,
+      "server_max_inter_token_ms": 50.299937,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": true,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "after-cancel",
+      "category": null,
+      "completion_sha256": "8eb5cacc5cc766e120811856b9114aebbed3e7df2a2a044bcae989fde5bc0841",
+      "prefill_tokens_per_second": null,
+      "decode_tokens_per_second": 23.927864287677096,
+      "whole_request_tokens_per_second": 23.25242077338343
+    },
+    "disk-restored": {
+      "concurrency": 1,
+      "repetition": 0,
+      "request_index": 0,
+      "prompt_tokens": 1320,
+      "cached_prompt_tokens": 1320,
+      "completion_tokens": 64,
+      "prefill_tokens": 0,
+      "wall_ms": 3005.271650967188,
+      "client_ttft_ms": 89.169263956137,
+      "client_event_inter_token_ms": 45.57913171482228,
+      "queue_ms": 83.366598,
+      "prefill_ms": 0.0,
+      "decode_ms": 2917.145318,
+      "server_ttft_ms": 87.700026,
+      "server_inter_token_ms": 45.575458285714284,
+      "server_max_inter_token_ms": 219.770924,
+      "requested_logical_concurrency": 2,
+      "physical_execution_width": 1,
+      "execution_plan": "serial-fallback",
+      "metrics_source": "gufo",
+      "cache_hit": true,
+      "draft_tokens": 0,
+      "draft_accepted_tokens": 0,
+      "draft_acceptance": null,
+      "case_id": "disk-restored",
+      "category": null,
+      "completion_sha256": "8eb5cacc5cc766e120811856b9114aebbed3e7df2a2a044bcae989fde5bc0841",
+      "prefill_tokens_per_second": null,
+      "decode_tokens_per_second": 21.939256712750435,
+      "whole_request_tokens_per_second": 21.295911795329
+    }
+  },
+  "checks": {
+    "model_discovery": true,
+    "cold_request_executed": true,
+    "unchanged_retry_exact": true,
+    "unchanged_retry_reuses_whole_prompt": true,
+    "different_image_not_reused": true,
+    "interleaved_requests_isolated": true,
+    "sampled_json_schema": true,
+    "stream_nonstream_seeded_replay_exact": true,
+    "stream_cancelled_after_real_content": true,
+    "retry_after_cancel_exact": true,
+    "six_turn_greedy_seeded_replay": true,
+    "six_turn_greedy_mixed_stop_boundaries": true,
+    "six_turn_sampled_seeded_replay": true,
+    "six_turn_sampled_mixed_stop_boundaries": true,
+    "restart_disk_restore_exact": true,
+    "restart_reuses_disk_whole_prompt": true
+  },
+  "scope": "real host prefix behavior; not full-page quality or speed qualification",
+  "conversation": {
+    "greedy": [
+      [
+        {
+          "completion_sha256": "b814aabdde112d89d45105c3205482949a86d7bbc33040034db21f7a85c84c4a",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 46,
+            "completion_tokens": 2,
+            "total_tokens": 48,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 980.8083314806361,
+            "completion_tokens_per_second": 26.2846829348352,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 6,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 0,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 46,
+                "captures": 1,
+                "captured_capacity_bytes": 5767168,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 4174976,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  658
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.208331,
+                  "reassignments": 11,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972762372,
+                "global_ram_bytes": 964373764,
+                "global_peak_ledger_bytes": 972779816,
+                "global_peak_ram_bytes": 964391208,
+                "global_persistence_pinned_bytes": 121634816,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 697106432,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 4194304,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 4194304
+                  },
+                  "private_tail": {
+                    "bytes": 78643200,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 89128960
+                  },
+                  "metadata": {
+                    "bytes": 16657668,
+                    "reserved_bytes": 254768,
+                    "peak_bytes": 16675112
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 14,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 12,
+                  "failed_jobs": 0,
+                  "pending_jobs": 2,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 121634816,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 281851392,
+                  "yield_ms": 2675.992103,
+                  "filesystem_ms": 256.366021,
+                  "fsync_ms": 160.099236,
+                  "checksum_ms": 36.625117
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 3,
+              "cache_checkpoint_tokens": 0,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 4174976,
+              "cache_disk_queued_bytes": 4174976,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 3.259002,
+              "cache_disk_enqueue_ms": 0.10604,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 46,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 46,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 2.465276,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 46.900091,
+              "decode_ms": 76.089942,
+              "ttft_ms": 49.627931,
+              "mean_inter_token_ms": 41.077928,
+              "max_inter_token_ms": 41.077928,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "90a512a5b8a107065c11e103aad9c4a9d9bc5f8b92ac4d962c42dcc1010f9ddb",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 67,
+            "completion_tokens": 1,
+            "total_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 1050.7616524252653,
+            "completion_tokens_per_second": 26.353812476917355,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 46,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 67,
+                "captures": 1,
+                "captured_capacity_bytes": 11010048,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 5895296,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  661
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.226686,
+                  "reassignments": 12,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972809700,
+                "global_ram_bytes": 964421092,
+                "global_peak_ledger_bytes": 972827576,
+                "global_peak_ram_bytes": 964438968,
+                "global_persistence_pinned_bytes": 127401984,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 680329216,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 5242880,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 5242880
+                  },
+                  "private_tail": {
+                    "bytes": 94371840,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 94371840
+                  },
+                  "metadata": {
+                    "bytes": 16704996,
+                    "reserved_bytes": 254768,
+                    "peak_bytes": 16722872
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 15,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 12,
+                  "failed_jobs": 0,
+                  "pending_jobs": 3,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 127401984,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 281851392,
+                  "yield_ms": 2675.992103,
+                  "filesystem_ms": 256.366021,
+                  "fsync_ms": 160.099236,
+                  "checksum_ms": 36.625117
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 0,
+              "cache_checkpoint_tokens": 46,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 5895296,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 3.290952,
+              "cache_disk_enqueue_ms": 0.040646,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 67,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 67,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 1.696507,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 63.763271,
+              "decode_ms": 37.945174,
+              "ttft_ms": 65.723516,
+              "mean_inter_token_ms": 0,
+              "max_inter_token_ms": 0,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "6efa0cccb8661bfcdb7fa665d48ee7e35d4293577d788a3c94a6cee21b93264e",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 92,
+            "completion_tokens": 20,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 1431.819791908027,
+            "completion_tokens_per_second": 26.67038558523267,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 67,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 92,
+                "captures": 1,
+                "captured_capacity_bytes": 11010048,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 7943296,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  664
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.232387,
+                  "reassignments": 13,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972636992,
+                "global_ram_bytes": 964248384,
+                "global_peak_ledger_bytes": 972905212,
+                "global_peak_ram_bytes": 964516604,
+                "global_persistence_pinned_bytes": 16777216,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 658309120,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 6291456,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 6291456
+                  },
+                  "private_tail": {
+                    "bytes": 115343360,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 115343360
+                  },
+                  "metadata": {
+                    "bytes": 16532288,
+                    "reserved_bytes": 55216,
+                    "peak_bytes": 16800508
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 16,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 14,
+                  "failed_jobs": 0,
+                  "pending_jobs": 2,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 16777216,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 294952704,
+                  "yield_ms": 3670.570343,
+                  "filesystem_ms": 268.923396,
+                  "fsync_ms": 171.428409,
+                  "checksum_ms": 37.702969
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 0,
+              "cache_checkpoint_tokens": 67,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 7943296,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 4.31906,
+              "cache_disk_enqueue_ms": 0.060033,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 92,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 92,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 1.769835,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 64.253896,
+              "decode_ms": 749.8954200000001,
+              "ttft_ms": 66.295023,
+              "mean_inter_token_ms": 37.71150715789473,
+              "max_inter_token_ms": 42.537588,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "e1e64cf73b22bb4a3ba136edf2746ae462b60c1b1608b020674b8dd2bf08366e",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 140,
+            "completion_tokens": 3,
+            "total_tokens": 143,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 1559.857104164728,
+            "completion_tokens_per_second": 25.708556305427486,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 92,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 140,
+                "captures": 1,
+                "captured_capacity_bytes": 16252928,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 11875456,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  667
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.238268,
+                  "reassignments": 14,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972715696,
+                "global_ram_bytes": 964327088,
+                "global_peak_ledger_bytes": 972905212,
+                "global_peak_ram_bytes": 964516604,
+                "global_persistence_pinned_bytes": 27787264,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 631046144,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 7340032,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 7340032
+                  },
+                  "private_tail": {
+                    "bytes": 141557760,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 141557760
+                  },
+                  "metadata": {
+                    "bytes": 16610992,
+                    "reserved_bytes": 55216,
+                    "peak_bytes": 16800508
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 17,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 14,
+                  "failed_jobs": 0,
+                  "pending_jobs": 3,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 27787264,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 294952704,
+                  "yield_ms": 3670.570343,
+                  "filesystem_ms": 268.923396,
+                  "fsync_ms": 171.428409,
+                  "checksum_ms": 37.702969
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 0,
+              "cache_checkpoint_tokens": 92,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 11875456,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 4.298,
+              "cache_disk_enqueue_ms": 0.067497,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 140,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 140,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 1.537488,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 89.751811,
+              "decode_ms": 116.692667,
+              "ttft_ms": 91.625252,
+              "mean_inter_token_ms": 41.166845,
+              "max_inter_token_ms": 43.932006,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "f65b1980269c2c5abc941355b18cf4fd83f9337dd6898f5db949ae1e9eb758ee",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 18,
+            "total_tokens": 181,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 1804.8083193912812,
+            "completion_tokens_per_second": 26.317729829115915,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 140,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 163,
+                "captures": 1,
+                "captured_capacity_bytes": 16252928,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 13759616,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  670
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.243928,
+                  "reassignments": 15,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972793916,
+                "global_ram_bytes": 964405308,
+                "global_peak_ledger_bytes": 972905212,
+                "global_peak_ram_bytes": 964516604,
+                "global_persistence_pinned_bytes": 27262976,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 598540288,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  },
+                  "private_tail": {
+                    "bytes": 173015040,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 173015040
+                  },
+                  "metadata": {
+                    "bytes": 16689212,
+                    "reserved_bytes": 55728,
+                    "peak_bytes": 16800508
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 18,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 16,
+                  "failed_jobs": 0,
+                  "pending_jobs": 2,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 27262976,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 305268736,
+                  "yield_ms": 4415.746465,
+                  "filesystem_ms": 288.32388,
+                  "fsync_ms": 179.877803,
+                  "checksum_ms": 38.602905
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 0,
+              "cache_checkpoint_tokens": 140,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 13759616,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 4.318199,
+              "cache_disk_enqueue_ms": 0.082725,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 163,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 163,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 2.408419,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 90.3143,
+              "decode_ms": 683.9495699999999,
+              "ttft_ms": 93.01468,
+              "mean_inter_token_ms": 38.24771764705882,
+              "max_inter_token_ms": 42.926121,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "43fec1ad93a012fd0e09b1982c520cde68fdb200dde5fe0c1a2d2e2703ccf172",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 223,
+            "completion_tokens": 7,
+            "total_tokens": 230,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 2108.3706882885785,
+            "completion_tokens_per_second": 26.09302507868482,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 6,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 0,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 223,
+                "captures": 1,
+                "captured_capacity_bytes": 21495808,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 18674816,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  673
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.249308,
+                  "reassignments": 16,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972909536,
+                "global_ram_bytes": 964520928,
+                "global_peak_ledger_bytes": 972909536,
+                "global_peak_ram_bytes": 964520928,
+                "global_persistence_pinned_bytes": 54001664,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 560791552,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9437184,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 9437184
+                  },
+                  "private_tail": {
+                    "bytes": 209715200,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 209715200
+                  },
+                  "metadata": {
+                    "bytes": 16804832,
+                    "reserved_bytes": 55976,
+                    "peak_bytes": 16804832
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 20,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 17,
+                  "failed_jobs": 0,
+                  "pending_jobs": 3,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 54001664,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 314850432,
+                  "yield_ms": 4913.487639,
+                  "filesystem_ms": 305.531862,
+                  "fsync_ms": 186.124325,
+                  "checksum_ms": 39.46814
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 48,
+              "cache_checkpoint_tokens": 0,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 18674816,
+              "cache_disk_queued_bytes": 18674816,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 4.312308,
+              "cache_disk_enqueue_ms": 0.247526,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 223,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 223,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 1.651943,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 105.768877,
+              "decode_ms": 268.27092600000003,
+              "ttft_ms": 107.784416,
+              "mean_inter_token_ms": 39.041661500000004,
+              "max_inter_token_ms": 43.218141,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        }
+      ],
+      [
+        {
+          "completion_sha256": "b814aabdde112d89d45105c3205482949a86d7bbc33040034db21f7a85c84c4a",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 46,
+            "completion_tokens": 2,
+            "total_tokens": 48,
+            "prompt_tokens_details": {
+              "cached_tokens": 46
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 46,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.618890018106566,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 46,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 46,
+                "restored_bytes": 4174976,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.254418,
+                  "reassignments": 17,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972965656,
+                "global_ram_bytes": 964577048,
+                "global_peak_ledger_bytes": 972977436,
+                "global_peak_ram_bytes": 964588828,
+                "global_persistence_pinned_bytes": 75497472,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 9961472
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 230686720
+                  },
+                  "metadata": {
+                    "bytes": 16860952,
+                    "reserved_bytes": 55976,
+                    "peak_bytes": 16872732
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 21,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 17,
+                  "failed_jobs": 0,
+                  "pending_jobs": 4,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 75497472,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 314850432,
+                  "yield_ms": 4913.487639,
+                  "filesystem_ms": 305.531862,
+                  "fsync_ms": 186.124325,
+                  "checksum_ms": 39.46814
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 4174976,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.37171,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.096401,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 75.134613,
+              "ttft_ms": 4.304994,
+              "mean_inter_token_ms": 37.580536,
+              "max_inter_token_ms": 37.580536,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "90a512a5b8a107065c11e103aad9c4a9d9bc5f8b92ac4d962c42dcc1010f9ddb",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 67,
+            "completion_tokens": 1,
+            "total_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 67
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 67,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.399315518547237,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 67,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 67,
+                "restored_bytes": 5895296,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.259318,
+                  "reassignments": 18,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 972999532,
+                "global_ram_bytes": 964610924,
+                "global_peak_ledger_bytes": 973013564,
+                "global_peak_ram_bytes": 964624956,
+                "global_persistence_pinned_bytes": 65011712,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 235929600
+                  },
+                  "metadata": {
+                    "bytes": 16894828,
+                    "reserved_bytes": 56280,
+                    "peak_bytes": 16908860
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 22,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 18,
+                  "failed_jobs": 0,
+                  "pending_jobs": 4,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 65011712,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 326971648,
+                  "yield_ms": 5101.435017,
+                  "filesystem_ms": 311.657423,
+                  "fsync_ms": 191.002478,
+                  "checksum_ms": 40.502702
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 5895296,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 3.160276,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.883834,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 37.87977,
+              "ttft_ms": 5.124808,
+              "mean_inter_token_ms": 0,
+              "max_inter_token_ms": 0,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "6efa0cccb8661bfcdb7fa665d48ee7e35d4293577d788a3c94a6cee21b93264e",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 92,
+            "completion_tokens": 20,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 92
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 92,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.518566061789492,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 92,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 92,
+                "restored_bytes": 7943296,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.277292,
+                  "reassignments": 19,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973035072,
+                "global_ram_bytes": 964646464,
+                "global_peak_ledger_bytes": 973047600,
+                "global_peak_ram_bytes": 964658992,
+                "global_persistence_pinned_bytes": 59768832,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 241172480
+                  },
+                  "metadata": {
+                    "bytes": 16930368,
+                    "reserved_bytes": 56616,
+                    "peak_bytes": 16942896
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 23,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 19,
+                  "failed_jobs": 0,
+                  "pending_jobs": 4,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 59768832,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 342205824,
+                  "yield_ms": 5599.144561,
+                  "filesystem_ms": 328.850842,
+                  "fsync_ms": 197.186252,
+                  "checksum_ms": 41.542099
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 7943296,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 3.242922,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 5.052322,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 754.1885919999999,
+              "ttft_ms": 5.293466,
+              "mean_inter_token_ms": 37.697982842105255,
+              "max_inter_token_ms": 38.036115,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "e1e64cf73b22bb4a3ba136edf2746ae462b60c1b1608b020674b8dd2bf08366e",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 140,
+            "completion_tokens": 3,
+            "total_tokens": 143,
+            "prompt_tokens_details": {
+              "cached_tokens": 140
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 140,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.444431192846142,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 140,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 140,
+                "restored_bytes": 11875456,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.295326,
+                  "reassignments": 20,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973071436,
+                "global_ram_bytes": 964682828,
+                "global_peak_ledger_bytes": 973083492,
+                "global_peak_ram_bytes": 964694884,
+                "global_persistence_pinned_bytes": 70778880,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 241172480
+                  },
+                  "metadata": {
+                    "bytes": 16966732,
+                    "reserved_bytes": 56616,
+                    "peak_bytes": 16978788
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 24,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 19,
+                  "failed_jobs": 0,
+                  "pending_jobs": 5,
+                  "peak_pending_jobs": 5,
+                  "pinned_source_capacity_bytes": 70778880,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 342205824,
+                  "yield_ms": 5599.144561,
+                  "filesystem_ms": 328.850842,
+                  "fsync_ms": 197.186252,
+                  "checksum_ms": 41.542099
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 11875456,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.831367,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.69546,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 113.44543500000002,
+              "ttft_ms": 4.937265,
+              "mean_inter_token_ms": 37.797941,
+              "max_inter_token_ms": 37.83688,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "f65b1980269c2c5abc941355b18cf4fd83f9337dd6898f5db949ae1e9eb758ee",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 18,
+            "total_tokens": 181,
+            "prompt_tokens_details": {
+              "cached_tokens": 163
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 163,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.435934767956287,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 163,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 163,
+                "restored_bytes": 13759616,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.316896,
+                  "reassignments": 21,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973103700,
+                "global_ram_bytes": 964715092,
+                "global_peak_ledger_bytes": 973120104,
+                "global_peak_ram_bytes": 964731496,
+                "global_persistence_pinned_bytes": 44040192,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 246415360
+                  },
+                  "metadata": {
+                    "bytes": 16998996,
+                    "reserved_bytes": 55216,
+                    "peak_bytes": 17015400
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 25,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 21,
+                  "failed_jobs": 0,
+                  "pending_jobs": 4,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 44040192,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 380128896,
+                  "yield_ms": 6593.897636,
+                  "filesystem_ms": 346.548964,
+                  "fsync_ms": 212.051518,
+                  "checksum_ms": 44.568368
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 13759616,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.957353,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.764269,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 680.8913760000002,
+              "ttft_ms": 5.013829,
+              "mean_inter_token_ms": 37.830411294117646,
+              "max_inter_token_ms": 38.257092,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "43fec1ad93a012fd0e09b1982c520cde68fdb200dde5fe0c1a2d2e2703ccf172",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 223,
+            "completion_tokens": 7,
+            "total_tokens": 230,
+            "prompt_tokens_details": {
+              "cached_tokens": 223
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 223,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.220683702379713,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 223,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 223,
+                "restored_bytes": 18674816,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.341072,
+                  "reassignments": 22,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973139812,
+                "global_ram_bytes": 964751204,
+                "global_peak_ledger_bytes": 973152672,
+                "global_peak_ram_bytes": 964764064,
+                "global_persistence_pinned_bytes": 54525952,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 246415360
+                  },
+                  "metadata": {
+                    "bytes": 17035108,
+                    "reserved_bytes": 55376,
+                    "peak_bytes": 17047968
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 26,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 22,
+                  "failed_jobs": 0,
+                  "pending_jobs": 4,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 54525952,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 384467712,
+                  "yield_ms": 6633.212144,
+                  "filesystem_ms": 350.751554,
+                  "fsync_ms": 215.630203,
+                  "checksum_ms": 44.869916
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 18674816,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.92383,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 5.187737,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 266.96481600000004,
+              "ttft_ms": 5.362206,
+              "mean_inter_token_ms": 38.142969666666666,
+              "max_inter_token_ms": 38.340749,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        }
+      ]
+    ],
+    "sampled": [
+      [
+        {
+          "completion_sha256": "b814aabdde112d89d45105c3205482949a86d7bbc33040034db21f7a85c84c4a",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 46,
+            "completion_tokens": 2,
+            "total_tokens": 48,
+            "prompt_tokens_details": {
+              "cached_tokens": 46
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 46,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.01750358774871,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 46,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 46,
+                "restored_bytes": 4174976,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.365118,
+                  "reassignments": 23,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973174544,
+                "global_ram_bytes": 964785936,
+                "global_peak_ledger_bytes": 973189176,
+                "global_peak_ram_bytes": 964800568,
+                "global_persistence_pinned_bytes": 65011712,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 251658240
+                  },
+                  "metadata": {
+                    "bytes": 17069840,
+                    "reserved_bytes": 55728,
+                    "peak_bytes": 17084472
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 27,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 23,
+                  "failed_jobs": 0,
+                  "pending_jobs": 4,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 65011712,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 390444928,
+                  "yield_ms": 6896.805115,
+                  "filesystem_ms": 357.319628,
+                  "fsync_ms": 219.252892,
+                  "checksum_ms": 45.357004
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 4174976,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.885197,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 3.518682,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 76.87132599999998,
+              "ttft_ms": 4.285968,
+              "mean_inter_token_ms": 38.082151,
+              "max_inter_token_ms": 38.082151,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "90a512a5b8a107065c11e103aad9c4a9d9bc5f8b92ac4d962c42dcc1010f9ddb",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 67,
+            "completion_tokens": 1,
+            "total_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 67
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 67,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.15491814334501,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 67,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 67,
+                "restored_bytes": 5895296,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.388803,
+                  "reassignments": 24,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973208692,
+                "global_ram_bytes": 964820084,
+                "global_peak_ledger_bytes": 973222452,
+                "global_peak_ram_bytes": 964833844,
+                "global_persistence_pinned_bytes": 70778880,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 251658240
+                  },
+                  "metadata": {
+                    "bytes": 17103988,
+                    "reserved_bytes": 55728,
+                    "peak_bytes": 17117748
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 28,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 23,
+                  "failed_jobs": 0,
+                  "pending_jobs": 5,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 70778880,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 390444928,
+                  "yield_ms": 6896.805115,
+                  "filesystem_ms": 357.319628,
+                  "fsync_ms": 219.252892,
+                  "checksum_ms": 45.357004
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 5895296,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 3.290822,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 5.257789,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 38.233727,
+              "ttft_ms": 5.658064,
+              "mean_inter_token_ms": 0,
+              "max_inter_token_ms": 0,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "f9d3c77efe857f59666e2f8a44fd5d899e772dbaaf37a2802e05b16563246b40",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 92,
+            "completion_tokens": 20,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 92
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 92,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.29658725585994,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 92,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 92,
+                "restored_bytes": 7943296,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.415473,
+                  "reassignments": 25,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973244092,
+                "global_ram_bytes": 964855484,
+                "global_peak_ledger_bytes": 973256760,
+                "global_peak_ram_bytes": 964868152,
+                "global_persistence_pinned_bytes": 70778880,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 539295744,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 9961472,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 10485760
+                  },
+                  "private_tail": {
+                    "bytes": 230686720,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 251658240
+                  },
+                  "metadata": {
+                    "bytes": 17139388,
+                    "reserved_bytes": 55976,
+                    "peak_bytes": 17152056
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 29,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 24,
+                  "failed_jobs": 0,
+                  "pending_jobs": 5,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 70778880,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 400026624,
+                  "yield_ms": 7392.493083,
+                  "filesystem_ms": 364.267433,
+                  "fsync_ms": 224.747506,
+                  "checksum_ms": 46.120589
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 7943296,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 3.588052,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 5.612117,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 760.5549649999998,
+              "ttft_ms": 6.017561,
+              "mean_inter_token_ms": 38.03144452631578,
+              "max_inter_token_ms": 38.381236,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "226f4ef4daabf0565bf7727f29ba5b810011b215f1752e9d4774daa4fa02dc28",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 140,
+            "completion_tokens": 3,
+            "total_tokens": 143,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 1614.0197444188207,
+            "completion_tokens_per_second": 26.022684563981937,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 92,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 140,
+                "captures": 1,
+                "captured_capacity_bytes": 16252928,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 11875456,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  685
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.441082,
+                  "reassignments": 26,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973322032,
+                "global_ram_bytes": 964933424,
+                "global_peak_ledger_bytes": 973340256,
+                "global_peak_ram_bytes": 964951648,
+                "global_persistence_pinned_bytes": 65536000,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 512032768,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 11010048,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 11010048
+                  },
+                  "private_tail": {
+                    "bytes": 256901120,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 256901120
+                  },
+                  "metadata": {
+                    "bytes": 17217328,
+                    "reserved_bytes": 56280,
+                    "peak_bytes": 17235552
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 30,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 25,
+                  "failed_jobs": 0,
+                  "pending_jobs": 5,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 65536000,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 412147840,
+                  "yield_ms": 7890.145911,
+                  "filesystem_ms": 372.145604,
+                  "fsync_ms": 230.476423,
+                  "checksum_ms": 47.213795
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 0,
+              "cache_checkpoint_tokens": 92,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 11875456,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 4.320052,
+              "cache_disk_enqueue_ms": 0.059782,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 140,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 140,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 2.240182,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 86.739955,
+              "decode_ms": 115.28403200000001,
+              "ttft_ms": 89.57103,
+              "mean_inter_token_ms": 40.479585,
+              "max_inter_token_ms": 42.754768,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "6ddc98f3bc4f87bdabc254aabe15dc460ade016225b7146e78b5a5dd5c0b65bf",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 18,
+            "total_tokens": 181,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 1814.4147571806577,
+            "completion_tokens_per_second": 26.21070062016746,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 140,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 163,
+                "captures": 1,
+                "captured_capacity_bytes": 16252928,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 13759616,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  688
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.464846,
+                  "reassignments": 27,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973400076,
+                "global_ram_bytes": 965011468,
+                "global_peak_ledger_bytes": 973418208,
+                "global_peak_ram_bytes": 965029600,
+                "global_persistence_pinned_bytes": 65536000,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 479526912,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 12058624,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 12058624
+                  },
+                  "private_tail": {
+                    "bytes": 288358400,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 288358400
+                  },
+                  "metadata": {
+                    "bytes": 17295372,
+                    "reserved_bytes": 56672,
+                    "peak_bytes": 17313504
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 31,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 26,
+                  "failed_jobs": 0,
+                  "pending_jobs": 5,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 65536000,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 427382016,
+                  "yield_ms": 8387.804471,
+                  "filesystem_ms": 380.643966,
+                  "fsync_ms": 237.301517,
+                  "checksum_ms": 48.427452
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 0,
+              "cache_checkpoint_tokens": 140,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 13759616,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 4.317818,
+              "cache_disk_enqueue_ms": 0.076675,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 163,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 163,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 1.877158,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 89.83613,
+              "decode_ms": 686.7424209999998,
+              "ttft_ms": 92.233358,
+              "mean_inter_token_ms": 38.39213417647059,
+              "max_inter_token_ms": 42.779755,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "2005173c2889d792c995899c21cbf21f889e58a65e26d62967ea29a658cf2556",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 223,
+            "completion_tokens": 7,
+            "total_tokens": 230,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 0,
+            "prompt_tokens_per_second": 2170.586193763616,
+            "completion_tokens_per_second": 26.00886405123288,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "none",
+                "selection_reason": 6,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 0,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 0,
+                "restored_bytes": 0,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 223,
+                "captures": 1,
+                "captured_capacity_bytes": 21495808,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 18674816,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [
+                  691
+                ],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.473392,
+                  "reassignments": 28,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973511936,
+                "global_ram_bytes": 965123328,
+                "global_peak_ledger_bytes": 973511936,
+                "global_peak_ram_bytes": 965123328,
+                "global_persistence_pinned_bytes": 81788928,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 441778176,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 13107200,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 13107200
+                  },
+                  "private_tail": {
+                    "bytes": 325058560,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 325058560
+                  },
+                  "metadata": {
+                    "bytes": 17407232,
+                    "reserved_bytes": 55216,
+                    "peak_bytes": 17407232
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 33,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 27,
+                  "failed_jobs": 0,
+                  "pending_jobs": 6,
+                  "peak_pending_jobs": 6,
+                  "pinned_source_capacity_bytes": 81788928,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 446630272,
+                  "yield_ms": 8885.602157,
+                  "filesystem_ms": 389.338659,
+                  "fsync_ms": 244.579566,
+                  "checksum_ms": 50.074196
+                }
+              },
+              "cache_hit": false,
+              "cache_miss_reason": "no_compatible_boundary",
+              "cache_common_prefix_tokens": 114,
+              "cache_checkpoint_tokens": 0,
+              "cache_restore_bytes": 0,
+              "cache_snapshot_bytes": 18674816,
+              "cache_disk_queued_bytes": 18674816,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 0,
+              "cache_snapshot_ms": 4.351592,
+              "cache_disk_enqueue_ms": 0.124335,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 223,
+              "prefill_chunks": 1,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 223,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 1.290151,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 102.737224,
+              "decode_ms": 269.13901300000003,
+              "ttft_ms": 104.487563,
+              "mean_inter_token_ms": 39.162840166666676,
+              "max_inter_token_ms": 43.147187,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        }
+      ],
+      [
+        {
+          "completion_sha256": "b814aabdde112d89d45105c3205482949a86d7bbc33040034db21f7a85c84c4a",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 46,
+            "completion_tokens": 2,
+            "total_tokens": 48,
+            "prompt_tokens_details": {
+              "cached_tokens": 46
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 46,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.112780813091156,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 46,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 46,
+                "restored_bytes": 4174976,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.478332,
+                  "reassignments": 29,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973567456,
+                "global_ram_bytes": 965178848,
+                "global_peak_ledger_bytes": 973579836,
+                "global_peak_ram_bytes": 965191228,
+                "global_persistence_pinned_bytes": 97517568,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 420282368,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 13631488,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 13631488
+                  },
+                  "private_tail": {
+                    "bytes": 346030080,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 346030080
+                  },
+                  "metadata": {
+                    "bytes": 17462752,
+                    "reserved_bytes": 55376,
+                    "peak_bytes": 17475132
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 34,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 28,
+                  "failed_jobs": 0,
+                  "pending_jobs": 6,
+                  "peak_pending_jobs": 7,
+                  "pinned_source_capacity_bytes": 97517568,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 450969088,
+                  "yield_ms": 9082.089992,
+                  "filesystem_ms": 393.021681,
+                  "fsync_ms": 248.131519,
+                  "checksum_ms": 50.427891
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 4174976,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.743611,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.639334,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 76.590847,
+              "ttft_ms": 5.082599,
+              "mean_inter_token_ms": 38.089145,
+              "max_inter_token_ms": 38.089145,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "90a512a5b8a107065c11e103aad9c4a9d9bc5f8b92ac4d962c42dcc1010f9ddb",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 67,
+            "completion_tokens": 1,
+            "total_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 67
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 67,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.258556875929163,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 67,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 67,
+                "restored_bytes": 5895296,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.486437,
+                  "reassignments": 30,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973601604,
+                "global_ram_bytes": 965212996,
+                "global_peak_ledger_bytes": 973615364,
+                "global_peak_ram_bytes": 965226756,
+                "global_persistence_pinned_bytes": 103284736,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 420282368,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 13631488,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 14155776
+                  },
+                  "private_tail": {
+                    "bytes": 346030080,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 351272960
+                  },
+                  "metadata": {
+                    "bytes": 17496900,
+                    "reserved_bytes": 55376,
+                    "peak_bytes": 17510660
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 35,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 28,
+                  "failed_jobs": 0,
+                  "pending_jobs": 7,
+                  "peak_pending_jobs": 7,
+                  "pinned_source_capacity_bytes": 103284736,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 450969088,
+                  "yield_ms": 9082.089992,
+                  "filesystem_ms": 393.021681,
+                  "fsync_ms": 248.131519,
+                  "checksum_ms": 50.427891
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 5895296,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.864188,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 5.017116,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 38.082823999999995,
+              "ttft_ms": 5.425936,
+              "mean_inter_token_ms": 0,
+              "max_inter_token_ms": 0,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "f9d3c77efe857f59666e2f8a44fd5d899e772dbaaf37a2802e05b16563246b40",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 92,
+            "completion_tokens": 20,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 92
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 92,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.233998631561175,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 92,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 92,
+                "restored_bytes": 7943296,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.510432,
+                  "reassignments": 31,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973636588,
+                "global_ram_bytes": 965247980,
+                "global_peak_ledger_bytes": 973667764,
+                "global_peak_ram_bytes": 965279156,
+                "global_persistence_pinned_bytes": 92274688,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 420282368,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 13631488,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 14155776
+                  },
+                  "private_tail": {
+                    "bytes": 346030080,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 356515840
+                  },
+                  "metadata": {
+                    "bytes": 17531884,
+                    "reserved_bytes": 55976,
+                    "peak_bytes": 17563060
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 36,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 30,
+                  "failed_jobs": 0,
+                  "pending_jobs": 6,
+                  "peak_pending_jobs": 8,
+                  "pinned_source_capacity_bytes": 92274688,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 466528000,
+                  "yield_ms": 9697.781188,
+                  "filesystem_ms": 404.051311,
+                  "fsync_ms": 257.305978,
+                  "checksum_ms": 51.675951
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 7943296,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.915044,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.882211,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 762.369484,
+              "ttft_ms": 5.291042,
+              "mean_inter_token_ms": 38.10437684210526,
+              "max_inter_token_ms": 38.323707,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "226f4ef4daabf0565bf7727f29ba5b810011b215f1752e9d4774daa4fa02dc28",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 140,
+            "completion_tokens": 3,
+            "total_tokens": 143,
+            "prompt_tokens_details": {
+              "cached_tokens": 140
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 140,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.01932956912849,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 140,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 140,
+                "restored_bytes": 11875456,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.533636,
+                  "reassignments": 32,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973672952,
+                "global_ram_bytes": 965284344,
+                "global_peak_ledger_bytes": 973685008,
+                "global_peak_ram_bytes": 965296400,
+                "global_persistence_pinned_bytes": 103284736,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 420282368,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 13631488,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 14155776
+                  },
+                  "private_tail": {
+                    "bytes": 346030080,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 356515840
+                  },
+                  "metadata": {
+                    "bytes": 17568248,
+                    "reserved_bytes": 55976,
+                    "peak_bytes": 17580304
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 37,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 30,
+                  "failed_jobs": 0,
+                  "pending_jobs": 7,
+                  "peak_pending_jobs": 8,
+                  "pinned_source_capacity_bytes": 103284736,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 466528000,
+                  "yield_ms": 9697.781188,
+                  "filesystem_ms": 404.051311,
+                  "fsync_ms": 257.305978,
+                  "checksum_ms": 51.675951
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 11875456,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 3.009612,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 5.259713,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 115.298897,
+              "ttft_ms": 5.692739,
+              "mean_inter_token_ms": 38.2959895,
+              "max_inter_token_ms": 38.305122,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "6ddc98f3bc4f87bdabc254aabe15dc460ade016225b7146e78b5a5dd5c0b65bf",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 18,
+            "total_tokens": 181,
+            "prompt_tokens_details": {
+              "cached_tokens": 163
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 163,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.30522950081508,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 163,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 163,
+                "restored_bytes": 13759616,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.554835,
+                  "reassignments": 33,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973708432,
+                "global_ram_bytes": 965319824,
+                "global_peak_ledger_bytes": 973739988,
+                "global_peak_ram_bytes": 965351380,
+                "global_persistence_pinned_bytes": 87031808,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 420282368,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 13631488,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 14155776
+                  },
+                  "private_tail": {
+                    "bytes": 346030080,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 361758720
+                  },
+                  "metadata": {
+                    "bytes": 17603728,
+                    "reserved_bytes": 56616,
+                    "peak_bytes": 17635284
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 38,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 32,
+                  "failed_jobs": 0,
+                  "pending_jobs": 6,
+                  "peak_pending_jobs": 8,
+                  "pinned_source_capacity_bytes": 87031808,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 493883392,
+                  "yield_ms": 10562.635826,
+                  "filesystem_ms": 426.193201,
+                  "fsync_ms": 269.178573,
+                  "checksum_ms": 53.905471
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 13759616,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 2.924722,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.514759,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 684.2745850000001,
+              "ttft_ms": 4.92385,
+              "mean_inter_token_ms": 37.997177529411765,
+              "max_inter_token_ms": 38.456999,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        },
+        {
+          "completion_sha256": "2005173c2889d792c995899c21cbf21f889e58a65e26d62967ea29a658cf2556",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 223,
+            "completion_tokens": 7,
+            "total_tokens": 230,
+            "prompt_tokens_details": {
+              "cached_tokens": 223
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "cached_tokens": 223,
+            "prompt_tokens_per_second": 0,
+            "completion_tokens_per_second": 26.543769116775117,
+            "draft_tokens": 0,
+            "draft_tokens_accepted": 0,
+            "gufo": {
+              "component_cache": {
+                "schema": "component-cache-v1",
+                "reuse": "ram",
+                "selection_reason": 1,
+                "deepest_live_tokens": 0,
+                "deepest_ram_tokens": 223,
+                "deepest_disk_tokens": 0,
+                "selected_tokens": 223,
+                "restored_bytes": 18674816,
+                "remapped_bytes": 0,
+                "prefilled_tokens": 0,
+                "captures": 0,
+                "captured_capacity_bytes": 0,
+                "borrowed_capacity_bytes": 0,
+                "copied_payload_bytes": 0,
+                "shared_payload_bytes": 0,
+                "captured_checkpoint_ids": [],
+                "global_spill": {
+                  "idle_bytes": 0,
+                  "foreground_bytes": 0,
+                  "idle_copy_ms": 0,
+                  "foreground_copy_ms": 0,
+                  "stream_wait_ms": 0,
+                  "residual_wait_ms": 0.574872,
+                  "reassignments": 34,
+                  "idle_failures": 0
+                },
+                "global_ledger_bytes": 973745144,
+                "global_ram_bytes": 965356536,
+                "global_peak_ledger_bytes": 973757404,
+                "global_peak_ram_bytes": 965368796,
+                "global_persistence_pinned_bytes": 103284736,
+                "global_peak_persistence_pinned_bytes": 217055232,
+                "global_categories": {
+                  "backing_free": {
+                    "bytes": 420282368,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 947716096
+                  },
+                  "backing_assigned": {
+                    "bytes": 0,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 104857600
+                  },
+                  "backing_materialized": {
+                    "bytes": 167772160,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 167772160
+                  },
+                  "private_state": {
+                    "bytes": 13631488,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 14155776
+                  },
+                  "private_tail": {
+                    "bytes": 346030080,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 361758720
+                  },
+                  "metadata": {
+                    "bytes": 17640440,
+                    "reserved_bytes": 56616,
+                    "peak_bytes": 17652700
+                  },
+                  "transfer_staging": {
+                    "bytes": 8388608,
+                    "reserved_bytes": 0,
+                    "peak_bytes": 8388608
+                  }
+                },
+                "global_persistence": {
+                  "accepted_jobs": 39,
+                  "coalesced_jobs": 0,
+                  "superseded_jobs": 0,
+                  "skipped_jobs": 0,
+                  "published_jobs": 32,
+                  "failed_jobs": 0,
+                  "pending_jobs": 7,
+                  "peak_pending_jobs": 8,
+                  "pinned_source_capacity_bytes": 103284736,
+                  "peak_pinned_source_capacity_bytes": 226492416,
+                  "transferred_bytes": 493883392,
+                  "yield_ms": 10562.635826,
+                  "filesystem_ms": 426.193201,
+                  "fsync_ms": 269.178573,
+                  "checksum_ms": 53.905471
+                }
+              },
+              "cache_hit": true,
+              "cache_restore_bytes": 18674816,
+              "cache_snapshot_bytes": 0,
+              "cache_disk_queued_bytes": 0,
+              "cache_shared_bytes": 0,
+              "cache_restore_ms": 3.503123,
+              "cache_snapshot_ms": 0,
+              "cache_disk_enqueue_ms": 0,
+              "cache_disk_hit": false,
+              "draft_rounds": 0,
+              "prefill_tokens": 0,
+              "prefill_chunks": 0,
+              "active_decode_prefill_chunks": 0,
+              "max_prefill_chunk_tokens": 0,
+              "max_prefill_layer_groups": 1,
+              "prefill_yield_rounds": 0,
+              "queue_depth_at_submit": 1,
+              "client_queue_depth_at_submit": 1,
+              "resident_requests_at_admission": 1,
+              "requested_logical_concurrency": 2,
+              "physical_execution_width": 1,
+              "queue_ms": 4.965307,
+              "shared_prefix_wait_ms": 0,
+              "prefill_ms": 0,
+              "decode_ms": 263.715374,
+              "ttft_ms": 5.23739,
+              "mean_inter_token_ms": 37.671306,
+              "max_inter_token_ms": 38.038129,
+              "execution_plan": "serial-fallback"
+            }
+          }
+        }
+      ]
+    ]
+  },
+  "performance_qualification": false,
+  "installed_extension": {
+    "name": "granite",
+    "version": "0.1.0",
+    "source": {
+      "kind": "path",
+      "location": "/tmp/gufo-ibm-extensions",
+      "revision": ""
+    },
+    "digest": "383295edd4e623e4a134b3173cb9d1e38275fbb721ab56009aa00c0b6f8b096a",
+    "replace_builtin": false
+  },
+  "source_files_sha256": {
+    "src/granite/runner.cpp": "9fda4e94b60008d1699c6a6b242c547074fc59a610ab5cfb4dee347013bcd4ca",
+    "src/granite/tokenizer.cpp": "2df7ccf1acd07e5669401de430b8c920a83bd53e91f267538bd61aea39d00e8b",
+    "src/granite/native_ops.hip": "c93a6336e2bccbb80a52675a1bf6a705f508a9cc40503b18dcdd75ccc3e443e8",
+    "src/granite/session.cpp": "ba6c5b51a7bd4b62da5cdbcbbd663b9cfd725907fe39002ea8cba580d8bd6a8e"
+  },
+  "qualification_scope": "64-token image prefixes plus six-turn text conversations, repeated greedy/sampled modes, forced length and EOS; semantic recall not asserted"
+}

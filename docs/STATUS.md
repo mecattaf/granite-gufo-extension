@@ -78,12 +78,17 @@ must be qualified before proposing this extension to the registry.
   counters, piece ordering, incomplete-restore rejection, failure latch,
   repeated restore and mutation guards. The first run exposed a race in the
   test's external default-stream corruption; an explicit test barrier fixes
-  that race. The real Gufo HTTP host now passes 13 prefix checks with MTP:
+  that race. The real Gufo HTTP host now passes 17 checks for Docling MTP and
+  16 each for Docling AR and Vision AR:
   image generation, exact unchanged-prompt RAM reuse, different-image and
   interleaved request isolation, sampled JSON schema, identical seeded SSE
   and nonstream output, actual draft rejection, cancellation/retry, and
-  exact disk restore after a process restart. These exercise 64-token
-  prefixes; complete-page serving and the six-turn boundary check remain.
+  exact disk restore after a process restart. Six-turn text conversations
+  repeat exactly within greedy and seeded sampled modes, with both forced
+  token-limit stops and EOS. Docling's six greedy turns match between AR
+  and MTP too. Semantic fact recall is not asserted. Image requests use
+  64-token prefixes; complete-page serving remains a separate gate.
+  Compact reports are in `tests/fixtures/serving-qualification`.
   Startup exposed our missing cache info callback; structured output exposed
   our rejection of server-authored framing suffixes. Both adapter bugs are
   fixed; no host workaround or altered reference was needed.

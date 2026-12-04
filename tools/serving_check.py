@@ -38,6 +38,7 @@ def main() -> int:
     parser.add_argument("--max-tokens", type=int, default=64)
     parser.add_argument("--sessions", type=int, default=2)
     parser.add_argument("--conversation-check", action="store_true")
+    parser.add_argument("--require-batched", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.out.exists() or args.max_tokens < 4 or args.sessions < 2:
@@ -109,7 +110,7 @@ def main() -> int:
         observation = run_request(
             base_url=server.base_url, model=args.model, prompt="", messages=content,
             max_tokens=args.max_tokens, temperature=temperature, timeout_seconds=180,
-            client_id=f"granite-serving-{label}", concurrency=2 if gate else 1,
+            client_id=f"granite-serving-{label}", concurrency=min(args.sessions, 4) if gate else 1,
             repetition=0, request_index=0, case_id=label, start_gate=gate,
             cache_prompt=cache, extra_body=extra)
         with report_lock:
@@ -143,15 +144,20 @@ def main() -> int:
             other = request(server, "other-image", messages[1])
             require(other.cached_prompt_tokens == 0 and other.prefill_tokens == other.prompt_tokens,
                     "different_image_not_reused")
-            gate = threading.Barrier(3)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-                peers = [pool.submit(request, server, f"peer-{i}", messages[i], gate=gate)
-                         for i in range(2)]
+            peer_count = min(args.sessions, 4)
+            gate = threading.Barrier(peer_count + 1)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=peer_count) as pool:
+                peers = [pool.submit(request, server, f"peer-{i}", messages[i % 2], gate=gate)
+                         for i in range(peer_count)]
                 gate.wait()
                 outputs = [future.result() for future in peers]
-            require(outputs[0].completion_sha256 == cold.completion_sha256 and
-                    outputs[1].completion_sha256 == other.completion_sha256,
+            require(all(output.completion_sha256 ==
+                        (cold if i % 2 == 0 else other).completion_sha256
+                        for i, output in enumerate(outputs)),
                     "interleaved_requests_isolated")
+            if args.require_batched:
+                require(max(output.physical_execution_width or 1 for output in outputs) >= peer_count,
+                        "native_host_selected_full_batch_width")
 
             # Force sampled draft rejection/correction through a tiny grammar,
             # rather than assuming ordinary prose happens to reject a draft.

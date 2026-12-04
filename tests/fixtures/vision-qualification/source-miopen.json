@@ -1,0 +1,109 @@
+{
+  "schema": "granite.source-miopen-qualification.v1",
+  "pass": true,
+  "scope": "source MIOpen plus qualified native AOT control; combined source AOT replay pending",
+  "source_revision": "39d8d60365d2272a5366f76ccb3bfba24b219eaf",
+  "package": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+  "build": {
+    "schema": "granite.partial-source-vision-build.v1",
+    "binary_sha256": "12f21f81eebd77b13d8fdfca26eba49fc65e261df6189ce05f73e252f9214176",
+    "miopen_source_revision": "39d8d60365d2272a5366f76ccb3bfba24b219eaf",
+    "miopen_package": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+    "aotriton": "declared native control; source AOT pending",
+    "sdk": "Gufo0.39.0/API0.3.65",
+    "source_files": {
+      "src/granite/native_ops.hip": "c93a6336e2bccbb80a52675a1bf6a705f508a9cc40503b18dcdd75ccc3e443e8",
+      "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+      "src/granite/patch_convolution.cpp": "46981d67e805bf75984941e01a43230731300dede5f8114d0f0d7b6f6c2ef8ab",
+      "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+      "tools/vision_probe.cpp": "088e8e665c7e912f83b2effdf8f5da9c559459c13fcb78268ea13dca14a97de0"
+    }
+  },
+  "teacher": "unchanged pinned Torch2.13.0+ROCm10.1/Transformers5.23.0 BF16/default SDPA",
+  "initial_cache_and_FindDB_empty": true,
+  "cache_environment": {
+    "MIOPEN_CUSTOM_CACHE_DIR": "/tmp/gufo-ibm-evidence/source-miopen-v1/cache",
+    "MIOPEN_USER_DB_PATH": "/tmp/gufo-ibm-evidence/source-miopen-v1/db"
+  },
+  "precompiled_kdb_or_kpack_in_source_package": false,
+  "totals": {
+    "cases": 4,
+    "stages": 52,
+    "bf16_elements": 85004288,
+    "mismatches": 0
+  },
+  "cases": [
+    {
+      "case": "square2",
+      "pass": true,
+      "stages": 28,
+      "bf16_elements": 39948288,
+      "comparison_sha256": "0b1ec954e71f7ab4e338eefbb00b97aafc27df772d681f35e444232795573d4f",
+      "native": {
+        "model": "vision",
+        "tiles": 2,
+        "image_tokens": 300,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 204738560,
+        "cold_scratch_bound_bytes": 204738560,
+        "patch_workspace_bytes": 6193152,
+        "embedding_bytes": 12288000
+      }
+    },
+    {
+      "case": "odd",
+      "pass": true,
+      "stages": 8,
+      "bf16_elements": 19169280,
+      "comparison_sha256": "d933ec0e4296d4587448c5389f047a0d44f26bcfea65c41230f541a8889f2247",
+      "native": {
+        "model": "vision",
+        "tiles": 7,
+        "image_tokens": 936,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 315791360,
+        "cold_scratch_bound_bytes": 315791360,
+        "patch_workspace_bytes": 17252352,
+        "embedding_bytes": 38338560
+      }
+    },
+    {
+      "case": "wide",
+      "pass": true,
+      "stages": 8,
+      "bf16_elements": 11878400,
+      "comparison_sha256": "35c84ba5a3a56c235345e79b0fb1062670687aa2cec267e4f2d96b059200d630",
+      "native": {
+        "model": "vision",
+        "tiles": 10,
+        "image_tokens": 580,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 382423040,
+        "cold_scratch_bound_bytes": 382423040,
+        "patch_workspace_bytes": 23887872,
+        "embedding_bytes": 23756800
+      }
+    },
+    {
+      "case": "portrait",
+      "pass": true,
+      "stages": 8,
+      "bf16_elements": 14008320,
+      "comparison_sha256": "9a31604c1de545d4f820b229199beeb7f27d22eb91e5f89ee2ff0fe63e4561f8",
+      "native": {
+        "model": "vision",
+        "tiles": 10,
+        "image_tokens": 684,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 382423040,
+        "cold_scratch_bound_bytes": 382423040,
+        "patch_workspace_bytes": 884736,
+        "embedding_bytes": 28016640
+      }
+    }
+  ]
+}

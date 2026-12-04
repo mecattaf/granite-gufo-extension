@@ -1,0 +1,63 @@
+{
+  "schema": "granite.benchmark-report.v1",
+  "title": "Granite document benchmarks",
+  "method": "Replace with the reviewed hardware, exact software/source pins, eight-request corpus, warmup/repetition policy, sampling and output limits, cache policy and measurement boundaries.",
+  "models": {
+    "docling-2b": {
+      "workload": "Five complete academic pages, with three explicit repeats in the fixed eight-request cycle. Bare <doclang> task.",
+      "precision_decision": {
+        "chosen_format": null,
+        "reason": "Pending reviewed fidelity checks and matched page timings. The retained overnight Docling runner also used BF16, so its known extraction errors are not evidence of Q4 quantization effects.",
+        "evidence_candidates": []
+      },
+      "quality_examples": [],
+      "candidates": []
+    },
+    "vision-5.0-4b": {
+      "workload": "Five table crops and two chart tasks, with one explicit repeat in the fixed eight-request cycle. Official task prompts.",
+      "precision_decision": {
+        "chosen_format": null,
+        "reason": "Pending reviewed BF16 versus Q4_K_M/F16 fidelity and speed evidence; no precision winner has been selected.",
+        "evidence_candidates": []
+      },
+      "quality_examples": [
+        {
+          "artifact": {
+            "path": "quality-evidence.json",
+            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+          },
+          "pointer": "/examples/0"
+        },
+        {
+          "artifact": {
+            "path": "quality-evidence.json",
+            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+          },
+          "pointer": "/examples/1"
+        },
+        {
+          "artifact": {
+            "path": "quality-evidence.json",
+            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+          },
+          "pointer": "/examples/2"
+        },
+        {
+          "artifact": {
+            "path": "quality-evidence.json",
+            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+          },
+          "pointer": "/examples/3"
+        },
+        {
+          "artifact": {
+            "path": "quality-evidence.json",
+            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+          },
+          "pointer": "/examples/4"
+        }
+      ],
+      "candidates": []
+    }
+  }
+}

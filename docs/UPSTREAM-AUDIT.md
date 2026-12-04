@@ -19,6 +19,8 @@ changed. All experiments used private paths under `/tmp`.
 | Template's Nix pin exposes API 0.1.14 while manifest requires 0.3 | Following the starter template's Nix route selects an incompatible host. | Original pinned production validator rejects; updated pin and exact matching-SDK module installation pass. | [PR #1616](https://github.com/gufo-org/gufo/pull/1616) |
 | Diagnostics use fixed historical build provenance | `diagnose` reports the wrong engine version and C++ compiler; wrong compiler also enters the canonical fingerprint. | Installed executable, ELF compiler marker and source all checked. | [Issue #1617](https://github.com/gufo-org/gufo/issues/1617) |
 | Installed registry releases absent from the current index receive no warning | `list` says ready and `update` says up to date although review policy promises a withdrawal warning. | Reproduced using a synthetic registry-installed record in a private module store. | [Issue #1620](https://github.com/gufo-org/gufo/issues/1620); synthetic fixture only. |
+| Serving benchmark discards the terminal finish reason | A complete-output hash alone cannot distinguish an actual model stop from a token-limit stop. | CPU tests cover both endpoint profiles and a terminal empty-choice usage event. | [PR #1621](https://github.com/gufo-org/gufo/pull/1621) |
+| Cache transfer pool invokes optional diagnostic callbacks unconditionally | A valid caller omitting `info` or `warn` can throw `std::bad_function_call`. | Existing fake-HIP test reproduces the failure; all four callback-presence combinations pass after guarding only the diagnostic calls. | [PR #1623](https://github.com/gufo-org/gufo/pull/1623) |
 
 ### Focused test configuration
 
@@ -66,6 +68,25 @@ Validation:
 
 No new model inference support is claimed: the upstream template is metadata
 only. The parent agent authored and verified [PR #1616](https://github.com/gufo-org/gufo/pull/1616) through `mecattaf`.
+It merged on 2026-12-04 as `d9839fe8e16c0467c23f594a7c2a9a6286078010`.
+
+### Benchmark completion and optional cache diagnostics
+
+[PR #1621](https://github.com/gufo-org/gufo/pull/1621) retains the last nonempty
+finish reason already supplied by chat or raw SSE responses. A later
+empty-choice usage event does not erase it. An absent reason stays unknown.
+The focused CPU suite passes; this reporting fix changes no model decoding.
+The IBM benchmark adapter records the exact imported harness SHA and requires
+an actual `stop`, a complete reference hash and a result below the output limit
+before reporting verified-page throughput.
+
+[PR #1623](https://github.com/gufo-org/gufo/pull/1623) guards three optional
+`info`/`warn` invocations in the host cache transfer pool. Admission limits,
+allocation, refusal and cleanup remain unchanged. The existing fake-HIP test
+fails on unpatched main and passes for neither, either and both callbacks after
+the change. The source also passes the pinned formatter and API/title checks.
+Both PRs were authored and verified as `mecattaf`; their completed build and
+repository CI checks pass, with GPU checks still pending at this checkpoint.
 
 ### Diagnostic provenance
 

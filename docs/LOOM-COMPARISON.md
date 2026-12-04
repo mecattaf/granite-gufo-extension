@@ -1,8 +1,10 @@
 # Loom comparison and portable optimization candidates
 
-Status: source review and CPU builds completed on 2026-12-04. No new GPU
-performance or correctness result is claimed here. The native HF parity gate
-continues independently; these candidates must not replace its target.
+Status: source review, CPU builds and a bounded GPU correctness window completed
+on 2026-12-04. The RMS primitive passed 24 exact-byte cases; image spans passed
+one complete Docling output and one complete Vision output against the control.
+No qualified model speed result is claimed. These candidates retain the
+independent HF target and need remaining model and matched timing gates.
 
 Loom is an existing, credible Granite Vision serving option. The native work
 still supplies a different contract: the original BF16 checkpoints and HF
@@ -70,8 +72,8 @@ models. A source-reported gain is not a measurement of our implementation.
 | Q4_K_M weights and Q8 scratch activation inputs; `L:g_mv_q4_k_k2560_t4_q8_r1` and related variants | Full BF16 weights in HIP device storage; BF16 hipBLASLt products | Retain Loom as the quantized candidate. A native quantized path would need separately generated artifacts and quality qualification; copying these kernels would change our precision contract. | Published package gates target the same GGUF in llama.cpp, not original HF BF16. No equal-precision speed claim. |
 | Shared weight traversal for several decode rows, including `L:g_mv_q4_k_k2560_t4_q8_r1`, t8/t16 and fused SwiGLU variants | Original runner advertises independent scheduling; root has an isolated native AR batching prototype | Continue the existing prototype: combined BF16 matrix rows with per-request KV, canonical RMS and Q1 attention. Do not duplicate its patch. | Root's prototype compiles; numerical and C1/C2/C4 gates still required. |
 | Paired gate/up GEMV plus SwiGLU, `L:g_mv_q4_k_k2560_swiglu_q8_r2` and `_t4_q8_r2` | Two BF16 Linear calls then an explicitly rounded SwiGLU kernel | Candidate for a future BF16 epilogue or combined projection, preserving separate gate/up and activation rounding. Profile before implementing new GEMV kernels. | Not implemented; published quantized fusion is not directly compatible with BF16 HF arithmetic. |
-| One dispatch handles image token rows: `L:g_embed`, `L:g_deepstack` | `Runner::Images` originally submits one HIP copy or memset for every image token and every injection stream | **Compiled candidate:** group contiguous image token positions into spans and copy identical BF16 bytes using existing HIP operations. Isolated patch `native-image-spans-final.patch`. | No floating-point changes. CPU module build and diff checks pass. GPU byte/output parity and TTFT measurement pending. |
-| Fused residual add, RMS and row scaling, `L:g_post_add_norm_rs_live`, `_noh`, `_lv` | Separate Add then RmsNorm after attention in `detail::Layer` | **Compiled candidate:** `AddRmsNorm` uses a template variant of the single existing RMS reducer and one shared launch geometry. It preserves separate BF16 scale/add rounds, residual storage and canonical single-query geometry. Observer traces retain the original operations. Patch `native-residual-rms-final.patch`. | Reducer itself is unchanged, with no second copy. Rebased and compiled on the final reducer; primitive/full-output parity and timing still required before enabling. |
+| One dispatch handles image token rows: `L:g_embed`, `L:g_deepstack` | `Runner::Images` originally submits one HIP copy or memset for every image token and every injection stream | **Compiled candidate:** group contiguous image token positions into spans and copy identical BF16 bytes using existing HIP operations. Isolated patch `native-image-spans-final.patch`. | CPU build/diff checks pass. Complete output hashes/counts match the control for Docling p5 and Vision chart-summary, both actual finish `stop`. Matched speed and wider image histories remain pending. |
+| Fused residual add, RMS and row scaling, `L:g_post_add_norm_rs_live`, `_noh`, `_lv` | Separate Add then RmsNorm after attention in `detail::Layer` | **Compiled candidate:** `AddRmsNorm` shares the existing RMS reducer and launch geometry, preserving BF16 scale/add rounds. Production uses it only for `rows == 1 || canonical_norm`; observers and wider ordinary prefill retain the original sequence. Patch `native-residual-rms-final.patch`. | All 24 primitive cases pass exact residual/normalized bytes, including in-place buffers. Decode primitives improved, wider prefill primitives regressed and were excluded. Full-model fusion parity and matched model timing remain pending. |
 | Long-context GQA reads K/V once while evaluating five query heads; `L:g_attention_split`, threshold 4096 visible tokens; `decode.attn.kv_once.d64` | Pinned AOTriton BF16 attention, with Q1 invocation for target verification | Profile decode at 2k and 32k. A new grouped-KV kernel is an isolated future path with full HF gates; do not replace AOTriton during correctness work. | Their same-port A/B reports +12.2% / +11.8% decode at 32k, split kernel 402→320 microseconds/layer, no short-context gain. Source-reported, not measured here. |
 | Specialized vision WMMA GEMM, WMMA attention, patch GEMM and reused Q/K/V row scale | hipBLASLt, AOTriton and MIOpen already supply native matrix/convolution kernels | Profile patch projection, vision FFN and attention separately; compare measured kernels before assuming an unimplemented matrix path. Reusing an F16 row scale is specific to their arithmetic. | Their encoder A/B is 1.06–1.5 s→0.20 s for 640×480, five tiles, tested against NumPy/ref_vit. This is not a BF16 HF exactness result or comparison with our vendor kernels. |
 | Compiled device control program, `L:command.def @llm_advance`, invokes the full layer sequence and `g_head_select` | Host submits each HIP operation; greedy argmax already runs on the GPU, then copies the selected token | Residual fusion and image spans reduce host submissions now. A larger graph/captured decode path needs measured host gaps and stable KV/buffer contracts first. | Device control is observed in source. No unsupported claim that the driver alone makes the native vendor library path faster. |
@@ -93,7 +95,7 @@ alone helps an existing HIP computation.
 The final image-span candidate compiles against the installed 0.39 SDK, with
 source digest prefix `26e0cb1d26cd`, in
 `/tmp/gufo-loom-media-spans-final-modules` on compute. The RMS candidate compiles
-separately with digest prefix `f2262807b4ca`, in
+separately with digest prefix `88526438a817`, in
 `/tmp/gufo-loom-residual-rms-final-modules`. The independent control is
 `/tmp/gufo-loom-final-control-modules`, prefix `db73cf3b4dd4`. All include the
 final formatted double-rsqrt reducer, greedy descriptor, model/session
@@ -124,10 +126,25 @@ submitted operations against the fused operation, including in-place residuals,
 canonical and ordinary geometry, both widths and rows 1/2/3/4/17/1819. It also
 retains three alternating primitive timing samples after warmup. Its timings
 must not be presented as complete model speedups.
-The final probe has been rebuilt at
-`/tmp/gufo-loom-rms-probe-final-build/rms_fusion_probe`. It has not run on the
-GPU. Final source snapshots contain no binary numeric activations and preserve
+The final probe is at
+`/tmp/gufo-loom-rms-probe-final-build/rms_fusion_probe`. It passed all 24 GPU
+primitive cases. Final source snapshots contain no binary numeric activations and preserve
 the independent five-page proof's original source identities unchanged.
+
+The bounded window retained raw primitive timings under active CPU source-build
+load. Canonical decode rows 1–4 saved roughly 1–1.5 microseconds per operation;
+wider ordinary prefill was slower, including the 1819-row and 17-row cases.
+Production therefore excludes that slower path. These are primitive
+observations, not model speedups. Raw samples and the rejected path remain in
+`rms-primitive-validation.json` and its JSONL capture in private evidence.
+
+Image-span validation used native Gufo server lifecycle and the explicitly
+patched finish-reason client, cache off, AR, one session and context 8192.
+Docling p5 produced 1899 visible completion tokens on both candidates; Vision
+chart-summary produced 434 on both. Both pairs had identical complete output
+hashes and actual finish reason `stop`. Their one-shot timing differences are
+unqualified under CPU build load; they do not establish an image-span speed
+gain. The private report is `image-span-validation/report.json`.
 
 ## Benchmark matrix and prepared configurations
 
@@ -143,6 +160,8 @@ SDK controls so a change of Loom version does not masquerade as Gufo overhead.
 | Loom in Gufo 0.39 | Source-built embedded SDK 0.2 | Same official 0.2 tag | Host/scheduler/API integration comparison |
 | Standalone Loom 0.3 | Retained published runtime | Retained current 0.3 package | Current Loom alternative and SDK version control |
 
+Standalone Loom 0.3 uses the documented native `--parameter_mode=file` default. Its pinned runtime rejects the older `preload` spelling; `direct` means uncached aligned disk reads, not eager residency. Runtime parameter activation separately uploads and retains active device storage. Actual 0.3 registration was inspected with `/v1/status`, including active primary/image components and fixed backing. The rejected preload control is archived and contributes no inference measurement. Source: [`parameter_util.c:22–58`](https://github.com/ROCm/hrx-system/blob/e2c41a720363911c04606ce0f4417e2d55630352/runtime/src/iree/tooling/parameter_util.c#L22).
+
 The standalone 0.2 executable is ready at
 `/tmp/gufo-loom-reference-0.2/bin/loom-serve` on compute. It was packaged under
 `/tmp` from the exact published wheel with a pinned Nix recipe, without a
@@ -156,12 +175,16 @@ host-overhead attribution even with the same SDK series.
 client argv arrays, runtime binary/module hashes, native source identities,
 cache options and result paths for six controls (native baseline, each isolated
 optimization, Gufo Loom 0.2, standalone 0.2 and standalone 0.3). The updated
-shared client validates the exact imported release harness SHA256 and works
-with the existing `/tmp/gufo-ibm-release` source copy without `.git`. An extra
+shared client validates the exact imported harness SHA256. The reviewed
+finish-reason enhancement in [Gufo PR 1621](https://github.com/gufo-org/gufo/pull/1621)
+is explicitly used from `/tmp/gufo-serving-finish-reason`, SHA256
+`6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623`,
+instead of the stock file. It records actual stop/length/tool-call reasons;
+an absent reason stays unknown. An extra
 public shallow release clone was verified separately; no NAS credentials or
 agent forwarding were copied to compute. No client wrapper or source-check
-bypass was added. Actual result fields remain absent
-until measurements run; these records are suitable inputs to the later visual
+bypass was added. Qualified model speed fields remain absent
+until matched measurements run; these records are suitable inputs to the later visual
 comparison without inventing performance numbers.
 
 Prepared deployment documents in `/tmp/gufo-loom-comparison-evidence/` use
@@ -174,7 +197,7 @@ Both set four initial and maximum sessions, zero automatic session/prefix
 cache, zero cache target bytes, no draft, and a 4096 output default. The native
 0.2 parser explicitly supports those fields in
 [configuration.c](https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/server/configuration.c#L388).
-GPU registration is still pending. The published preset and its context
+SDK 0.2 GPU registration is still pending; SDK 0.3 registration and the targeted complete-output quality captures pass. The published preset and its context
 capacity remain intact.
 
 The card's `max_tokens: 4096` is a default, not a hard model ceiling. Both
@@ -212,8 +235,8 @@ This host's observed soft/hard memlock limits are both 8 MiB, so Gufo's native
 embed selects preload, matching the explicit standalone setting.
 
 Use `tools/benchmark_pages.py --endpoint-profile openai` for standalone and
-`--endpoint-profile gufo` for both Gufo candidates. Reuse identical seven
-Vision images and canonical prompt text already proven equivalent by the
+`--endpoint-profile gufo` for both Gufo candidates. Reuse the matched eight-request manifest covering the same seven unique
+Vision image/task cases and canonical prompt text already proven equivalent by the
 native tokenizer. Set greedy decoding, output ceiling 4096, C1/C2/C4 and warm
 the actual corpus/group shapes for smoke runs; use explicit 16384 on every
 candidate for complete-output qualification. Capture readiness, model and status/plan
@@ -269,3 +292,68 @@ The Loom program is MIT licensed; GGUF weights retain the upstream model
 license. The candidates above are independent adaptations of mechanisms,
 not copied quantized kernels. Published reference binaries remain benchmark
 controls, never opaque dependencies in the native extension submission.
+
+
+## Targeted quality comparison and prompt framing
+
+Three deliberately selected historical problem pages were replayed with the
+same current image bytes and official `tables_html` user task as the BF16
+teacher. The official Loom 0.3 Q4_K_M/F16 package produced complete responses
+with actual finish reason `stop`; each untimed private full capture matched
+the canonical SSE harness content hash. Active CPU build load means these
+runs establish quality evidence, not headline speed.
+
+| Selected page | Official Loom Q4 pipeline | Original BF16 teacher, matched by native Gufo |
+| --- | --- | --- |
+| p3 triangular correlation table | 76 keyed-cell discrepancies | 1 keyed-cell discrepancy |
+| p1 regression table | 0 after faithful all-cell HTML-to-GFM projection | 0 under the same projection |
+| p4 two ranking panels | 0 | 0 |
+
+This is the unchanged historical partial keyed-cell scorer. It ignores many
+labels, captions and structural properties, normalizes several glyphs and
+industry labels, and aligns rows dynamically. The full five-page denominator
+of 786 counts nonempty gold cells, while discrepancies can also occur in gold
+blanks. These selected cases are not a population-wide accuracy estimate.
+For p1, raw HTML scores 126 discrepancies for both pipelines because its HTML
+branch does not split coefficient/SE pairs. Retaining every cell in GFM lets
+the scorer's existing Markdown branch perform that split; no gold, scorer,
+columns or input values were changed.
+
+Actual visually reviewed p3 examples survive the improved Q4 task: variable1,
+correlation2 is blank in the article but Q4 writes `1`; variable3,
+correlation1 prints `0.29` but Q4 writes `−0.29`. BF16 preserves both. Both
+pipelines still fail variable12's diagonal: the source prints `1`, Q4 writes
+`0`, and BF16 leaves it blank. Conversely, the old p1 doubled digit and the
+old omitted second p4 panel are fixed by the current Q4 crop/task too. Those
+workflow improvements cannot be attributed to precision.
+
+The official Loom package also renders eight spaces after the user role
+before an image. CPU replay of its exact source and tokenizer identifies
+one additional token, id260, before the image embeddings; this is not BOS.
+All other nonimage token IDs match the HF teacher in the three cases. Source
+`program/control.loom:chat_message` selects the full `user_prefix` when an
+image is present; its `vision_prepare_input` tokenizes this preceding segment.
+The pinned generator deliberately follows llama.cpp here: `starter/vision/build_vision.py:48–55` explains that llama-server converts image part lists to string content with the full indented prefix, while `starter/chat_probe.py:682–710` records that HF Granite lists render without it. This is a declared fidelity target difference, not an unexplained runtime bug. Observed prompt counts match the replay: p3 1411 versus1410, p1 1321 versus1320,
+and p4 1471 versus1470. Therefore the official-package result is a matched
+crop/task pipeline comparison, with explicit framing, vision preprocessing,
+projector-precision and runtime confounds; it is not isolated quantization
+causality.
+
+Both isolated framing controls now pass. BF16 with exactly token260 inserted
+before the first image placeholder, with its attention mask extended and all
+other preprocessing hashes/versions unchanged, produces the same complete
+1757 generated IDs/EOS as the original BF16 teacher. The copied Q4 package
+with only eight user-prefix spaces removed now has 1410 input tokens and
+produces byte-identical complete 1909-token output to the official package,
+independently hash-matched to the canonical SSE harness with actual `stop`.
+All other Q4 source/metadata files and weight locks are preserved; verified
+weights are linked and opened only for reading. This exact prefix difference
+explains none of the observed p3 quality gap. The other pipeline differences
+still prevent isolated quantization causality.
+
+Private reviewed example snippets, capture hashes, source patches and framing
+proofs live under `/tmp/gufo-ibm-cell-quality`; full paper outputs are kept
+outside source history. The primary p3 source is Soda and Zaheer (2012),
+[A network perspective on organizational architecture: performance effects of
+the interplay of formal and informal organization](https://sms.onlinelibrary.wiley.com/doi/abs/10.1002/smj.1966),
+Strategic Management Journal 33(6):751–771, Table 1 on printed p764.

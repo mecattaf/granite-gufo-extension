@@ -1,0 +1,207 @@
+{
+  "schema": "granite.reviewed-cell-examples.v1",
+  "publication_status": "draft-unpublished",
+  "observations_status": "complete",
+  "scope": "Three deliberately selected historical problem pages; partial keyed-cell checks, not a population-wide accuracy estimate. Both framing controls retain original outputs; final speed and memory measurements remain pending.",
+  "versions": {
+    "gufo": "0.39.0",
+    "gufo_revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "vision_checkpoint": "3f336654d2c97e104c69039dbaa86aad50754069",
+    "loom_runtime": "Loom0.3.0 e2c41a720363911c04606ce0f4417e2d55630352",
+    "loom_package_revision": "83ee802d8f43ee5babdaed291d6781d9cc3babe1",
+    "reference_transformers": "5.23.0",
+    "reference_torch": "2.13.0+rocm10.1.0",
+    "reference_tokenizers": "0.23.1"
+  },
+  "provenance": [
+    {
+      "file": "quality-examples.json",
+      "sha256": "5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9"
+    },
+    {
+      "file": "teacher-quality.json",
+      "sha256": "7fda4b22642ad81d9cb20b707b7df1d250cb31592cb7add075e1de3715ce90f6"
+    },
+    {
+      "file": "report.json",
+      "sha256": "b6cafb23c0ebbcd4da10f64a899d17131582ab5365d58ef5d15a3474c6e914af"
+    },
+    {
+      "file": "p3-prefix-control-results.json",
+      "sha256": "1a32bae7257c9bb2a1afeed90396e487790c5e071c950e2449aab2c30f1ac5ff"
+    }
+  ],
+  "matched_keyed_cell_counts": [
+    {
+      "case_id": "p3-triangular-table",
+      "q4_discrepancies": 76,
+      "q4_invented_values_in_gold_blanks": 67,
+      "q4_printed_cell_discrepancies": 9,
+      "bf16_discrepancies": 1,
+      "bf16_invented_values_in_gold_blanks": 0,
+      "keyed_positions_including_blanks": 208,
+      "nonempty_gold_cells": 141
+    },
+    {
+      "case_id": "p1-regression-table",
+      "q4_discrepancies": 0,
+      "q4_invented_values_in_gold_blanks": 0,
+      "q4_printed_cell_discrepancies": 0,
+      "bf16_discrepancies": 0,
+      "bf16_invented_values_in_gold_blanks": 0,
+      "keyed_positions_including_blanks": 150,
+      "nonempty_gold_cells": 136
+    },
+    {
+      "case_id": "p4-ranking-table",
+      "q4_discrepancies": 0,
+      "q4_invented_values_in_gold_blanks": 0,
+      "q4_printed_cell_discrepancies": 0,
+      "bf16_discrepancies": 0,
+      "bf16_invented_values_in_gold_blanks": 0,
+      "keyed_positions_including_blanks": 152,
+      "nonempty_gold_cells": 152
+    }
+  ],
+  "framing_control_status": "pass: BF16 with extra token260 preserves all1757 generated IDs/EOS; Q4 without eight spaces preserves complete output bytes; this prefix does not explain the p3 gap",
+  "docling_bf16_limitations": {
+    "nonempty_gold_cells": 786,
+    "keyed_positions_including_blanks": 870,
+    "invented_values_in_gold_blanks": 2,
+    "printed_cell_discrepancies": 0,
+    "accuracy_percentage": null
+  },
+  "examples": [
+    {
+      "reviewed": true,
+      "case_id": "p3-triangular-table",
+      "location": "p3, variable1 Number of direct reports, correlation column2",
+      "source_of_expected": "Visually reviewed original published Table 1, G. Soda and A. Zaheer (2012), A network perspective on organizational architecture: performance effects of the interplay of formal and informal organization, Strategic Management Journal 33(6):751–771, printed p764; DOI 10.1002/smj.1966; primary publisher page https://sms.onlinelibrary.wiley.com/doi/abs/10.1002/smj.1966. Image p3-triangular.png SHA256875ad37098135c39e264db7518ee6aedcdf3cb9f7f62059c4feab597d190dd5c.",
+      "assessment": "Q4 invents a value in the blank upper triangle; BF16 preserves this blank.",
+      "scope": "Same current table crop and official tables_html user task. Full Q4 capture hash-matches the canonical serving harness. Q4/F16 versus BF16 also differs in runtime, image kernels and one prompt token, so this is not isolated quantization causality. Both isolated framing controls retain their original complete outputs; the exact extra space token does not explain this difference.",
+      "expected": "",
+      "before": {
+        "label": "Matched standalone Loom0.3",
+        "precision": "Q4_K_M/F16",
+        "text": "1"
+      },
+      "after": {
+        "label": "Pinned HF teacher, matched exactly by native Gufo",
+        "precision": "BF16",
+        "text": ""
+      },
+      "provenance": {
+        "file": "quality-examples.json",
+        "sha256": "5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9",
+        "schema": "granite.reviewed-cell-examples.v1",
+        "pointer": "/examples/0"
+      }
+    },
+    {
+      "reviewed": true,
+      "case_id": "p3-triangular-table",
+      "location": "p3, variable3 Structural holes in informal network, correlation column1",
+      "source_of_expected": "Visually reviewed original published Table 1, G. Soda and A. Zaheer (2012), A network perspective on organizational architecture: performance effects of the interplay of formal and informal organization, Strategic Management Journal 33(6):751–771, printed p764; DOI 10.1002/smj.1966; primary publisher page https://sms.onlinelibrary.wiley.com/doi/abs/10.1002/smj.1966. Image p3-triangular.png SHA256875ad37098135c39e264db7518ee6aedcdf3cb9f7f62059c4feab597d190dd5c.",
+      "assessment": "Q4 adds a minus sign absent from the source; BF16 preserves the printed positive value.",
+      "scope": "Same current table crop and official tables_html user task. Full Q4 capture hash-matches the canonical serving harness. Q4/F16 versus BF16 also differs in runtime, image kernels and one prompt token, so this is not isolated quantization causality. Both isolated framing controls retain their original complete outputs; the exact extra space token does not explain this difference.",
+      "expected": "0.29",
+      "before": {
+        "label": "Matched standalone Loom0.3",
+        "precision": "Q4_K_M/F16",
+        "text": "−0.29"
+      },
+      "after": {
+        "label": "Pinned HF teacher, matched exactly by native Gufo",
+        "precision": "BF16",
+        "text": "0.29"
+      },
+      "provenance": {
+        "file": "quality-examples.json",
+        "sha256": "5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9",
+        "schema": "granite.reviewed-cell-examples.v1",
+        "pointer": "/examples/1"
+      }
+    },
+    {
+      "reviewed": true,
+      "case_id": "p3-triangular-table",
+      "location": "p3, variable12, diagonal correlation column12",
+      "source_of_expected": "Visually reviewed original published Table 1, G. Soda and A. Zaheer (2012), A network perspective on organizational architecture: performance effects of the interplay of formal and informal organization, Strategic Management Journal 33(6):751–771, printed p764; DOI 10.1002/smj.1966; primary publisher page https://sms.onlinelibrary.wiley.com/doi/abs/10.1002/smj.1966. Image p3-triangular.png SHA256875ad37098135c39e264db7518ee6aedcdf3cb9f7f62059c4feab597d190dd5c.",
+      "assessment": "Both pipelines remain wrong on this cell: Q4 emits0 and BF16 leaves it blank. This is retained as a limitation, not an improvement.",
+      "scope": "Same current table crop and official tables_html user task. Full Q4 capture hash-matches the canonical serving harness. Q4/F16 versus BF16 also differs in runtime, image kernels and one prompt token, so this is not isolated quantization causality. Both isolated framing controls retain their original complete outputs; the exact extra space token does not explain this difference.",
+      "expected": "1",
+      "before": {
+        "label": "Matched standalone Loom0.3",
+        "precision": "Q4_K_M/F16",
+        "text": "0"
+      },
+      "after": {
+        "label": "Pinned HF teacher, matched exactly by native Gufo",
+        "precision": "BF16",
+        "text": ""
+      },
+      "provenance": {
+        "file": "quality-examples.json",
+        "sha256": "5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9",
+        "schema": "granite.reviewed-cell-examples.v1",
+        "pointer": "/examples/2"
+      }
+    },
+    {
+      "reviewed": true,
+      "case_id": "p1-regression-table",
+      "location": "p1, Marketing intensity, ModelIV coefficient",
+      "source_of_expected": "Visually reviewed published Table3 Exponential hazard model results for product termination, Walking a Slippery Line, printedp1757. Original p1-regression.png; unchanged keyed gold agrees.",
+      "assessment": "The historical doubled digit is absent after switching to the proper crop/task. Current matched Q4 and BF16 both preserve this coefficient.",
+      "scope": "Historical full-page/generic-system-task versus current crop/official-task, both using the same Loom0.3 Q4 package. This demonstrates a workflow improvement, not a precision improvement.",
+      "expected": "0.0045**",
+      "before": {
+        "label": "Historical full-page Loom0.3",
+        "precision": "Q4_K_M/F16",
+        "text": "0.00445**"
+      },
+      "after": {
+        "label": "Current crop/task Loom0.3",
+        "precision": "Q4_K_M/F16",
+        "text": "0.0045**"
+      },
+      "provenance": {
+        "file": "quality-examples.json",
+        "sha256": "5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9",
+        "schema": "granite.reviewed-cell-examples.v1",
+        "pointer": "/examples/3"
+      }
+    },
+    {
+      "reviewed": true,
+      "case_id": "p4-ranking-table",
+      "location": "p4, lower2018 panel, Kuwait ECI",
+      "source_of_expected": "Visually reviewed original p4-ranking.png, Table5 SDV of High ECI Countries2013(up),2018(down): the lower Kuwait ECI is−0.462. Each panel has18 ranking rows.",
+      "assessment": "Historical output contains only the upper2013 table. Current Q4 preserves both panels, including this lower-panel cell; current BF16 does too.",
+      "scope": "Historical whole-page/generic-system-task versus current crop/official-task, same Loom0.3 Q4 package; not a controlled quantization test.",
+      "expected": "-0.462",
+      "before": {
+        "label": "Historical Loom0.3: lower2018 panel absent",
+        "precision": "Q4_K_M/F16",
+        "text": ""
+      },
+      "after": {
+        "label": "Current crop/task Loom0.3",
+        "precision": "Q4_K_M/F16",
+        "text": "-0.462"
+      },
+      "provenance": {
+        "file": "quality-examples.json",
+        "sha256": "5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9",
+        "schema": "granite.reviewed-cell-examples.v1",
+        "pointer": "/examples/4"
+      }
+    }
+  ],
+  "framing_controls": {
+    "bf16_generated_ids_equal_original": true,
+    "bf16_generated_ids_including_eos": 1757,
+    "q4_complete_output_bytes_equal_original": true,
+    "timing_qualified": false
+  }
+}

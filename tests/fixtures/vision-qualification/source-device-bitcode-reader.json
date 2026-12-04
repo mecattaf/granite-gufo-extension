@@ -1,0 +1,18 @@
+{
+  "schema": "granite.device-bitcode-reader.v1",
+  "triton_version": "3.8.0",
+  "reader": "pinned baseline Triton LLVM23",
+  "input": "Gufo native source-built ROCm10.1/LLVM24 device libraries",
+  "gpu_access": false,
+  "files": {
+    "ocml.bc": {
+      "sha256": "9744fbdb507212c1d0b0baee015f1b8ec27055cec86f96194b75f627895a2329",
+      "bytes": 232948
+    },
+    "ockl.bc": {
+      "sha256": "9a4c33f597e0db2e99bb3e113fcdaf81e4c4d88d7e3552bd772fa0424d0992e2",
+      "bytes": 265692
+    }
+  },
+  "pass": true
+}

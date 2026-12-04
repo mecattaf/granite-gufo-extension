@@ -1,0 +1,12 @@
+{
+  "greedy_output_hashes_equal": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "all_six_turns_equal": true,
+  "scope": "same six-turn history, greedy AR vs MTP; seeded sampled replay checked within each mode"
+}

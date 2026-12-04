@@ -28,10 +28,11 @@ nix build
 ```
 
 This builds the module using Gufo's own installer and exact release SDK. Nix
-fetches pinned Cargo sources and hash-pinned AMD distribution wheels for
-standalone AOTriton and MIOpen. It extracts native headers/libraries,
-`gfx115x` attention images, `gfx1151` convolution kernels and their notices. The result retains the
-dependency closure. No host configuration or model weights are changed.
+supplies locked Cargo sources and pinned native AOTriton/MIOpen dependencies,
+including headers, libraries, `gfx115x` attention images, convolution support
+and their notices. The result retains the dependency closure. See
+[nix/README.md](nix/README.md) for the numerical-library source pins and build
+qualification. No host configuration or model weights are changed.
 
 Both providers recommend greedy decoding; explicit server and request sampling
 controls still take precedence. Docling uses MTP when you pass `--speculative
@@ -55,18 +56,48 @@ gufo diagnose --section extensions --json
 
 Configure and build use Cargo `--frozen`; they never fetch missing sources.
 The SDK provides the exact C/C++/HIP compilers, Rust compiler and archiver.
-`granite-aotriton` and `granite-miopen` are the declared pkg-config dependencies;
-preserve their libraries, images and databases together. An existing Gufo needs its matching SDK installed.
+`granite-aotriton` and `granite-miopen` are the declared pkg-config dependencies.
+Gufo resolves those modules through pkg-config; the manifest does not install
+Nix packages automatically. The flake supplies the dependencies explicitly.
+Preserve the source-built AOTriton library with `lib/aotriton.images`, and the
+MIOpen libraries with `share/miopen/db`. Source MIOpen compiles kernels through
+HIPRTC; this package ships no wheel-specific `.kpack` kernel bundle. An existing Gufo needs its matching SDK installed.
 For a temporary test, set `GUFO_EXTENSIONS_DIR` to a private directory before
 installation and every subsequent Gufo command. Gufo's native installer copies
 the module shared library; external runtime dependencies must remain installed.
 
 ## Model files and independent checks
 
-Acquire weights separately, with the original config, processor, tokenizer and
-chat template. The extension reads local files only. The pinned IBM revisions
-and architecture contracts are in [MODEL-CONTRACTS.md](docs/MODEL-CONTRACTS.md).
-Model weights retain their own license; no weights are bundled here.
+After installing the extension, use Gufo's native model installer:
+
+```sh
+gufo model install granite-docling-v2-2b
+gufo model verify granite-docling-v2-2b
+gufo serve llm --model granite-docling-v2-2b --context 32768 --speculative mtp --port 8081
+```
+
+For Vision:
+
+```sh
+gufo model install granite-vision-5.0-4b
+gufo model verify granite-vision-5.0-4b
+gufo serve llm --model granite-vision-5.0-4b --context 32768 --speculative off --port 8082
+```
+
+Run the serve commands in their own terminals. The model IDs select directory
+snapshots containing the original safetensors, config, processor, tokenizer
+and chat template. `models.lock.json` pins every downloaded file's size and
+SHA-256 at the exact IBM revisions, including Docling's trained MTP weights.
+The downloads are approximately 5.38 GB for Docling and 8.00 GB for Vision;
+both checkpoints use Apache-2.0. The original model cards are included.
+
+Gufo stores these files under `$GUFO_MODELS_DIR`, or its normal
+`$XDG_DATA_HOME/gufo/models` directory. Its installer resumes interrupted
+transfers and reuses matching Hugging Face cache files. The same extension
+and model-store environment must be available to the serving command.
+Existing local snapshot paths also work with `--model`. Inference reads local
+files only; no model weights are bundled with the extension. See
+[MODEL-CONTRACTS.md](docs/MODEL-CONTRACTS.md) for the architecture contracts.
 
 `tools/reference.py` captures a pinned Transformers 5.23.0 / tokenizers 0.23.1
 batch-1 oracle, including input and generated token IDs, EOS, preprocessing

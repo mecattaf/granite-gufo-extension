@@ -89,6 +89,7 @@ def main() -> int:
     report = {
         "schema": "granite.page-benchmark.v1", "status": "running",
         "runtime_label": args.runtime_label, "precision": args.precision,
+        "corpus_sha256": sha256(args.manifest.read_bytes()),
         "gufo_harness_revision": revision,
         "gufo_harness_sha256": sha256((args.gufo_checkout / "tools/gufo/serving_bench.py").read_bytes()),
         "fingerprint": json.loads(args.fingerprint.read_text()),
