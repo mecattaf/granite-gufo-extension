@@ -18,6 +18,16 @@ Report these differences rather than treating batch eight as the teacher.
 Vision BF16 versus Loom Q4 is a cross-precision comparison, not a pure runtime
 speedup. Keep quality, token count, memory and elapsed time beside that result.
 
+Reference fidelity is also distinct from source accuracy. The completed legacy
+B8 control differs from the batch-one/native target on p5 in every repetition,
+but the visually reviewed square-bracket delimiter pair around one lagged-error
+vector is more faithful to the source in legacy B8. Both implementations use
+BF16, and both score zero discrepancies on the same partial 140-cell numeric
+metric, which does not evaluate that delimiter. The separate location-token
+difference remains unadjudicated. See
+[`p5-delimiter-review.json`](../reports/p5-delimiter-review.json); retain these
+limits instead of treating every reference mismatch as an accuracy error.
+
 The final measurement order starts with the fixed eight-request C8/B8 cycle,
 then C1 interactive and C4 controls. C2 is an exploratory follow-up if observed
 behavior warrants it. Every selected headline configuration receives one full
@@ -28,12 +38,34 @@ pass before timing that candidate, and correctness alone does not accept an
 optimization into production.
 
 Native C8 runs explicitly configure eight host sessions; C1/C4 runs configure
-four. All three Loom controls retain four physical rows, so C8 there means
-eight HTTP requests queue through four rows. Static legacy B8 is a distinct
-execution contract. Record these reservations and observed execution plans;
-do not label logical concurrency as physical batch size or equate their memory
-commitments. Precision, cache, corpus order and per-request context remain
-explicit beside each result.
+four. The original three Loom controls configure four rows. Offering eight
+HTTP requests does not establish that they successfully queue through those
+rows: standalone Loom 0.3's original fixed-pool C8 attempt remained idle with
+eight queued and zero active requests. It was intentionally interrupted with
+outer exit 130; its owned native server cleaned up and exited 0. There is no
+completed timing artifact or throughput result for that attempt. Preserve it
+and measure the unchanged four-row C4 control separately.
+
+Separate eight-row Loom configurations have distinct labels, deployment hashes
+and backing reservations. The standalone elastic configurations remain held
+and unqualified pending the exact residency-applicability review of upstream
+ROCm/hrx-system issue 3611; they are not established fixes for that idle stall.
+Gufo's fixed eight-session configuration is a separate candidate.
+
+Released Gufo 0.39's Loom runner omits the returned execution-plan assignment,
+so its raw usage may report serial / width 1 despite a native batched call.
+[Gufo issue 1643](https://github.com/gufo-org/gufo/issues/1643) records that
+observability defect. Preserve those fields; report actual physical width as
+unknown unless independent native cohort evidence establishes it. Neither
+configured sessions nor logical HTTP concurrency permits relabeling it eight.
+Standalone excluded validation can witness a native `epoch` record with
+`spans: 8`, `scheduler: packed`, zero prefill, eight decode tokens and one
+traversal. Keep that diagnostic outside headline timing.
+
+Static legacy B8 is a distinct execution contract. Record reservations and
+observed execution evidence; do not equate logical concurrency, physical batch
+size or memory commitments. Precision, cache, corpus order and per-request
+context remain explicit beside each result.
 
 ## Fixed inputs
 

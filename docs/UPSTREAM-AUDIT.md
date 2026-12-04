@@ -23,6 +23,7 @@ changed. All experiments used private paths under `/tmp`.
 | Serving benchmark discards the terminal finish reason | A complete-output hash alone cannot distinguish an actual model stop from a token-limit stop. | CPU tests cover both endpoint profiles and a terminal empty-choice usage event. | [PR #1621](https://github.com/gufo-org/gufo/pull/1621) |
 | Cache transfer pool invokes optional diagnostic callbacks unconditionally | A valid caller omitting `info` or `warn` can throw `std::bad_function_call`. | Existing fake-HIP test reproduces the failure; all four callback-presence combinations pass after guarding only the diagnostic calls. | [PR #1623](https://github.com/gufo-org/gufo/pull/1623) |
 | Shared runner CLI drops image inputs | `prompt --image` and the first `chat --image` turn reach runner-only providers as text alone. | Request-recording CPU regression fails on unchanged main, then passes with ordered image bytes, retained history and explicit raw-image rejection. | [Issue #1638](https://github.com/gufo-org/gufo/issues/1638); [PR #1639](https://github.com/gufo-org/gufo/pull/1639) |
+| Loom packed decode retains default serial execution metrics | Configured or actually submitted cohorts can be reported as serial / width 1, so response usage cannot establish actual physical width. | Read-only source audit on latest main; no GPU or compiled regression claim. | [Issue #1643](https://github.com/gufo-org/gufo/issues/1643) |
 
 ### Focused test configuration
 
@@ -108,8 +109,29 @@ pass. Tests include binary bytes, multiple-image ordering, a leading empty
 chat line and retained bytes after deleting the files. Format, source-layout
 and extension-isolation checks pass. This is a CPU request-boundary proof,
 not an image encoder result. The PR was authored and verified as `mecattaf`
-and remains open at this checkpoint. The v0.39.0 benchmarks use image-bearing
-HTTP requests rather than relying on this unfixed CLI path.
+and merged on 2026-12-04 as
+`816c2f8a698f787b4bbdb8d928add81c500f1dc9`. The deployed stable v0.39.0
+remains unchanged and does not contain this main-branch fix. Its benchmarks
+use image-bearing HTTP requests rather than relying on that CLI path.
+
+### Loom cohort execution metrics
+
+[Issue #1643](https://github.com/gufo-org/gufo/issues/1643), authored and verified
+as `mecattaf`, records a source-level observability defect on audited main
+`816c2f8a698f787b4bbdb8d928add81c500f1dc9`. `LoomRunner::DecodeBatch()` executes
+native cohorts but leaves each `TextDecodeStep.execution_plan` at its default
+serial / width 1. The multi-token scheduler trusts that returned field.
+Released v0.39.0 has the same missing assignment; neither source review nor
+configured session count establishes actual physical width for a measured
+image request. Preserve raw metrics and label width unknown without a native
+cohort witness. The issue does not claim wrong outputs or failed batching.
+
+A truthful fix must report each actual native subgroup, accounting for mixed
+host/device paths, pending EOS, remaining budget and failed rows. Copying an
+outer requested width into every returned step would hide those differences.
+The existing fake embed test records submitted rows and offers a focused CPU
+regression. This finding is a read-only source audit; no built regression or
+new native GPU execution proof is claimed here.
 
 ### Diagnostic provenance
 

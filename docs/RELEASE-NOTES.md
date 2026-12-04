@@ -24,6 +24,14 @@ acceptable. It does not establish a universal precision winner. The retained
 overnight **Docling was already BF16**; its known extraction errors are not
 evidence of Q4 effects.
 
+Docling also supplies a counterexample to treating reference fidelity as
+source accuracy: on p5, the legacy BF16 batch 8 output preserves square
+brackets around one error vector, while the BF16 batch 1 teacher and matching
+native output use round parentheses. Both score zero under the partial cell
+metric, which does not grade the equation's delimiters. This is one selected
+formatting difference at the same precision, not a mathematical-value gain.
+[Reviewed symbol evidence](../reports/p5-delimiter-review.json).
+
 ## Difficult-page quality, with limitations retained
 
 The current p3 comparison uses the same triangular-table crop and official

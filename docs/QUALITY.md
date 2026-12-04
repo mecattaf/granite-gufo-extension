@@ -12,7 +12,8 @@ extraction. The native providers retain the original IBM BF16 checkpoints.
 | Numerical regressions | 32 real-row RMS replays and 222 page-5 prefill/decode artifacts pass; failure provenance and compact proofs are retained. |
 | Native CPU contracts | Both tokenizer/template fixtures and incompatible-model metadata checks pass through native CTest. |
 | Real Gufo serving | Docling AR/MTP and Vision AR pass RAM/disk restore, image isolation, sampled JSON, SSE/nonstream replay, cancellation and repeated six-turn boundary checks. Docling's six greedy turns match between AR and MTP. |
-| Optimization candidates | Image spans preserve two complete HTTP outputs and actual stops. Fused RMS preserves 24 primitive residual/output byte comparisons. Wider batch gates and complete candidate sweeps are pending. |
+| Source-built optimization candidates | Width 4 passes all 13 final generation/cache/HTTP gates; width 8 passes all 9 focused gates, including complete matched-eight teacher outputs for both models and actual HTTP width 8. Performance acceptance is separate. |
+| Independent CPU arithmetic | The default CPU operator comparison passes 26/32 cases, with retained backend differences. Stable FP64 GELU resolves the CPU extreme-value overflow; two source-derived D72 attention comparisons still exceed the unchanged close policy. [Full scope and failures](CPU-OPERATOR-COMPARISON.md). |
 
 Original binary captures, images, text and generated token sequences remain in
 private evidence storage. Distributed fixtures retain generators, settings,
@@ -28,6 +29,17 @@ change caused an error. Historical normalized-cell scoring is partial; it does
 not grade complete structure, captions, symbols or all omissions. Choose a
 precision using actual task results alongside speed, not token fidelity alone.
 
-Source-built AOTriton/MIOpen replacements require fresh-cache numerical replay
-before community release. These completed results use the declared native
-control libraries; they do not qualify an untested replacement dependency.
+Source-built AOTriton/MIOpen replacements passed the unchanged 32 operator
+comparisons and all 81 encoder/connector stages, with 199,659,520 BF16 vision
+values bit-identical to the control captures. Complete source-built generation
+and HTTP/cache qualification are also retained in [STATUS.md](STATUS.md).
+
+A separate visual check illustrates the limits of teacher fidelity. On p5,
+printed page 28/equation (3), the lagged-error vector has square brackets. The
+legacy BF16 static batch 8 output preserves that one delimiter pair as
+`bmatrix`; the BF16 batch 1 teacher and matching native output use `pmatrix`
+(round parentheses). This is a source-faithfulness difference, not a
+mathematical-value or quantization improvement. The unchanged partial table
+metric reports zero discrepancies for both because it does not grade that
+equation. The nearby location-token difference remains unadjudicated. See
+[the selected-symbol proof](../reports/p5-delimiter-review.json).

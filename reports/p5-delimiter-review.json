@@ -1,0 +1,59 @@
+{
+  "schema": "granite.selected-symbol-source-faithfulness.v1",
+  "status": "visually_reviewed_selected_delimiter_pair",
+  "timing_qualified": false,
+  "case_id": "p5-panels",
+  "source": {
+    "image_sha256": "80fcd71e5ffa28ec26542bc8c4effba97ed42e23fb6c3cf1c009125d887108f7",
+    "size": [
+      1275,
+      1834
+    ],
+    "locator": "Printed page28, equation(3), lagged-error e_(t-1) column immediately right of the diagonal coefficient matrix and before the lagged-sum term",
+    "observation": "The column has square brackets. The neighboring coefficient matrices use round parentheses.",
+    "method": "Direct visual inspection of the original approved PNG; no image edit/model execution."
+  },
+  "comparison": {
+    "precision_both": "BF16",
+    "legacy_static_batch8": "bmatrix: square opening and closing brackets",
+    "batch1_teacher_and_native_fidelity_target": "pmatrix: round opening and closing parentheses",
+    "scope": "Two p-to-b environment edits are one opening/closing delimiter PAIR around one vector, not two matrices.",
+    "finding": "Legacy B8 is more source-faithful for this selected delimiter pair.",
+    "not_claimed": [
+      "Mathematical-value error",
+      "Precision improvement",
+      "Gufo implementation bug",
+      "Population-wide accuracy gain",
+      "Superiority across other page content"
+    ]
+  },
+  "unchanged_partial_cell_score": {
+    "repeat": {
+      "legacy_b8_discrepancies": 0,
+      "batch1_teacher_discrepancies": 0,
+      "nonempty_gold_cells": 140
+    },
+    "empty": {
+      "legacy_b8_discrepancies": 0,
+      "batch1_teacher_discrepancies": 0,
+      "nonempty_gold_cells": 140
+    }
+  },
+  "location_difference": {
+    "legacy_b8": 164,
+    "batch1_teacher": 165,
+    "status": "unadjudicated",
+    "reason": "No calibrated spatial-token reference was established by this visual symbol review."
+  },
+  "unchanged_contracts": [
+    "No teacher or scorer change",
+    "No production math change",
+    "Original token-fidelity result remains valid for its stated reference",
+    "Existing Docling blank-insertion limitations remain documented"
+  ],
+  "evidence": {
+    "private_difference_report_sha256": "ce933c8077b8e51526ea070d4f2ba4bd1044af29a5ce3294bbf6a3af14ee3d1a",
+    "private_source_report_sha256": "ef382cf6826c9c38ae144ef5b625f7c47a3319021007fed06220b00e862f4978",
+    "full_outputs_images_and_token_ids_included": false
+  }
+}

@@ -197,9 +197,9 @@ instead of the stock file. It records actual stop/length/tool-call reasons;
 an absent reason stays unknown. An extra
 public shallow release clone was verified separately; no NAS credentials or
 agent forwarding were copied to compute. No client wrapper or source-check
-bypass was added. Qualified model speed fields remain absent
-until matched measurements run; these records are suitable inputs to the later visual
-comparison without inventing performance numbers.
+bypass was added. These source/configuration records contain no measured speed
+claim; completed, timing-qualified run artifacts supply actual results for the
+visual comparison.
 
 Prepared deployment documents in `/tmp/gufo-loom-comparison-evidence/` use
 Loom's native deployment overrides rather than editing its published card:
@@ -214,6 +214,34 @@ cache, zero cache target bytes, no draft, and a 4096 output default. The native
 All three runtimes now pass complete C1 p3 image captures with actual stop and
 matching full-response/SSE hashes. The published preset and its context
 capacity remain intact.
+
+The subsequent standalone 0.3 original four-row/fixed-pool logical-C8 attempt
+remained idle with eight queued and zero active requests. It was intentionally
+interrupted: outer exit 130, followed by clean native server exit 0. No final
+`pages.json` or throughput result exists for it. Source-supported admission
+paths do not prove that this observed workload queues through four; measure
+the unchanged default C4 control separately and preserve the interrupted run.
+
+Separate native eight-row candidates preserve the old controls and use explicit
+run labels and configuration fingerprints. Gufo's fixed pool becomes 262144
+token positions for eight 32768-token sessions. Standalone's prepared elastic
+32 GiB budget is a shared backing policy, not measured usage or an eager memory
+reservation. Those elastic variants remain held and unqualified for the exact
+residency-applicability review of ROCm/hrx-system issue 3611. Neither a runtime
+fix for that issue nor a fix for the original idle C8 stall is claimed.
+
+Actual physical width needs independent evidence. The deployed Gufo Loom
+runner does not assign `TextDecodeStep.execution_plan`, so usage can retain
+serial / width 1 even after a native batched call; this source gap also exists
+on the audited latest main. [Gufo issue 1643](https://github.com/gufo-org/gufo/issues/1643)
+records the defect and subgroup cases that a truthful fix must cover. Preserve
+raw usage values and mark physical width unknown rather than copying the
+configured eight sessions into them. The existing upstream eight-row embed
+probe is backend text/logit evidence when separately built and qualified; it
+is not automatic image-HTTP packet evidence. Standalone has native `/logz/stream`
+telemetry: one excluded bounded reader can witness actual `epoch`, packed,
+eight spans, zero prefill, eight decode tokens and one traversal. It needs no
+startup tracing flag, and runs outside headline timing.
 
 The card's `max_tokens: 4096` is a default, not a hard model ceiling. Both
 SDKs accept an explicit request `max_tokens` or `max_completion_tokens` and
