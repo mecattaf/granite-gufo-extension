@@ -1,0 +1,325 @@
+{
+  "schema": "granite.historical-measured-controls.v1",
+  "status": "completed_historical_controls_not_gufo040_qualification",
+  "date": "2026-12-04",
+  "gufo_version": "0.39.0",
+  "gufo_revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+  "hardware": "AMD Strix Halo gfx1151",
+  "protocol": {
+    "requests_per_cycle": 8,
+    "warmup_cycles": 1,
+    "measured_cycles": 3,
+    "max_output_tokens": 16384,
+    "context_tokens": 32768,
+    "cache_prompt": false,
+    "decoding": "greedy",
+    "time": "full HTTP group elapsed; prepared PNG inputs, PDF rendering excluded",
+    "aggregation": "request count divided by summed measured group spans; median of full-cycle sums"
+  },
+  "controls": [
+    {
+      "label": "c8-first/docling-native-combined4-ar",
+      "pages_sha256": "13b128b1aa26a52911ecd8d6d84caaf68da2be15cd2704af37eb6c1b98a4a3de",
+      "run_sha256": "52f9b8fc3a57741214c6c3e793ee3ac10a9e8b3f22cd7befce02fded45f04b51",
+      "module_sha256": "e9576ff329f3946632d2aabc99c52fba5d7d5a938d5ddc3638c72d9912d0bd54",
+      "measurement": {
+        "requests": 24,
+        "seconds_total": 376.6026917489944,
+        "requests_per_cycle": 8,
+        "median_cycle_seconds": 125.53008802502882,
+        "median_request_seconds": 108.28397302451776,
+        "requests_per_hour": 229.4194967081796,
+        "verified_requests": 24,
+        "verified_pages_per_hour": 229.4194967081796,
+        "output_tokens_per_second": 89.89579931777106,
+        "token_count_convention": "Gufo API completion_tokens; excludes terminating EOS",
+        "token_rate_label": "API tokens/s",
+        "quality": {
+          "exact_output": 24
+        },
+        "finishes": {
+          "stop": 24
+        },
+        "width": 8,
+        "width_kind": "request concurrency",
+        "cache_prompt": false,
+        "corpus_sha256": "26b1c179cdb05b22658bc71b07f314ff755b20420b9d1bae7b1a4c89728c7c4f",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "label": "c8-first/docling-native-width8-ar",
+      "pages_sha256": "9bf7d4b2f74e13686b215cfaf3025010550c17b846383bd6630cc277b1cbefb1",
+      "run_sha256": "fecafb02e62987b8945aeff196c0712fc3985fdf3b8b1f0a6c6e81ce9ca59337",
+      "module_sha256": "5127c856525d10ae14046b9dea8c32cd42b6e1e9e2931d95b9c9d56665422407",
+      "measurement": {
+        "requests": 24,
+        "seconds_total": 311.9102399739204,
+        "requests_per_cycle": 8,
+        "median_cycle_seconds": 103.97164996596985,
+        "median_request_seconds": 86.70165832800558,
+        "requests_per_hour": 277.0027685119415,
+        "verified_requests": 24,
+        "verified_pages_per_hour": 277.0027685119415,
+        "output_tokens_per_second": 108.54084175893264,
+        "token_count_convention": "Gufo API completion_tokens; excludes terminating EOS",
+        "token_rate_label": "API tokens/s",
+        "quality": {
+          "exact_output": 24
+        },
+        "finishes": {
+          "stop": 24
+        },
+        "width": 8,
+        "width_kind": "request concurrency",
+        "cache_prompt": false,
+        "corpus_sha256": "26b1c179cdb05b22658bc71b07f314ff755b20420b9d1bae7b1a4c89728c7c4f",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "label": "c8-first/vision-native-combined4-ar",
+      "pages_sha256": "913af4dc896fcb97ddef49b4cde5cecaa767ab22666fd6fb2f2f35a06c1d32cb",
+      "run_sha256": "a2fd02922bc4d2be14f51a0890715c454def29cc98e638cfde4590e9ef2daef6",
+      "module_sha256": "e9576ff329f3946632d2aabc99c52fba5d7d5a938d5ddc3638c72d9912d0bd54",
+      "measurement": {
+        "requests": 24,
+        "seconds_total": 466.99034183099866,
+        "requests_per_cycle": 8,
+        "median_cycle_seconds": 155.6626792200841,
+        "median_request_seconds": 118.57368888251949,
+        "requests_per_hour": 185.0145329799298,
+        "verified_requests": 24,
+        "verified_pages_per_hour": 185.0145329799298,
+        "output_tokens_per_second": 64.92853766764412,
+        "token_count_convention": "Gufo API completion_tokens; excludes terminating EOS",
+        "token_rate_label": "API tokens/s",
+        "quality": {
+          "exact_output": 24
+        },
+        "finishes": {
+          "stop": 24
+        },
+        "width": 8,
+        "width_kind": "request concurrency",
+        "cache_prompt": false,
+        "corpus_sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "label": "c8-first/vision-native-width8-ar",
+      "pages_sha256": "43d28704c3e26bf127e81cd1b324af84d5056f42ddf2e43a175849c02ad510ca",
+      "run_sha256": "aaa1f762c9cf15bc6995ddebd4dfee4c2de21c225804ddfdc88849d267b7e67e",
+      "module_sha256": "5127c856525d10ae14046b9dea8c32cd42b6e1e9e2931d95b9c9d56665422407",
+      "measurement": {
+        "requests": 24,
+        "seconds_total": 396.66081744094845,
+        "requests_per_cycle": 8,
+        "median_cycle_seconds": 132.21555121196434,
+        "median_request_seconds": 95.14030185248703,
+        "requests_per_hour": 217.8183379881289,
+        "verified_requests": 24,
+        "verified_pages_per_hour": 217.8183379881289,
+        "output_tokens_per_second": 76.44062298770898,
+        "token_count_convention": "Gufo API completion_tokens; excludes terminating EOS",
+        "token_rate_label": "API tokens/s",
+        "quality": {
+          "exact_output": 24
+        },
+        "finishes": {
+          "stop": 24
+        },
+        "width": 8,
+        "width_kind": "request concurrency",
+        "cache_prompt": false,
+        "corpus_sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "label": "loom-native8-performance/gufo-loom-0.2-rows8-fixed262144",
+      "pages_sha256": "4980bd6b04fd7fe56fa25cc75b4d8084efad9445cf8aee88e07e08c79de8621c",
+      "run_sha256": "3f9073acdfba481520ae5fea328097d0f2f5e9df2b7db0816464b717ac6bcc62",
+      "module_sha256": null,
+      "measurement": {
+        "requests": 24,
+        "seconds_total": 134.72736723907292,
+        "requests_per_cycle": 8,
+        "median_cycle_seconds": 44.90393887797836,
+        "median_request_seconds": 32.799155418470036,
+        "requests_per_hour": 641.2950966872507,
+        "verified_requests": 15,
+        "verified_pages_per_hour": null,
+        "output_tokens_per_second": 224.7650245125385,
+        "token_count_convention": "Gufo API completion_tokens excludes terminating EOS",
+        "token_rate_label": "API tokens/s",
+        "quality": {
+          "exact_output": 15,
+          "different": 9
+        },
+        "finishes": {
+          "stop": 24
+        },
+        "width": 8,
+        "width_kind": "request concurrency",
+        "cache_prompt": false,
+        "corpus_sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "label": "loom-original4-performance/standalone-loom-0.3-c4",
+      "pages_sha256": "71ab9a8186e6cda8e432bcf6e9a245db45b95cf2b35fa959f304662fdb75f749",
+      "run_sha256": "6025019038b0a644b38bfa15dd642c2f0adda30f086b6ad0be3924e58d326098",
+      "module_sha256": null,
+      "measurement": {
+        "requests": 24,
+        "seconds_total": 179.51314114406705,
+        "requests_per_cycle": 8,
+        "median_cycle_seconds": 59.818130625993945,
+        "median_request_seconds": 22.28672318154713,
+        "requests_per_hour": 481.3018113847179,
+        "verified_requests": 15,
+        "verified_pages_per_hour": null,
+        "output_tokens_per_second": 168.72859450268194,
+        "token_count_convention": "Standalone API completion_tokens includes terminating EOS",
+        "token_rate_label": "API tokens/s",
+        "quality": {
+          "exact_output": 15,
+          "different": 9
+        },
+        "finishes": {
+          "stop": 24
+        },
+        "width": 4,
+        "width_kind": "request concurrency",
+        "cache_prompt": false,
+        "corpus_sha256": "ad41421ddca0e875dad63acfeeb167ceec34cca8cc45e7ccc29be756da75e171",
+        "max_tokens": 16384
+      }
+    }
+  ],
+  "legacy_docling": {
+    "schema": "granite.docling-completed-bulk-comparison-audit.v1",
+    "status": "pass",
+    "precision_both": "BF16",
+    "mtp_both": false,
+    "source_artifacts": {
+      "native_pages_sha256": "9bf7d4b2f74e13686b215cfaf3025010550c17b846383bd6630cc277b1cbefb1",
+      "native_run_sha256": "fecafb02e62987b8945aeff196c0712fc3985fdf3b8b1f0a6c6e81ce9ca59337",
+      "native_fingerprint_sha256": "c5e0ae6a46d83c62741a369013dd2a15253f9928c44005917296d8ef0f431c5e",
+      "legacy_private_json_sha256": "f0f7086a31300c49c7b03218f4293ec102d6ff2effe395e02305b73ef0d7adb0",
+      "legacy_actual_exit_sidecar_sha256": "ca94415e44bba5544fc64fed17de002101d6e4464382c621cf4c40ddea500dbf",
+      "selected_delimiter_review_sha256": "55ffe5798c398420bc22db87e27568c2b416fb69b660e29d1fe0f1f2343818b6"
+    },
+    "native_width8": {
+      "module_sha256": "5127c856525d10ae14046b9dea8c32cd42b6e1e9e2931d95b9c9d56665422407",
+      "lifecycle": {
+        "alive_before_stop": true,
+        "pid": 3,
+        "requested": "pinned native Server.stop SIGTERM to its owned process group",
+        "returncode": 0
+      },
+      "outer_exit_observation": {
+        "exit_code": 0,
+        "reported_by": "root from completed fleet-exec session64759; retained native server lifecycle independently checked"
+      },
+      "metrics": {
+        "measured_requests": 24,
+        "warmup_requests_excluded": 8,
+        "measured_cycles_seconds": [
+          103.9733515959233,
+          103.97164996596985,
+          103.96523841202725
+        ],
+        "median_cycle_seconds": 103.97164996596985,
+        "measured_seconds_total": 311.9102399739204,
+        "raw_API_output_tokens_excluding_EOS": 33855,
+        "requests_per_hour": 277.0027685119415,
+        "verified_requests_per_hour": 277.0027685119415,
+        "raw_API_output_tokens_per_second": 108.54084175893264,
+        "actual_maximum_widths": [
+          8
+        ],
+        "actual_execution_plans": [
+          "batched-w2",
+          "batched-w3",
+          "batched-w4",
+          "batched-w5",
+          "batched-w6",
+          "batched-w7",
+          "batched-w8"
+        ]
+      },
+      "fidelity": {
+        "measured_full_reference_hashes_and_actual_stops": 24,
+        "warmup_full_reference_hashes_and_actual_stops": 8,
+        "cached_prompt_tokens": 0
+      }
+    },
+    "legacy_static8": {
+      "module_sha256": "87d1988d6ffa80dfd654b7d985b138353091697ae197626198fdbbe165eeaafa",
+      "actual_outer_exit": {
+        "schema": "granite.observed-command-exit.v1",
+        "status": "observed",
+        "outer_exit_code": 0,
+        "observed_from": "fleet-exec exec_command.exit_code",
+        "observed_at_utc": "2026-12-04T14:17:21.386805+00:00",
+        "tool_session_id": 74202,
+        "artifact": {
+          "path": "/tmp/gufo-ibm-evidence/final-benchmarks/c8-first/legacy-docling-0.2.0-b8.json",
+          "sha256": "f0f7086a31300c49c7b03218f4293ec102d6ff2effe395e02305b73ef0d7adb0"
+        }
+      },
+      "metrics": {
+        "measured_requests": 24,
+        "warmup_requests_excluded": 8,
+        "measured_cycles_seconds": [
+          104.29552112100646,
+          104.1193858559709,
+          104.20580066100229
+        ],
+        "median_cycle_seconds": 104.20580066100229,
+        "measured_seconds_total": 312.62070763797965,
+        "raw_output_tokens_including_EOS": 33879,
+        "requests_per_hour": 276.3732468421533,
+        "EOS_completed_requests_per_hour": 276.3732468421533,
+        "reference_matched_requests": 21,
+        "raw_output_tokens_per_second": 108.37094015932075,
+        "static_batch_width": 8,
+        "verified_pages_per_hour": null
+      },
+      "fidelity": {
+        "actual_terminal_EOS": 24,
+        "warmup_actual_terminal_EOS": 8,
+        "reference_matches": 21,
+        "mismatches_case": "p5-panels, once per repetition",
+        "full_outputs_or_token_ids_included": false
+      }
+    },
+    "bulk_comparison": {
+      "native_request_rate_relative_difference_percent": 0.22777952532710977,
+      "assessment": "Practically tied at about0.23%; not a meaningful native bulk speed gain or a precision gain. Three repetitions on one machine do not establish population-wide superiority.",
+      "counter_conventions": "Raw native API tokens exclude EOS; raw legacy output_tokens include the terminating EOS. Rates are preserved, not silently normalized.",
+      "timing_boundary_limit": "Native wall time is synchronized HTTP group elapsed after client request preparation; legacy end-to-end includes input image decoding and legacy postprocessing, with static B8 preparation/decode timers separately retained. This is a practical pipeline comparison, not isolated equal-boundary engine timing."
+    },
+    "quality_limitation": {
+      "scope": "One visually reviewed delimiter pair on printed p28/equation3, approved p5 image; not whole-page quality adjudication.",
+      "finding": "Legacy static B8 preserves the source square brackets around the lagged-error vector; batch1 teacher/native fidelity target uses round parentheses. Both are BF16.",
+      "partial_cell_metric": "Both score0 discrepancies across the same140 nonempty numeric cells. That partial metric does not score this delimiter pair.",
+      "unadjudicated": "Location-token difference164 versus165 has no calibrated spatial reference; no location-accuracy claim.",
+      "reference_fidelity_is_not_source_accuracy": true
+    },
+    "privacy": "Only aggregate counters, hashes and the reviewed selected-symbol conclusion are emitted. Never publish raw legacy JSON, paper outputs/images or recoverable token sequences."
+  },
+  "limitations": [
+    "Historical Gufo0.39 measurements; do not relabel as0.40.",
+    "Native width8 vs4 improvements measure combined implementation capacity; no isolated image-span/RMS speed claim.",
+    "Different output hashes are fidelity observations, not semantic accuracy scores.",
+    "Loom actual physical width unknown despite configured8/logicalC8, issue1643.",
+    "Standalone C4 vs Gufo C8 does not isolate integration overhead.",
+    "Memory diagnostics and focused difficult-page timings remain pending."
+  ],
+  "privacy": "No image, prompt, complete paper output or recoverable token sequence included."
+}
