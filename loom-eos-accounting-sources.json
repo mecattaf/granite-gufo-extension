@@ -1,0 +1,83 @@
+[
+  {
+    "runtime_source": "hrx02",
+    "revision": "0cd370f2baaa0cfef47cc23007f1a109906f8a52",
+    "path": "loom/src/loom/serve/service/text/session.c",
+    "git_blob_sha1": "724e99fd02145c15343f891e4691194ba478d270",
+    "sha256": "f8ae85574c52e094761306c1e4d2f557380586372231e0acce89a556b36675fe",
+    "size": 13863
+  },
+  {
+    "runtime_source": "hrx02",
+    "revision": "0cd370f2baaa0cfef47cc23007f1a109906f8a52",
+    "path": "loom/src/loom/serve/service/text/chat.c",
+    "git_blob_sha1": "96ff9de51270dc3396abee74dccea578d26c9ddd",
+    "sha256": "96f20b1c6d818365aef945ffa1754861289abf7d9be79b53a36d951d49f1f031",
+    "size": 82318
+  },
+  {
+    "runtime_source": "hrx03",
+    "revision": "e2c41a720363911c04606ce0f4417e2d55630352",
+    "path": "loom/src/loom/serve/service/text/session.c",
+    "git_blob_sha1": "724e99fd02145c15343f891e4691194ba478d270",
+    "sha256": "f8ae85574c52e094761306c1e4d2f557380586372231e0acce89a556b36675fe",
+    "size": 13863
+  },
+  {
+    "runtime_source": "hrx03",
+    "revision": "e2c41a720363911c04606ce0f4417e2d55630352",
+    "path": "loom/src/loom/serve/service/text/chat.c",
+    "git_blob_sha1": "cdbac7d464c0da88b9ab435bdc8b8baced1756d0",
+    "sha256": "50c6a6e386a7f1b445badf3112a57a34f94080f2a53c6afb49e1c81be9f3f7e0",
+    "size": 84205
+  },
+  {
+    "runtime_source": "hrx02",
+    "revision": "0cd370f2baaa0cfef47cc23007f1a109906f8a52",
+    "path": "loom/src/loom/serve/service/text/epoch.c",
+    "git_blob_sha1": "edaffb5291dc2d33ba34dbbf4a2a67e413691944",
+    "sha256": "08774e1b576136a53b23b6504c6385a5e25d07cfc5993699fa0137c372e96682",
+    "size": 13338
+  },
+  {
+    "runtime_source": "hrx03",
+    "revision": "e2c41a720363911c04606ce0f4417e2d55630352",
+    "path": "loom/src/loom/serve/service/text/epoch.c",
+    "git_blob_sha1": "72ad6c09168ac33f739cc87e070fad3aa0b44292",
+    "sha256": "93db52636f40d877881d1e12aaa1811596bb279f35cb2dfb553b1bc01afa9d3f",
+    "size": 13325
+  },
+  {
+    "runtime_source": "gufo039",
+    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "path": "src/models/loom/loom_runner.cpp",
+    "sha256": "4c18441fd7efddf8254bd7de9496caf393f4fb4794666e4f5b46fd7fe591340b",
+    "lines": [
+      1235,
+      1246
+    ],
+    "contract": "Terminal Loom selection returns stop with its token, without a text piece."
+  },
+  {
+    "runtime_source": "gufo039",
+    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "path": "src/serving/text/text_generation_scheduler.cpp",
+    "sha256": "2377dd4cb565816ef048d0b1a7af77038a3a5e9bd37b63e4d506512b2781a296",
+    "lines": [
+      899,
+      1845
+    ],
+    "contract": "FinalizeResult sets completion_tokens to published token-vector size; terminal selection stops before PublishSelection."
+  },
+  {
+    "runtime_source": "gufo039",
+    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "path": "src/serving/text/text_model_runner.cpp",
+    "sha256": "b6b8f2d58a22b72a2268a02b3d29cf753ebb07bb7d44b202b3df4612ba7bc162",
+    "lines": [
+      1557,
+      1563
+    ],
+    "contract": "Terminal selection returns before the generated token list is appended."
+  }
+]

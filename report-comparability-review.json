@@ -1,0 +1,10 @@
+{
+  "schema": "granite.report-cpu-review.v1",
+  "scope": "synthetic parser-only guard probe; no measurements, inference, HTML output or performance claims",
+  "renderer_sha256": "3d72a1311db1d1eddf66fac098b4f5b330c1300aa3547f4cad3a52121c15d58d",
+  "complete_inputs": 8,
+  "full_requests_per_cycle": 8,
+  "truncated_consistently_across_repetitions_accepted": true,
+  "truncated_requests_per_cycle": 4,
+  "finding": "extract validates repetition-to-repetition consistency but does not check each measured cycle against retained input IDs/order"
+}

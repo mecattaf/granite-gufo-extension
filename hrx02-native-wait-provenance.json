@@ -1,0 +1,18 @@
+{
+  "source": "https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/testing/loom_serve_testing/http_harness.py",
+  "source_sha256": "25de7ce65e4215e803a7219275b1615b6f5b83fc5865297f183bd0bc4f8de554",
+  "functions": [
+    {
+      "name": "control",
+      "first_line": 27,
+      "last_line": 40
+    },
+    {
+      "name": "wait_status",
+      "first_line": 43,
+      "last_line": 58
+    }
+  ],
+  "extracted_sha256": "3dd76d387f954f059cd9926951fdaf830a4e86dddc094eddfaca522fb5cf3c41",
+  "method": "AST-bounded verbatim extraction of only the inspected two functions; standard library imports; no cleanup/server fragments"
+}

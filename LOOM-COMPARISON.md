@@ -197,7 +197,8 @@ Both set four initial and maximum sessions, zero automatic session/prefix
 cache, zero cache target bytes, no draft, and a 4096 output default. The native
 0.2 parser explicitly supports those fields in
 [configuration.c](https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/server/configuration.c#L388).
-SDK 0.2 GPU registration is still pending; SDK 0.3 registration and the targeted complete-output quality captures pass. The published preset and its context
+All three runtimes now pass complete C1 p3 image captures with actual stop and
+matching full-response/SSE hashes. The published preset and its context
 capacity remain intact.
 
 The card's `max_tokens: 4096` is a default, not a hard model ceiling. Both
@@ -221,7 +222,7 @@ After the GPU owner grants a lease, start each alternative separately using
 ~/.local/bin/runtime-test --allow-gpu /dev/dri/renderD128 -- \
   gufo serve llm --model /tmp/gufo-loom-package-v0.2.0 \
   --sessions 4 --context 32768 --cache-ram-bytes off \
-  --speculative off --max-tokens 4096 --temperature 0 --port 18991
+  --speculative off --max-tokens 16384 --temperature 0 --port 18991
 ```
 
 Gufo's 32768-token per-session limit with four sessions commits a 131072-token
@@ -237,14 +238,39 @@ embed selects preload, matching the explicit standalone setting.
 Use `tools/benchmark_pages.py --endpoint-profile openai` for standalone and
 `--endpoint-profile gufo` for both Gufo candidates. Reuse the matched eight-request manifest covering the same seven unique
 Vision image/task cases and canonical prompt text already proven equivalent by the
-native tokenizer. Set greedy decoding, output ceiling 4096, C1/C2/C4 and warm
-the actual corpus/group shapes for smoke runs; use explicit 16384 on every
-candidate for complete-output qualification. Capture readiness, model and status/plan
+native tokenizer. Set greedy decoding, explicit output ceiling 16384, C1/C2/C4
+and warm the actual corpus/group shapes for complete-output qualification.
+Use 4096 only for an explicitly bounded smoke run. Capture readiness, model and status/plan
 responses, model load time, client TTFT, complete latency, completion tokens,
 finish reason and unmodified outputs. Score extraction errors and complete
 verified requests separately from throughput. Native BF16 versus Loom Q4 is
 a quality/speed tradeoff; same-package standalone versus Gufo is the closer
 integration comparison.
+
+
+SDK 0.2's native `/readyz` is process health, so HTTP 200 alone does not establish
+model registration. The first `/ready` attempt returned 404; a subsequent
+health-only attempt was explicitly rejected while registration was still
+`preparing`. Neither submitted an inference request. The passing control uses
+Gufo's unchanged `Server`, then the exact upstream native
+[`wait_status(..., model=..., phase="idle")`](https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/testing/loom_serve_testing/http_harness.py#L43)
+helper, followed by an explicit registration-ready/no-error assertion.
+Process-health readiness and completed model registration times are recorded
+separately. The bounded helper extraction and both rejected startup results
+are retained; no new polling/server implementation was introduced.
+
+The identical C1 p3 text reports 1909 API completion tokens in standalone
+Loom 0.2 and 0.3, versus 1908 in Gufo-hosted 0.2. Exact content retokenization gives
+1908 and no EOS token. Both pinned Loom versions increment their output
+counter before terminal handling and skip special tokens in text decoding;
+Gufo stops before publishing EOS and counts published IDs. Label token rates
+**API completion tokens (standalone includes EOS; Gufo excludes EOS)** and
+preserve raw counters. Completed-request throughput and output hashes avoid
+this accounting difference. See
+[Loom's counter/terminal order](https://github.com/ROCm/hrx-system/blob/e2c41a720363911c04606ce0f4417e2d55630352/loom/src/loom/serve/service/text/session.c#L241)
+and [Gufo's terminal selection](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823961e58d9c02ee9bf86133/src/serving/text/text_generation_scheduler.cpp#L1845).
+The full source/hash proof and CPU replay are retained in
+`/tmp/gufo-loom-comparison-evidence/TOKEN-ACCOUNTING.md`.
 
 For native optimization A/B, use one corrected native source baseline,
 then image spans alone, then RMS fusion alone, then their combination. Rebuild

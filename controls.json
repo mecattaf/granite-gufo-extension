@@ -280,7 +280,7 @@
       "request_model": "ibm-granite/granite-vision-5.0-4b",
       "max_tokens": 16384,
       "embedded_runtime_source": "0cd370f2baaa0cfef47cc23007f1a109906f8a52",
-      "status": "CPU compiled/configured; GPU registration/parity/timing pending team lease",
+      "status": "native p3 image compatibility/full-EOS/hash-matched C1 quality pass; qualified speed pending",
       "benchmark_argv": [
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
@@ -293,7 +293,7 @@
         "--runtime-label",
         "gufo-loom-0.2",
         "--precision",
-        "Q4_K_M language + F16 projector",
+        "Q4_K_M/F16",
         "--manifest",
         "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
@@ -332,7 +332,7 @@
       "precision": "Q4_K_M language + F16 projector",
       "request_model": "ibm-granite/granite-vision-5.0-4b",
       "max_tokens": 16384,
-      "status": "CPU compiled/configured; GPU registration/parity/timing pending team lease",
+      "status": "native p3 image compatibility/full-EOS/hash-matched C1 quality pass; qualified speed pending",
       "benchmark_argv": [
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
@@ -345,7 +345,7 @@
         "--runtime-label",
         "standalone-loom-0.2",
         "--precision",
-        "Q4_K_M language + F16 projector",
+        "Q4_K_M/F16",
         "--manifest",
         "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
@@ -397,7 +397,7 @@
         "--runtime-label",
         "standalone-loom-0.3",
         "--precision",
-        "Q4_K_M language + F16 projector",
+        "Q4_K_M/F16",
         "--manifest",
         "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
@@ -643,6 +643,19 @@
       "production_scope": "rows == 1 || canonical_norm",
       "prefill_regression_retained": true,
       "report": "/tmp/gufo-loom-comparison-evidence/rms-primitive-validation.json",
+      "timing_qualified": false
+    },
+    "loom_p3_c1": {
+      "status": "all3 full-response/SSE hash pairs pass with actual stop",
+      "output_sha256": "9237ba341fb34101e5cb7e69c10fd1bcbf8bf83aa541c22840dbdba48443ec62",
+      "scorer_discrepancies": 76,
+      "scope": "C1 only",
+      "api_completion_tokens": {
+        "standalone-loom-0.3": 1909,
+        "standalone-loom-0.2": 1909,
+        "gufo-loom-0.2": 1908
+      },
+      "retokenized_content_tokens": 1908,
       "timing_qualified": false
     }
   }

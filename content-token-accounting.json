@@ -1,0 +1,35 @@
+{
+  "schema": "granite.loom-content-token-accounting.v1",
+  "scope": "C1 p3 complete captures; actual API counters preserved; retokenization is diagnostic only",
+  "tokenizer_sha256": "ee2afc79dfb7345b01de0a9e5a81db27253c43805f0e671b94e4a1a74d3119d8",
+  "eos_id": 100257,
+  "captures": [
+    {
+      "runtime": "standalone-loom-0.3",
+      "report_sha256": "b6cafb23c0ebbcd4da10f64a899d17131582ab5365d58ef5d15a3474c6e914af",
+      "output_sha256": "9237ba341fb34101e5cb7e69c10fd1bcbf8bf83aa541c22840dbdba48443ec62",
+      "actual_finish_reason": "stop",
+      "api_completion_tokens": 1909,
+      "retokenized_content_tokens": 1908,
+      "eos_ids_in_content": 0
+    },
+    {
+      "runtime": "standalone-loom-0.2",
+      "report_sha256": "51b54b8d61a2247c51e7b74fd69be1bfb73594d7f615b25afdff39ef4afb97d7",
+      "output_sha256": "9237ba341fb34101e5cb7e69c10fd1bcbf8bf83aa541c22840dbdba48443ec62",
+      "actual_finish_reason": "stop",
+      "api_completion_tokens": 1909,
+      "retokenized_content_tokens": 1908,
+      "eos_ids_in_content": 0
+    },
+    {
+      "runtime": "gufo-loom-0.2",
+      "report_sha256": "ebc84ca0ac625190e338146b8f90bfbebe42c710fce384f211512f0303d7ab80",
+      "output_sha256": "9237ba341fb34101e5cb7e69c10fd1bcbf8bf83aa541c22840dbdba48443ec62",
+      "actual_finish_reason": "stop",
+      "api_completion_tokens": 1908,
+      "retokenized_content_tokens": 1908,
+      "eos_ids_in_content": 0
+    }
+  ]
+}
