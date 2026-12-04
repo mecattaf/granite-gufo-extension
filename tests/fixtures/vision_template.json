@@ -1,0 +1,512 @@
+{
+  "schema": 1,
+  "versions": {
+    "tokenizers": "0.23.1",
+    "jinja2": "3.1.6"
+  },
+  "inputs": {
+    "chat_template.jinja": "209af4c70ca67fa3111ad24c9671d771c359b37d181114b9cd9a8649e3f08cdf"
+  },
+  "encode": [],
+  "chat": [
+    {
+      "name": "text",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Hello"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        Hello<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "system",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Exact system\nmessage."
+          },
+          {
+            "role": "user",
+            "content": "Question"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>Exact system\nmessage.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        Question<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "blocks",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "before"
+              },
+              {
+                "type": "image"
+              },
+              {
+                "type": "text",
+                "text": "after"
+              }
+            ]
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>before<image>\nafter<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "history",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "A"
+          },
+          {
+            "role": "assistant",
+            "content": "B"
+          },
+          {
+            "role": "user",
+            "content": "C"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        A<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>        B<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        C<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "no_generation",
+      "context": {
+        "add_generation_prompt": false,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "A"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        A<|end_of_text|>\n"
+    },
+    {
+      "name": "controls",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "A"
+          }
+        ],
+        "controls": {
+          "format": "é",
+          "count": 2
+        }
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        A<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tool",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "look",
+              "description": "a < b & é",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Find"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "function": {
+                  "name": "look",
+                  "arguments": {
+                    "x": "é"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "one"
+          },
+          {
+            "role": "tool",
+            "content": "two"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant with access to the following tools. You may call one or more tools to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"look\", \"description\": \"a < b & é\", \"parameters\": {\"type\": \"object\", \"properties\": {\"x\": {\"type\": \"string\"}}}}}\n</tools>\n\nFor each tool call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>. If a tool does not exist in the provided list of tools, notify the user that you do not have the ability to fulfill the request.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>        Find<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>        \n<tool_call>\n{\"name\": \"look\", \"arguments\": {\"x\": \"é\"}}\n</tool_call><|end_of_text|>\n<|start_of_role|>user<|end_of_role|>\n<tool_response>\n        one\n</tool_response>\n<tool_response>\n        two\n</tool_response><|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2code-7",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <image><chart2code> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><image>\nGenerate code that recreates the chart as best as possible.<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2code-8",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <chart2code><image> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Generate code that recreates the chart as best as possible.<image>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2code-9",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<__media_42__><chart2code><__ollama_media_7__>"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><__media_42__>\nGenerate code that recreates the chart as best as possible.<__ollama_media_7__>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2code-10",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<chart2code> text only"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Generate code that recreates the chart as best as possible.<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2csv-11",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <image><chart2csv> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><image>\nPlease examine this chart image. Consider you are a data visualization expert, and extract the data into a CSV table.\n\nYour CSV should:\n- Include a header row with clear column names\n- Represent all data series/categories shown in the chart\n- Use numeric values that match the chart as closely as possible\n\nOutput only the CSV data, nothing else.<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2csv-12",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <chart2csv><image> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Please examine this chart image. Consider you are a data visualization expert, and extract the data into a CSV table.\n\nYour CSV should:\n- Include a header row with clear column names\n- Represent all data series/categories shown in the chart\n- Use numeric values that match the chart as closely as possible\n\nOutput only the CSV data, nothing else.<image>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2csv-13",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<__media_42__><chart2csv><__ollama_media_7__>"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><__media_42__>\nPlease examine this chart image. Consider you are a data visualization expert, and extract the data into a CSV table.\n\nYour CSV should:\n- Include a header row with clear column names\n- Represent all data series/categories shown in the chart\n- Use numeric values that match the chart as closely as possible\n\nOutput only the CSV data, nothing else.<__ollama_media_7__>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2csv-14",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<chart2csv> text only"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Please examine this chart image. Consider you are a data visualization expert, and extract the data into a CSV table.\n\nYour CSV should:\n- Include a header row with clear column names\n- Represent all data series/categories shown in the chart\n- Use numeric values that match the chart as closely as possible\n\nOutput only the CSV data, nothing else.<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2summary-15",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <image><chart2summary> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><image>\nCan you describe this chart image?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2summary-16",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <chart2summary><image> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Can you describe this chart image?<image>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2summary-17",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<__media_42__><chart2summary><__ollama_media_7__>"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><__media_42__>\nCan you describe this chart image?<__ollama_media_7__>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "chart2summary-18",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<chart2summary> text only"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Can you describe this chart image?<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_html-19",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <image><tables_html> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><image>\nIdentify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid HTML tables<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_html-20",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <tables_html><image> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Identify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid HTML tables<image>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_html-21",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<__media_42__><tables_html><__ollama_media_7__>"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><__media_42__>\nIdentify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid HTML tables<__ollama_media_7__>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_html-22",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<tables_html> text only"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Identify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid HTML tables<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_otsl-23",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <image><tables_otsl> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><image>\nIdentify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid OTSL objects, each consists of the following fields: \n                        <fcel> - a cell with content in it\n                        <ecel> - an empty cell\n                        <lcel> - a cell that is merged with the cell to its left\n                        <ucel> - a cell that is merged with the cell above it\n                        <xcel> - a cell that is merged with both the cell above it and the cell to its left\n                        <nl> - a new line\n                        <ched> - a column header\n                        <otsl> - the beginning of the OTSL table\n                        </otsl> - the end of the OTSL table\n\n                        An example for an output:\n                        [\n                        <otsl><ched>first table header1<ched>first table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>,\n                        <otsl><ched>second table header1<ched>second table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>\n                        ]<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_otsl-24",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "discard <tables_otsl><image> ignored"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Identify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid OTSL objects, each consists of the following fields: \n                        <fcel> - a cell with content in it\n                        <ecel> - an empty cell\n                        <lcel> - a cell that is merged with the cell to its left\n                        <ucel> - a cell that is merged with the cell above it\n                        <xcel> - a cell that is merged with both the cell above it and the cell to its left\n                        <nl> - a new line\n                        <ched> - a column header\n                        <otsl> - the beginning of the OTSL table\n                        </otsl> - the end of the OTSL table\n\n                        An example for an output:\n                        [\n                        <otsl><ched>first table header1<ched>first table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>,\n                        <otsl><ched>second table header1<ched>second table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>\n                        ]<image>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_otsl-25",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<__media_42__><tables_otsl><__ollama_media_7__>"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|><__media_42__>\nIdentify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid OTSL objects, each consists of the following fields: \n                        <fcel> - a cell with content in it\n                        <ecel> - an empty cell\n                        <lcel> - a cell that is merged with the cell to its left\n                        <ucel> - a cell that is merged with the cell above it\n                        <xcel> - a cell that is merged with both the cell above it and the cell to its left\n                        <nl> - a new line\n                        <ched> - a column header\n                        <otsl> - the beginning of the OTSL table\n                        </otsl> - the end of the OTSL table\n\n                        An example for an output:\n                        [\n                        <otsl><ched>first table header1<ched>first table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>,\n                        <otsl><ched>second table header1<ched>second table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>\n                        ]<__ollama_media_7__>\n<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    },
+    {
+      "name": "tables_otsl-26",
+      "context": {
+        "add_generation_prompt": true,
+        "bos_token": "<|end_of_text|>",
+        "eos_token": "<|end_of_text|>",
+        "pad_token": "<|pad|>",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<tables_otsl> text only"
+          }
+        ]
+      },
+      "rendered": "<|start_of_role|>system<|end_of_role|>You are a helpful assistant. Please ensure responses are professional, accurate, and safe.<|end_of_text|>\n<|start_of_role|>user<|end_of_role|>Identify and extract the table schema\n Extract the schema of all the tables in the image sorted according to the reading order.\nThe output must be a list of valid OTSL objects, each consists of the following fields: \n                        <fcel> - a cell with content in it\n                        <ecel> - an empty cell\n                        <lcel> - a cell that is merged with the cell to its left\n                        <ucel> - a cell that is merged with the cell above it\n                        <xcel> - a cell that is merged with both the cell above it and the cell to its left\n                        <nl> - a new line\n                        <ched> - a column header\n                        <otsl> - the beginning of the OTSL table\n                        </otsl> - the end of the OTSL table\n\n                        An example for an output:\n                        [\n                        <otsl><ched>first table header1<ched>first table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>,\n                        <otsl><ched>second table header1<ched>second table header2<nl><fcel>data1<fcel>data2<nl><fcel>data with horizontal span<lcel><nl><fcel>data with vertical span<ecel><nl><ucel><fcel>data3<nl></otsl>\n                        ]<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>"
+    }
+  ]
+}

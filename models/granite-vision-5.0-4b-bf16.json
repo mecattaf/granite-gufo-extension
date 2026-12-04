@@ -1,0 +1,76 @@
+{
+  "granite-vision-5.0-4b-bf16": {
+    "kind": "model",
+    "maker": "IBM",
+    "quantization": "BF16",
+    "notes": "Original IBM Granite Vision 5.0 4B BF16 checkpoint for independent reference and native Gufo extension qualification; Apache-2.0. Acquisition uses NAS Library then explicit Strix borrow. Existing Loom Q4 baseline is retained separately.",
+    "source": {
+      "hfUrl": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b",
+      "revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+      "layout": "snapshot",
+      "primary": "model-00001-of-00002.safetensors",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 28183,
+          "oid": "ac18f45f32f66cb5c1edf7269cdbcd9d994dd21bd1ea919aa6a151c7592b8023",
+          "hash": "sha256-rBj0XzL2bLXB7fcmnNvNnZlN0hvR6pGapqFRx1krgCM="
+        },
+        {
+          "path": "chat_template.jinja",
+          "bytes": 11814,
+          "oid": "209af4c70ca67fa3111ad24c9671d771c359b37d181114b9cd9a8649e3f08cdf",
+          "hash": "sha256-IJr0xwymf6MRGtJMlnHXccNZs30YERS5zZqGSePwjN8="
+        },
+        {
+          "path": "config.json",
+          "bytes": 3355,
+          "oid": "f359b665851041fd2fbc53f14a2f92d3224d48b30028f184df7139f5d31ac469",
+          "hash": "sha256-81m2ZYUQQf0vvFPxSi+S0yJNSLMAKPGE33E59dMaxGk="
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 231,
+          "oid": "6fd4778414c02f6af1b9b02648b2b904f7d441b33f7551a0f5a109e4464d5ba7",
+          "hash": "sha256-b9R3hBTAL2rxubAmSLK5BPfUQbM/dVGg9aEJ5EZNW6c="
+        },
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 4960094856,
+          "oid": "37c8c8ca3af065742d74ce6e6ed9897a8d084fd2a9ad05a06714249aab3f28ce",
+          "hash": "sha256-N8jIyjrwZXQtdM5ubtmJeo0IT9KprQWgZxQkmqs/KM4="
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 3034465472,
+          "oid": "f58d962bc289dd82f5ebe437ac4b054c59b2cbe78ce7e536adca73dfbabc18b5",
+          "hash": "sha256-9Y2WK8KJ3YL16+Q3rEsFTFmyy+eM5+U2rcpz37q8GLU="
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "bytes": 117568,
+          "oid": "211a35ff81f457cd52dadf0cd0eadac81fdf80433d082adc2053364f51420fcf",
+          "hash": "sha256-IRo1/4H0V81S2t8M0OrayB/fgEM9CCrcIFM2T1FCD88="
+        },
+        {
+          "path": "processor_config.json",
+          "bytes": 1960,
+          "oid": "cecab9374a23d281a078d16eaab43400911d2c39a260f4650f239aeb082102be",
+          "hash": "sha256-zsq5N0oj0oGgeNFuqrQ0AJEdLDmiYPRlDyOa6wghAr4="
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 7153792,
+          "oid": "edfbad9de41abe50fa7c47e088c53da440695a73cedc99b8c2b178871a3f229a",
+          "hash": "sha256-7futneQavlD6fEfgiMU9pEBpWnPO3Jm4wrF4hxo/Ipo="
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 441,
+          "oid": "1ee79d59a4e837ce65d0089756e242969c111a034467b8f37479c2cb11ed9ef0",
+          "hash": "sha256-HuedWaToN85l0AiXVuJClpwRGgNEZ7jzdHnCyxHtnvA="
+        }
+      ]
+    }
+  }
+}

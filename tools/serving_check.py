@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Exercise the installed module through Gufo's real HTTP/cache host.
+
+Run on compute inside runtime-test with the GPU allowed. This reuses the pinned
+Gufo server lifecycle and SSE/metrics harness, starts only its own loopback
+server, and writes a new evidence directory. Prefix checks are not complete-page
+quality or headline performance results.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import concurrent.futures
+import hashlib
+import json
+import sys
+import threading
+import urllib.request
+from pathlib import Path
+
+GUFO_REVISION = "ca42c1761cc900cd823961e58d9c02ee9bf86133"
+
+
+def main() -> int:
+    import subprocess
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gufo-checkout", type=Path, required=True)
+    parser.add_argument("--gufo-bin", type=Path, required=True)
+    parser.add_argument("--extensions-dir", type=Path, required=True)
+    parser.add_argument("--model-dir", type=Path, required=True)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--mtp", action="store_true")
+    parser.add_argument("--max-tokens", type=int, default=64)
+    parser.add_argument("--sessions", type=int, default=2)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    if args.out.exists() or args.max_tokens < 4 or args.sessions < 2:
+        raise SystemExit("require a new output directory, >=4 tokens and >=2 sessions")
+    revision = subprocess.check_output(
+        ["git", "-C", str(args.gufo_checkout), "rev-parse", "HEAD"], text=True).strip()
+    if revision != GUFO_REVISION:
+        raise SystemExit(f"requires pinned Gufo {GUFO_REVISION}")
+    sys.path.insert(0, str(args.gufo_checkout / "tools"))
+    from gufo.model_bench.servers import Server
+    from gufo.serving_bench import benchmark_sampling, run_request
+
+    cases = json.loads(args.manifest.read_text())
+    if len(cases) < 2:
+        raise SystemExit("require two independent image cases")
+    messages = []
+    hashes = []
+    for case in cases[:2]:
+        path = Path(case["image"])
+        if not path.is_absolute():
+            path = args.manifest.parent / path
+        data = path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if case.get("image_sha256") not in (None, digest):
+            raise SystemExit("input checksum mismatch")
+        media = "image/png" if data.startswith(b"\x89PNG\r\n\x1a\n") else "image/jpeg"
+        hashes.append(digest)
+        messages.append([{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url":
+                f"data:{media};base64,{base64.b64encode(data).decode()}"}},
+            {"type": "text", "text": case["prompt"]}]}])
+    if hashes[0] == hashes[1]:
+        raise SystemExit("image isolation needs different image contents")
+    args.out.mkdir(parents=True)
+    report = {"schema": "granite.serving-prefix.v1", "status": "running",
+              "gufo_revision": revision, "model": args.model, "mtp": args.mtp,
+              "max_tokens": args.max_tokens, "sessions": args.sessions,
+              "image_sha256": hashes, "requests": {}, "checks": {},
+              "scope": "real host prefix behavior; not full-page quality or speed qualification"}
+    report_lock = threading.RLock()
+
+    def save():
+        with report_lock:
+            temporary = args.out / "report.tmp"
+            temporary.write_text(json.dumps(report, indent=2) + "\n")
+            temporary.replace(args.out / "report.json")
+
+    def require(value, label):
+        report["checks"][label] = bool(value)
+        save()
+        if not value:
+            raise AssertionError(label)
+
+    def create_server(label, ram):
+        server = Server([], "/health", args.out / f"{label}.log",
+                        env={"GUFO_EXTENSIONS_DIR": str(args.extensions_dir)})
+        server.command = [str(args.gufo_bin), "serve", "llm", "--model", str(args.model_dir),
+                          "--served-model-name", args.model, "--host", "127.0.0.1",
+                          "--port", str(server.port), "--sessions", str(args.sessions),
+                          "--context", "32768", "--temperature", "0", "--top-k", "0",
+                          "--top-p", "1", "--repeat-penalty", "1", "--max-tokens", str(args.max_tokens),
+                          "--cache-ram-bytes", ram, "--cache-disk", str(args.out / "disk"),
+                          "--cache-disk-bytes", str(2 << 30), "--speculative", "mtp" if args.mtp else "off"]
+        return server
+
+    def request(server, label, content, *, cache=True, temperature=0, extra=None, gate=None):
+        observation = run_request(
+            base_url=server.base_url, model=args.model, prompt="", messages=content,
+            max_tokens=args.max_tokens, temperature=temperature, timeout_seconds=180,
+            client_id=f"granite-serving-{label}", concurrency=2 if gate else 1,
+            repetition=0, request_index=0, case_id=label, start_gate=gate,
+            cache_prompt=cache, extra_body=extra)
+        with report_lock:
+            report["requests"][label] = observation.public()
+            save()
+        return observation
+
+    def post(server, payload):
+        body = json.dumps(payload).encode()
+        req = urllib.request.Request(server.base_url + "/v1/chat/completions", data=body,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=180) as response:
+            return json.load(response)
+
+    save()
+    try:
+        with create_server("ram", str(1 << 30)) as server:
+            with urllib.request.urlopen(server.base_url + "/v1/models", timeout=10) as response:
+                discovery = json.load(response)
+            require(any(row["id"] == args.model for row in discovery["data"]), "model_discovery")
+            cold = request(server, "cold", messages[0])
+            require(cold.prompt_tokens > 0 and cold.completion_tokens > 0 and not cold.cache_hit,
+                    "cold_request_executed")
+            warm = request(server, "unchanged", messages[0])
+            require(warm.completion_sha256 == cold.completion_sha256, "unchanged_retry_exact")
+            require(warm.cached_prompt_tokens == warm.prompt_tokens and warm.prefill_tokens == 0,
+                    "unchanged_retry_reuses_whole_prompt")
+            other = request(server, "other-image", messages[1])
+            require(other.cached_prompt_tokens == 0 and other.prefill_tokens == other.prompt_tokens,
+                    "different_image_not_reused")
+            gate = threading.Barrier(3)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                peers = [pool.submit(request, server, f"peer-{i}", messages[i], gate=gate)
+                         for i in range(2)]
+                gate.wait()
+                outputs = [future.result() for future in peers]
+            require(outputs[0].completion_sha256 == cold.completion_sha256 and
+                    outputs[1].completion_sha256 == other.completion_sha256,
+                    "interleaved_requests_isolated")
+
+            # Force sampled draft rejection/correction through a tiny grammar,
+            # rather than assuming ordinary prose happens to reject a draft.
+            grammar_messages = [{"role": "user", "content": "Return JSON with answer equal to 7."}]
+            controls = {"seed": 1234, "response_format": {"type": "json_schema", "json_schema": {
+                "name": "answer", "strict": True, "schema": {"type": "object",
+                "properties": {"answer": {"type": "integer", "enum": [7]}},
+                "required": ["answer"], "additionalProperties": False}}}}
+            body = {"model": args.model, "messages": grammar_messages, "stream": False,
+                    "max_tokens": args.max_tokens, "cache_prompt": True,
+                    **benchmark_sampling(0.7, "gufo"), **controls}
+            structured = post(server, body)["choices"][0]["message"]["content"]
+            require(json.loads(structured) == {"answer": 7}, "sampled_json_schema")
+            sample = request(server, "sampled-stream", grammar_messages,
+                             temperature=0.7, extra=controls)
+            replay = request(server, "sampled-replay", grammar_messages,
+                             temperature=0.7, extra=controls)
+            expected = hashlib.sha256(structured.encode()).hexdigest()
+            require(sample.completion_sha256 == replay.completion_sha256 == expected,
+                    "stream_nonstream_seeded_replay_exact")
+            if args.mtp:
+                require(sample.draft_tokens > 0 and sample.draft_accepted_tokens < sample.draft_tokens,
+                        "sampled_draft_rejection_exercised")
+
+            # Abandon a real stream after a content event, then immediately
+            # retry. The native host owns cancellation and state invalidation.
+            cancel_body = {"model": args.model, "messages": messages[0], "stream": True,
+                           "max_tokens": 256, "cache_prompt": True,
+                           **benchmark_sampling(0, "gufo")}
+            req = urllib.request.Request(server.base_url + "/v1/chat/completions",
+                    data=json.dumps(cancel_body).encode(), headers={"Content-Type": "application/json"})
+            received = False
+            with urllib.request.urlopen(req, timeout=30) as response:
+                for line in response:
+                    if not line.startswith(b"data: ") or line.strip() == b"data: [DONE]":
+                        continue
+                    event = json.loads(line[6:])
+                    if any(choice.get("delta", {}).get("content") for choice in event.get("choices", [])):
+                        received = True
+                        break
+            require(received, "stream_cancelled_after_real_content")
+            after = request(server, "after-cancel", messages[0])
+            require(after.completion_sha256 == cold.completion_sha256, "retry_after_cancel_exact")
+        with create_server("disk-restart", "off") as server:
+            restored = request(server, "disk-restored", messages[0])
+            require(restored.completion_sha256 == cold.completion_sha256,
+                    "restart_disk_restore_exact")
+            require(restored.cached_prompt_tokens == restored.prompt_tokens and restored.prefill_tokens == 0,
+                    "restart_reuses_disk_whole_prompt")
+        report["status"] = "pass"
+    except BaseException as error:
+        report["status"] = "failed"
+        report["error"] = f"{type(error).__name__}: {error}"
+        save()
+        raise
+    save()
+    print(json.dumps(report["checks"], indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

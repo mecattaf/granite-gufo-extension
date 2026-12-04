@@ -1,0 +1,9 @@
+{
+  "torch": "2.13.0+rocm10.1.0",
+  "transformers": "5.23.0",
+  "input_row": 1181,
+  "captured_oracle_agrees": true,
+  "cpu_tree_variance_hex": "0x41f0b0a6",
+  "torch_variance_hex": "0x41f0b0a6",
+  "tree_variance_equal": true
+}

@@ -1,0 +1,20 @@
+{
+  "materialization": "local independent teacher capture; binary activations are not distributed",
+  "artifacts": [
+    {
+      "name": "expected.bin",
+      "bytes": 69632,
+      "sha256": "dbfd3cfa05629ac08c51e93c9397962ec192a29d836c889e295c5db4ffba1fc2"
+    },
+    {
+      "name": "input.bin",
+      "bytes": 69632,
+      "sha256": "86fffb6035478f8edee7506232d42232df7e2b58769aeefac3d748bbf7c731a8"
+    },
+    {
+      "name": "weight.bin",
+      "bytes": 4096,
+      "sha256": "ef835f509c1c33453d6c4f45da49dbb90416bcc41b3ed8bed90c9a6bbf85939a"
+    }
+  ]
+}

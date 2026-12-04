@@ -1,0 +1,7 @@
+{
+  "torch_inverse": "0x3e3ab011",
+  "rsqrtf": "0x3e3ab010",
+  "global_rsqrt_float_argument": "0x3e3ab011",
+  "global_rsqrt_double_argument": "0x3e3ab011",
+  "hardware_rsqf": "0x3e3ab010"
+}
