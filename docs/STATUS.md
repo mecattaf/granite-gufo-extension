@@ -1,24 +1,49 @@
 # Implementation and qualification status
 
-This is an implementation in progress. Docling now passes complete generated
-token parity on five original pages, with MTP both enabled and disabled.
-Vision also passes all seven complete table/chart generation cases.
-The source-built combined width-4 and width-8 candidates pass their generation,
-serving and cache gates. Full-page performance measurements are running;
-optimization acceptance remains open. No speed claim is made at this checkpoint.
+Main now integrates the combined engine with independent AR batching through
+eight rows and pins Gufo 0.40.0. Its exact released SDK/module build and all 63 affected
+HTTP serving checks pass, with six clean owned server exits. Complete-page
+timings and the remaining distributed-artifact checks are running. Per-model runtime settings
+and performance acceptance remain open; no latest-release speed claim is made.
+
+The recorded Gufo 0.39.0 artifacts pass the complete Docling AR/MTP and Vision
+generation checks, including the separate width-4 and width-8 serving/cache
+gates below. Those historical results retain their exact versions and hashes;
+they do not qualify a newly built 0.40 module.
 
 The first local-control dependencies extracted native AMD wheel binaries. The registry's
 [review policy](https://github.com/gufo-org/gufo-extension/blob/main/REVIEW.md)
 requires reviewable source and prohibits prebuilt libraries and opaque
 generated blobs. The release flake now uses pinned source-built replacements;
 the wheel-extraction recipes have been removed from the release tree. Both
-source libraries pass the unchanged operator and encoder gates. The combined
-width-4 module passes final generation and HTTP checks; production acceptance
-still requires matched speed measurements.
+source libraries pass the unchanged operator and encoder gates in the retained
+0.39 qualification. Their evaluated dependency outputs are unchanged by the
+0.40 pin; fresh host qualification and matched measurements remain separate.
+
+## Fresh Gufo 0.40 host checks
+
+The source-only package builds against the exact released SDK. Its 28 model
+production files match the qualified width8 source; AOTriton, MIOpen and the
+compiler profile remain unchanged. The new host passes 21 HTTP checks in each
+of Docling AR, Docling MTP and Vision AR: sampled JSON/seed replay, independent
+image sessions, real cancellation/retry, six-turn stop boundaries and whole
+prompt RAM/disk restore. Both AR modes select physical width8; MTP keeps its
+independent serial execution and real draft rejection. All six native server
+lifetimes and three outer commands exit zero. The same six greedy Docling
+turns match between AR and MTP in both repetitions. Semantic fact recall is
+not inferred from replay fidelity.
+
+These are prefix/serving results, not full-page quality or speed measurements.
+The current proofs are [build metadata](../tests/fixtures/numeric-qualification/gufo040-build.json)
+and [HTTP conformance](../tests/fixtures/serving-qualification/gufo040.json).
+Historical 0.39 references below retain their original scope.
 
 ## Fixed targets
 
-- Gufo v0.39.0, `ca42c1761cc900cd823961e58d9c02ee9bf86133`, extension API 0.3.65.
+- Current target: Gufo v0.40.0,
+  `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`, runtime extension API 0.3.67.
+  The manifest's minimum source API remains 0.3.65. Historical host proofs use
+  Gufo v0.39.0, `ca42c1761cc900cd823961e58d9c02ee9bf86133`.
 - Granite Docling V2 2B, IBM revision
   `1a542535d21bf6cc423f9b0fa96e94641b65217a`, original BF16 weights and three
   trained MTP heads.
@@ -29,7 +54,11 @@ still requires matched speed measurements.
 - Hardware: Strix Halo gfx1151. All compilation and model execution happen
   on strix-coordinator; the NAS holds source and harness sessions.
 
-## Evidence so far
+## Retained qualification evidence
+
+Host results here belong to the recorded Gufo 0.39.0 artifacts. Independent
+CPU references and numerical fixtures remain unchanged. Current 0.40 build,
+conformance and timing results must be recorded separately.
 
 - CPU tokenizer: 47 independent cases pass for each model, using its original
   tokenizer: 20 encoding/decoding cases and 27 templates. Both the native Rust
@@ -43,7 +72,7 @@ still requires matched speed measurements.
   numerical comparisons, with equivalent NaNs and signed zeros treated alike, under the
   deployed SDK's default compiler flags. These include native hipBLASLt and
   AOTriton, norms, all 65,536 BF16 activation inputs and RoPE at position
-  131,000. Full-decoder attention dispatch is still being qualified.
+  131,000. Complete historical decoder checks are recorded below.
 - Native Docling vision: one-tile and three-tile cases match at all 25 captured
   stages. Odd-size seven-tile and dense 55-tile cases match all four final
   output streams; the dense case compares 115,343,360 BF16 values. Earlier
@@ -94,10 +123,11 @@ still requires matched speed measurements.
   `e9576ff329f3946632d2aabc99c52fba5d7d5a938d5ddc3638c72d9912d0bd54`;
   the private proof is
   `/tmp/gufo-ibm-optimized-evidence/final-source-qualification.json`.
-  This is candidate correctness evidence: shared production remains the
-  baseline module `4564da6c1a843afa889558890623c9682bb29d8befc60c2cd102174345d2bdb4`
-  until measured speed supports accepting the changes. The independent
-  width-8 candidate has separate gates and no inherited performance claim.
+  This is historical candidate correctness evidence; its baseline control was
+  module `4564da6c1a843afa889558890623c9682bb29d8befc60c2cd102174345d2bdb4`.
+  Main now contains the width-8 source. Its 0.40 build and runtime acceptance
+  require fresh evidence; the separate width-8 proof below carries no inherited
+  performance claim.
   An earlier unexplained exit 143 remains recorded; no cause or fix is claimed.
   The corresponding HTTP server logs record actual cancelled finishes after
   1 generated token for Docling AR, 5 for Docling MTP with real draft rounds,
@@ -129,7 +159,7 @@ still requires matched speed measurements.
   counters, piece ordering, incomplete-restore rejection, failure latch,
   repeated restore and mutation guards. The first run exposed a race in the
   test's external default-stream corruption; an explicit test barrier fixes
-  that race. The real Gufo HTTP host now passes 17 checks for Docling MTP and
+  that race. The recorded 0.39 Gufo HTTP host passes 17 checks for Docling MTP and
   16 each for Docling AR and Vision AR:
   image generation, exact unchanged-prompt RAM reuse, different-image and
   interleaved request isolation, sampled JSON schema, identical seeded SSE
@@ -171,10 +201,11 @@ end-to-end speed claims.
 
 ## Remaining release gates
 
-1. Select the release capacity using matched full-page timings; retain both
-   completed source-candidate correctness proofs independently.
-2. Keep final-source HTTP streaming, structured output, cancellation, seeded
-   isolation and MTP RAM/disk restore qualified on the selected release module.
+1. Build the merged source against the exact Gufo 0.40 SDK and qualify the
+   released artifact, retaining its source/module identities and affected
+   full-ID, HTTP, cache and AR/MTP checks separately from the 0.39 proofs.
+2. Select per-model runtime settings using matched latest-release timings;
+   retain both completed historical source-candidate proofs independently.
 3. Clean installed module/closure and native model-install verification,
    metadata, formatting and focused upstream contract checks.
 4. Matched speed/memory tests against the retained Transformers Docling BF16

@@ -323,24 +323,22 @@ def render(report):
             measured = row["measurement"]
             q = measured["quality"]
             n = measured["requests"]
-            if q.get("different"):
-                quality_label = f"Different output: {q['different']}/{n}"
-            elif q.get("exact_ids", 0) == n:
-                quality_label = f"Matches BF16 reference IDs: {n}/{n}"
-            elif q.get("exact_ids", 0) + q.get("exact_output", 0) == n:
-                quality_label = f"Matches BF16 reference output: {n}/{n}"
+            matches = q.get("exact_ids", 0) + q.get("exact_output", 0)
+            if q.get("exact_ids") and not q.get("exact_output"):
+                quality_label = f"Reference IDs: {matches}/{n}"
+            elif matches or q.get("different"):
+                quality_label = f"Reference match: {matches}/{n}"
             else:
-                quality_label = f"Unscored: {q.get('unchecked', 0)}/{n}"
+                quality_label = f"Reference unchecked: {q.get('unchecked', 0)}/{n}"
             finishes = measured["finishes"]
             finish_label = f"EOS / stop: {finishes.get('eos', 0) + finishes.get('stop', 0)}/{n}"
             if finishes.get("length"):
                 finish_label += f" · limit: {finishes['length']}"
             if finishes.get("unknown"):
                 finish_label += f" · unknown: {finishes['unknown']}"
-            verified_label = (f"{measured['verified_pages_per_hour']:,.1f} reference-verified / h"
-                              if measured['verified_pages_per_hour'] is not None else "Reference verification incomplete")
             stage = {"before": "native before", "accepted-after": "accepted native changes", "control": "control"}[row["stage"]]
-            detail = f"{row['precision']} · {measured['width_kind']} {measured['width']} · MTP {'on' if row['mtp'] else 'off'}"
+            width = ("C" if measured["width_kind"] == "request concurrency" else "B") + str(measured["width"])
+            detail = f"{row['precision']} · {width} · {'MTP' if row['mtp'] else 'AR'}"
             relative = ""
             if row["baseline"]:
                 baseline = all_rows[row["baseline"]]
@@ -350,34 +348,48 @@ def render(report):
                     relative = f"Latency {latency_ratio:.2f}×; throughput {rate_ratio:.2f}× vs {baseline['label']}"
                 else:
                     relative = f"Cross-precision comparison with {baseline['label']}"
+            relative_html = f'<span class="detail">{escaped(relative)}</span>' if relative else ""
             cache = "prompt cache on" if measured["cache_prompt"] else "prompt cache off"
             bar = lambda value, maximum: f'<span class="track" aria-hidden="true"><span style="width:{100 * value / maximum:.4f}%"></span></span>'
-            body.append(f'''<tr><th scope="row">{escaped(row['label'])}<span class="detail">{escaped(detail)}</span><span class="detail">{escaped(stage)} · {cache}</span></th>
+            body.append(f'''<tr><th scope="row">{escaped(row['label'])}<span class="detail">{escaped(detail)}</span>{relative_html}
+<details class="run-source"><summary>Source and settings</summary><p>{escaped(stage)} · {cache} · {n} measured requests<br><code>{escaped(row['provenance']['file'])}</code><br>SHA256 <code>{row['provenance']['sha256']}</code></p></details></th>
 <td data-label="Full cycle"><strong>{measured['median_cycle_seconds']:.2f} s</strong>{bar(measured['median_cycle_seconds'], max_latency)}<span class="detail">{measured['requests_per_cycle']} requests / cycle</span></td>
-<td data-label="Throughput"><strong>{measured['requests_per_hour']:,.1f} / h</strong>{bar(measured['requests_per_hour'], max_rate)}<span class="detail" title="{escaped(measured['token_count_convention'])}">{measured['output_tokens_per_second']:,.2f} {escaped(measured['token_rate_label'])}</span><span class="detail">{verified_label}</span></td>
-<td data-label="Reference / finish">{escaped(quality_label)}<span class="detail">{escaped(finish_label)}</span><span class="detail">{n} measured requests</span></td></tr>
-<tr class="provenance"><td colspan="4">{escaped(relative) + ' · ' if relative else ''}<code>{escaped(row['provenance']['file'])}</code> · SHA256 <code>{row['provenance']['sha256'][:16]}…</code></td></tr>''')
+<td data-label="Throughput"><strong>{measured['requests_per_hour']:,.1f} / h</strong>{bar(measured['requests_per_hour'], max_rate)}<span class="detail" title="{escaped(measured['token_count_convention'])}">{measured['output_tokens_per_second']:,.2f} {escaped(measured['token_rate_label'])}</span></td>
+<td data-label="Reference / finish">{escaped(quality_label)}<span class="detail">{escaped(finish_label)}</span></td></tr>''')
         decision = section["precision_decision"]
         choice = f"Chosen format: {decision['chosen_format']}." if decision["chosen_format"] is not None else "Precision decision pending."
-        examples = []
-        for cell in section["quality_examples"]:
+        examples, references = [], []
+        cells = section["quality_examples"]
+        paired_formats = cells and all(cell["before"]["precision"] == "Q4_K_M/F16" and cell["after"]["precision"] == "BF16" for cell in cells)
+        for cell in cells:
             before, after = cell["before"], cell["after"]
-            display_cell = lambda value: f"<samp>{escaped(value)}</samp>" if value else '<span class="detail">blank cell</span>'
-            examples.append(f'''<tr><th scope="row">{escaped(cell['case_id'])}<span class="detail">{escaped(cell['location'])}</span></th>
-<td data-label="Source value">{display_cell(cell['expected'])}<span class="detail">{escaped(cell['source_of_expected'])}</span></td>
-<td data-label="Before">{display_cell(before['text'])}<span class="detail">{escaped(before['label'])} · {escaped(before['precision'])}</span></td>
-<td data-label="After">{display_cell(after['text'])}<span class="detail">{escaped(after['label'])} · {escaped(after['precision'])}</span></td></tr>
-<tr class="provenance"><td colspan="4">{escaped(cell['scope'])} · {escaped(cell['assessment'])} · <code>{escaped(cell['provenance']['file'])}{escaped(cell['provenance']['pointer'])}</code> · SHA256 <code>{cell['provenance']['sha256'][:16]}…</code></td></tr>''')
-        example_html = (f'''<h3>Reviewed example cells</h3><p class="intro">Selected cells illustrate observed output differences. A separately scored corpus is needed for broader accuracy claims; precision and preprocessing can both affect the result.</p><table class="examples"><thead><tr><th scope="col">Location</th><th scope="col">Source value</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>{''.join(examples)}</tbody></table>'''
-                        if examples else "")
+            display_cell = lambda value: f"<samp>{escaped(value)}</samp>" if value else '<span class="detail">blank</span>'
+            examples.append(f'''<tr><th scope="row">{escaped(cell['location'])}</th>
+<td data-label="Source">{display_cell(cell['expected'])}</td>
+<td data-label="{'Q4 / F16' if paired_formats else 'Before'}">{display_cell(before['text'])}</td>
+<td data-label="{'BF16' if paired_formats else 'After'}">{display_cell(after['text'])}</td></tr>''')
+            references.append(f'''<li>{escaped(cell['location'])}: {escaped(cell['assessment'])}<br>{escaped(before['label'])} · {escaped(before['precision'])}; {escaped(after['label'])} · {escaped(after['precision'])}<br><code>{escaped(cell['provenance']['file'])}{escaped(cell['provenance']['pointer'])}</code> · SHA256 <code>{cell['provenance']['sha256']}</code></li>''')
+        example_html = ""
+        if cells:
+            is_p3 = all(cell["case_id"] == "p3-triangular-table" for cell in cells)
+            title = "Selected p3 cells" if is_p3 else "Selected reviewed cells"
+            matched_c1 = is_p3 and all("Same current table crop" in cell["scope"] and "captured at C1" in cell["scope"] for cell in cells)
+            scope = ("Same p3 crop and task, reviewed at C1. These selected cells and the partial table metric are not overall accuracy; preprocessing and runtime also differ."
+                     if matched_c1 else "These selected reviewed cells are not an overall accuracy score. Their comparison scope and sources are below.")
+            if is_p3 and any("diagonal" in cell["location"] and cell["expected"] == "1" and cell["before"]["text"] == "0" and cell["after"]["text"] == "" for cell in cells):
+                scope += " Both pipelines still miss the printed diagonal 1."
+            sources = "".join(f"<p>{escaped(value)}</p>" for value in dict.fromkeys(cell["source_of_expected"] for cell in cells))
+            scopes = "".join(f"<p>{escaped(value)}</p>" for value in dict.fromkeys(cell["scope"] for cell in cells))
+            example_html = f'''<h3>{title}</h3><p class="intro">{scope}</p>
+<table class="examples"><thead><tr><th scope="col">Location</th><th scope="col">Source</th><th scope="col">{'Q4 / F16' if paired_formats else 'Before'}</th><th scope="col">{'BF16' if paired_formats else 'After'}</th></tr></thead><tbody>{''.join(examples)}</tbody></table>
+<details class="cell-sources"><summary>Cell sources and scope</summary>{sources}{scopes}<ul>{''.join(references)}</ul></details>'''
         sections.append(f'''<section id="{model}"><h2>{escaped(section['title'])}</h2><p>{escaped(section['workload'])}</p>
 <p class="precision"><strong>{escaped(choice)}</strong> {escaped(decision['reason'])}</p>
-<table><thead><tr><th scope="col">Measured run</th><th scope="col">Median full-cycle time ↓</th><th scope="col">Request throughput ↑</th><th scope="col">Reference / finish</th></tr></thead><tbody>{''.join(body)}</tbody></table>{example_html}</section>''')
+<table class="measurements"><thead><tr><th scope="col">Measured run</th><th scope="col">Median full-cycle time ↓</th><th scope="col">Request throughput ↑</th><th scope="col">Reference / finish</th></tr></thead><tbody>{''.join(body)}</tbody></table>{example_html}</section>''')
     payload = json.dumps(report, indent=2, allow_nan=False).encode()
     download = base64.b64encode(payload).decode()
     return HTML.replace("@@TITLE@@", escaped(report["title"])).replace("@@SECTIONS@@", "".join(sections)).replace(
         "@@METHOD@@", escaped(report["method"])).replace("@@DOWNLOAD@@", download)
-
 
 HTML = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -392,17 +404,18 @@ h1{font-size:25px;line-height:1.2;font-weight:600;margin:0}h2{font-size:21px;fon
 h3{font-size:16px;font-weight:600;margin:24px 0 8px}samp{font:14px ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.examples th:first-child{width:26%}
 section{margin-top:32px}button,a{color:inherit}button{background:transparent;border:1px solid var(--line);padding:6px 10px;border-radius:4px;font:inherit;white-space:nowrap;cursor:pointer}
 a{text-underline-offset:3px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-.intro,.detail,.provenance{color:var(--muted)}.intro{max-width:95ch;font-size:14px}.precision{font-size:14px}.detail{display:block;font-size:12px;font-weight:400;margin-top:3px}
+.intro,.detail{color:var(--muted)}.intro{max-width:95ch;font-size:14px}.precision{font-size:14px}.detail{display:block;font-size:12px;font-weight:400;margin-top:3px;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse;table-layout:fixed}thead th{text-align:left;font-size:12px;font-weight:500;padding:8px 12px;border-bottom:1px solid var(--line)}
-thead th:first-child{width:32%}thead th:nth-child(2){width:21%}thead th:nth-child(3){width:23%}tbody th,td{padding:12px 12px 6px;vertical-align:top;text-align:left;font-weight:400}tbody th{font-weight:600}
+thead th:first-child{width:32%}thead th:nth-child(2){width:21%}thead th:nth-child(3){width:23%}tbody th,td{padding:12px;vertical-align:top;text-align:left;font-weight:400}tbody th{font-weight:600}.measurements tbody tr,.examples tbody tr{border-bottom:1px solid var(--line)}
 td strong{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}.track{display:block;height:7px;background:var(--track);margin-top:8px}.track span{display:block;height:100%;background:var(--bar)}
-.provenance td{font-size:11px;padding-top:2px;padding-bottom:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}code{font:11px ui-monospace,Menlo,monospace}
+.run-source{margin-top:6px;font-size:11px;font-weight:400}.run-source p{margin:8px 0}.run-source summary,.cell-sources summary{color:var(--muted)}.run-source,.cell-sources{overflow-wrap:anywhere}.cell-sources{font-size:12px}.cell-sources li{margin:8px 0}code{font:11px ui-monospace,Menlo,monospace}
 footer{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;font-size:13px}details{margin-top:12px}summary{cursor:pointer}details p{white-space:pre-line;margin-top:10px}
-@media(max-width:680px){body{padding:24px 16px 32px}h1{font-size:22px}header{align-items:flex-start}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody{display:block}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}tbody th{grid-column:1/-1;padding:12px 0 4px}td{padding:8px 0 6px}td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;margin-bottom:3px}td:last-child{grid-column:1/-1}.provenance{display:block}.provenance td{display:block}.provenance td:before{display:none}}
+@media(max-width:680px){body{padding:24px 16px 32px}h1{font-size:22px}header{align-items:flex-start}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody{display:block}tr{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}tbody th{grid-column:1/-1;padding:12px 0 4px}td{padding:8px 0 6px}td:before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;margin-bottom:3px}td:last-child{grid-column:1/-1}.run-source{margin-bottom:4px}}
 @media print{body{padding:0;background:white;color:black}button{display:none}.track{print-color-adjust:exact}details{display:block}section{break-inside:avoid}}
 </style></head><body><main><header><h1>@@TITLE@@</h1><button id="theme" type="button" aria-pressed="false">Dark mode</button></header>
-<p class="intro">Measured page workloads. Warmup and loading are excluded. A full cycle sums every request group in the fixed corpus. Reference fidelity and EOS / stop completion are shown separately; matching the reference does not establish semantic or extraction accuracy.</p>
-<p class="intro">BF16 retains the original 16-bit bfloat16 (brain float) weights, with no 4-bit weight quantization. Loom Q4_K_M/F16 uses approximately 4-bit mixed quantization for language weights and an F16 projector. These are unequal precision settings. Output differences can also come from preprocessing or runtime behavior; they cannot all be attributed to quantization.</p>
+<p class="intro">Measured full-corpus cycles; loading and warmup are excluded. C means concurrent HTTP requests; B means a static batch. Reference matches measure fidelity, not extraction accuracy. EOS / stop counts show completion.</p>
+<p class="intro"><strong>Different precision:</strong> BF16 retains original 16-bit bfloat16 weights. Loom Q4_K_M/F16 uses approximately 4-bit mixed language weights and an F16 projector. These bars show a practical quality/speed tradeoff, not a pure engine gain; preprocessing and runtime can also change output.</p>
+<p class="intro">Raw token counts differ: Gufo excludes EOS; the retained legacy and standalone Loom controls include it. Counts are not normalized. Selected-cell checks are partial, not an overall accuracy percentage.</p>
 @@SECTIONS@@
 <footer><a download="granite-benchmark-measurements.json" href="data:application/json;base64,@@DOWNLOAD@@">Download measurements + provenance (JSON)</a>
 <details><summary>Method and source artifacts</summary><p>@@METHOD@@</p><p>Cycle time is the median across repetitions of the sum of all measured group spans. The separate per-request median is retained in JSON; a static batch's shared span applies to each member and is not divided by batch size. Throughput is total measured requests divided by the summed measured group spans, never an average of per-row token rates. Gufo API completion counts exclude terminating EOS; legacy raw generated-ID counts include it. Other server token conventions remain explicit in JSON. Counts are not silently normalized, and a one-token-per-request convention difference is not engine speed. Bars share a zero origin within each model. HTTP stop reasons and direct EOS tokens remain distinct in the download. Unknown completion is not qualified EOS. Output hashes establish text equality; only an explicit ID check establishes token equality. These are fidelity checks against the BF16 teacher, not semantic accuracy scores. Source artifact names and full SHA256 digests are retained in the download. Only selected reviewed cells are included; full images, prompts, output text and token sequences remain private. Relative factors require the same explicit comparison group, corpus hash/order, output limit, cache, width, width kind and precision. Cross-precision rows have no engine-speedup factor.</p></details></footer>

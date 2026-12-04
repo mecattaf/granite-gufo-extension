@@ -1,23 +1,24 @@
-# Source-qualified width8 integration candidate
+# Integrated width8 source and current release target
 
-This private branch integrates the frozen combined engine with independent
-request batching through eight rows. It is a review candidate. Runtime settings
-for each model and performance acceptance await the remaining measurements.
-It does not publish an extension, change the registry or merge into main.
+Main integrates the frozen combined engine with independent AR request batching
+through eight rows and now targets Gufo 0.40.0. The integration was merged in
+`778fc7bd41c7c4850c24df54b296279f9893e054`. Fresh 0.40 SDK/module build,
+released-host conformance and timings are pending. Runtime settings for each
+model and performance acceptance remain open; source integration does not
+publish a release or change the registry.
 
-The base is committed main `954aba01535b2d7d78676358043eacafbe7490d4`.
 Every production file is byte-identical to the source used by the frozen
 width8 build. All 28 SHA-256 values are retained in
 [`reports/integrated-source-width8.json`](../reports/integrated-source-width8.json).
-The source-only flake, dependency recipes, model lock, manifest model entries
-and licenses remain those of the base. The sole manifest addition declares
-the batch correctness probe as a test target.
+That report describes the earlier Gufo 0.39 integration snapshot. The current
+source-only flake pins 0.40; dependency recipes, model locks and licenses remain
+unchanged. The public batch correctness probe is declared as a test target.
 
 The existing [width8 qualification summary](../tests/fixtures/numeric-qualification/batching-source-width8.json)
-records the frozen candidate's independent teacher checks, actual executed
-widths and serving/cache gates. Those results qualify that recorded binary;
-this integrated tree has not been built or run. Rebuild and recheck it before
-using it as a new binary identity. Source hashes alone do not qualify a binary.
+records the frozen 0.39 candidate's independent teacher checks, actual executed
+widths and serving/cache gates. Those results qualify that recorded binary.
+The new 0.40 artifact requires its own build and affected host checks; source
+hashes alone do not qualify a binary.
 
 ## Reproduce the batch correctness check
 
@@ -55,11 +56,14 @@ not advertise independent request batch plans.
 
 ## Deferred build and test commands
 
-[`reports/integrated-source-width8-argv.json`](../reports/integrated-source-width8-argv.json)
-contains explicit argv for the exact release SDK, isolated install directory,
-public test targets, three CPU tests and the GPU correctness probes. These
-commands are prepared, not executed for this integration. Stage the worktree
-on `strix-coordinator` first. Do not build on the NAS. Before a Nix build,
+The retained
+[`0.39 argv`](../reports/integrated-source-width8-argv.json) are historical.
+Use the current [0.40 migration plan](../reports/gufo040-migration-plan.json)
+for the new SDK identity and final-commit Git-URL install gate. Standalone
+native/vision probes need the matching SDK passed explicitly with
+`-DGRANITE_SDK`; their old default is not the current release target.
+Stage the source on `strix-coordinator` first. Do not build on the NAS. Before
+a Nix build,
 check that `/nix` on the build host has at least 25 GB free. The plan uses one
 Nix job and three compiler/Cargo jobs, with the original SDK arithmetic flags.
 
@@ -73,5 +77,5 @@ must keep its declared native dependency closure available.
 The integration's static review verifies source hashes, target declarations,
 protected metadata, whitespace and formatting without modifying the frozen
 production files. Build, model, cache, HTTP and timing results remain separate
-gates. Other documents inherited from the base may describe the earlier
-unintegrated candidates; final publication documentation is pending review.
+gates. Preserve the versioned 0.39 evidence while qualifying the actual 0.40
+release artifact and updating final publication documentation.

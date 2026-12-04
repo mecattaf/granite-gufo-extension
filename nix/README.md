@@ -1,7 +1,13 @@
 # Native dependency source builds
 
-The flake uses the qualified `*-source.nix` recipes. Against the unchanged
-operator and vision fixtures, both source libraries pass 32 operator checks
+The current width8 source pins Gufo 0.40.0 and uses the qualified
+`*-source.nix` recipes. Its fresh SDK/module build, released-host conformance
+and timings are pending. Native Nix evaluation resolves the same source-built
+dependency outputs as the retained Gufo 0.39 qualification; this does not
+qualify a new host/module binary.
+
+Against the unchanged operator and vision fixtures, the retained source
+libraries pass 32 operator checks
 and 81 encoder/connector stages, including 199,659,520 BF16 vision values with
 zero bit differences. Operator comparisons preserve their original NaN and
 signed-zero equivalence rules. The complete proof and dependency hashes are in
@@ -20,8 +26,11 @@ are retained outside the release tree; their extraction recipes were removed.
 The AOTriton library and images deliberately use different revisions: that is
 what the reference header and the images' `__signature__` actually record.
 Using the library revision for both would silently change the reference inputs.
-All source fetches have fixed NAR hashes. The ordinary Gufo v0.39.0 native ROCm
-derivations provide MIOpen's matching toolchain and native dependencies.
+All source fetches have fixed NAR hashes. The current Gufo 0.40 pin retains the
+same native ROCm toolchain inputs and dependency derivations used by the
+versioned 0.39 source-library proof. See
+[`gufo040-migration-plan.json`](../reports/gufo040-migration-plan.json) for the
+source/output equality and pending installed-artifact checks.
 
 `aotriton-source.nix` builds the C++ library without images, separately builds
 the images with the exact source compiler, and assembles both source-built

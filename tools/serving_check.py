@@ -243,12 +243,16 @@ def main() -> int:
                     require(histories[0][1]["finish_reason"] == "length" and
                             histories[0][-1]["finish_reason"] == "stop",
                             f"six_turn_{label}_mixed_stop_boundaries")
+            require(server.process.poll() is None, "ram_server_alive_before_owned_stop")
+        require(server.process.returncode == 0, "ram_server_exit_zero")
         with create_server("disk-restart", "off") as server:
             restored = request(server, "disk-restored", messages[0])
             require(restored.completion_sha256 == cold.completion_sha256,
                     "restart_disk_restore_exact")
             require(restored.cached_prompt_tokens == restored.prompt_tokens and restored.prefill_tokens == 0,
                     "restart_reuses_disk_whole_prompt")
+            require(server.process.poll() is None, "disk_server_alive_before_owned_stop")
+        require(server.process.returncode == 0, "disk_server_exit_zero")
         report["status"] = "pass"
     except BaseException as error:
         report["status"] = "failed"

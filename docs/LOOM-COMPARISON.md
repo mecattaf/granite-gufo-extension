@@ -1,10 +1,17 @@
 # Loom comparison and portable optimization candidates
 
-Status: source review, CPU builds and a bounded GPU correctness window completed
-on 2026-12-04. The RMS primitive passed 24 exact-byte cases; image spans passed
-one complete Docling output and one complete Vision output against the control.
-No qualified model speed result is claimed. These candidates retain the
-independent HF target and need remaining model and matched timing gates.
+Source review, complete generation/cache/HTTP qualification and matched
+capacity measurements completed on Gufo 0.39.0 on 2026-12-04. Eight-row AR
+capacity improves completed-request throughput over four rows by 20.7% for
+Docling and 17.7% for Vision, with unchanged complete outputs. Isolated speed
+benefits for image spans and residual/RMS fusion remain unestablished. See
+[the actual page measurements](BENCHMARKS.md).
+
+Gufo 0.40.0 was released during this work. Main now targets that release;
+its rebuild and affected host/performance checks are pending. It embeds
+Loom 0.3.0/e2c41a7 and requires the official0.3-series package. The historical
+0.39/embedded0.2 results below remain separately labelled; do not feed its
+0.2 package unchanged to0.40 or relabel its measurements as latest.
 
 Loom is an existing, credible Granite Vision serving option. The native work
 still supplies a different contract: the original BF16 checkpoints and HF
@@ -22,8 +29,10 @@ has an unpublished implementation.
 
 | Component | Pin or artifact |
 | --- | --- |
-| Gufo release under test | `v0.39.0`, `ca42c1761cc900cd823961e58d9c02ee9bf86133` |
-| Gufo's Loom runtime source | hrx-system `0cd370f2baaa0cfef47cc23007f1a109906f8a52`, SDK 0.2.0 |
+| Current release target | `v0.40.0`, `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`; fresh checks pending |
+| Current Gufo's Loom runtime source | hrx-system `e2c41a720363911c04606ce0f4417e2d55630352`, SDK 0.3.0 |
+| Historical measured Gufo release | `v0.39.0`, `ca42c1761cc900cd823961e58d9c02ee9bf86133` |
+| Historical Gufo's Loom runtime source | hrx-system `0cd370f2baaa0cfef47cc23007f1a109906f8a52`, SDK 0.2.0 |
 | Current Vision Loom package | `83ee802d8f43ee5babdaed291d6781d9cc3babe1`, SDK 0.3.0 |
 | Official SDK 0.2 package tag | `v0.2.0` → `85b5ca75467b8a16bac404c35c9c11793e4f6e26` |
 | IBM base checkpoint | `ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069` |
@@ -67,19 +76,20 @@ and [image projection](https://github.com/gufo-org/gufo/blob/ca42c1761cc900cd823
 Kernel names identify exact definitions, rather than a claim about all Loom
 models. A source-reported gain is not a measurement of our implementation.
 
-Current qualification is the combined source-built width-4 candidate, module
+Historical0.39 qualification includes the combined source-built width-4 module
 `e9576ff329f3946632d2aabc99c52fba5d7d5a938d5ddc3638c72d9912d0bd54`:
 all 13 final correctness gates pass, including complete AR/MTP generation,
 cache isolation and six clean Gufo server lifetimes. The separate width-8
-candidate remains under qualification. Shared production stays on the baseline
-until actual end-to-end speed supports acceptance. A combined correctness
-result or source equivalence does not establish an isolated benefit for image
-spans, residual fusion or batching. Every speed acceptance remains pending.
+module passes all nine focused gates and matched capacity timings; main now
+contains its exact 28-file production source identity. The fresh 0.40 package
+must pass its own host checks. A combined correctness result or source
+equivalence does not establish an isolated speed benefit for image spans or
+residual fusion.
 
 | Observed Loom mechanism and evidence | Corresponding native path | Applicable action or prepared implementation | Correctness and speed status |
 | --- | --- | --- | --- |
 | Q4_K_M weights and Q8 scratch activation inputs; `L:g_mv_q4_k_k2560_t4_q8_r1` and related variants | Full BF16 weights in HIP device storage; BF16 hipBLASLt products | Retain Loom as the quantized candidate. A native quantized path would need separately generated artifacts and quality qualification; copying these kernels would change our precision contract. | Published package gates target the same GGUF in llama.cpp, not original HF BF16. No equal-precision speed claim. |
-| Shared weight traversal for several decode rows, including `L:g_mv_q4_k_k2560_t4_q8_r1`, t8/t16 and fused SwiGLU variants | Baseline runner uses independent serial scheduling; the source-built candidate shares BF16 matrix rows | Combined BF16 matrix rows retain per-request KV, canonical RMS and Q1 attention. Width 4 and width 8 remain distinct candidates. | The combined source-built width-4 candidate passes all 13 final correctness gates; width-8 qualification and matched speed acceptance remain pending. |
+| Shared weight traversal for several decode rows, including `L:g_mv_q4_k_k2560_t4_q8_r1`, t8/t16 and fused SwiGLU variants | Baseline runner uses independent serial scheduling; the source-built candidate shares BF16 matrix rows | Combined BF16 matrix rows retain per-request KV, canonical RMS and Q1 attention. Width 4 and width 8 remain distinct candidates. | Both source-built capacities pass their final 0.39 correctness gates. At logicalC8, width8 improves full-page throughput 20.7% for Docling and 17.7% for Vision over width 4, with identical reference outputs. Fresh0.40 results remain separate. |
 | Paired gate/up GEMV plus SwiGLU, `L:g_mv_q4_k_k2560_swiglu_q8_r2` and `_t4_q8_r2` | Two BF16 Linear calls then an explicitly rounded SwiGLU kernel | Candidate for a future BF16 epilogue or combined projection, preserving separate gate/up and activation rounding. Profile before implementing new GEMV kernels. | Not implemented; published quantized fusion is not directly compatible with BF16 HF arithmetic. |
 | One dispatch handles image token rows: `L:g_embed`, `L:g_deepstack` | `Runner::Images` originally submits one HIP copy or memset for every image token and every injection stream | **Compiled candidate:** group contiguous image token positions into spans and copy identical BF16 bytes using existing HIP operations. Isolated patch `native-image-spans-final.patch`. | CPU build/diff checks pass. Complete output hashes/counts match the control for Docling p5 and Vision chart-summary, both actual finish `stop`. The combined source-built candidate also passes all 13 final gates. Isolated image-span speed remains unmeasured. |
 | Fused residual add, RMS and row scaling, `L:g_post_add_norm_rs_live`, `_noh`, `_lv` | Separate Add then RmsNorm after attention in `detail::Layer` | **Compiled candidate:** `AddRmsNorm` shares the existing RMS reducer and launch geometry, preserving BF16 scale/add rounds. The candidate uses it only for `rows == 1 || canonical_norm`; observers and wider ordinary prefill retain the original sequence. Patch `native-residual-rms-final.patch`. | All 24 primitive cases pass exact residual/normalized bytes, including in-place buffers. Decode primitives improved, wider prefill primitives regressed and were excluded. The combined source-built candidate passes the final full-model gates; isolated fusion speed and matched combined timing remain unmeasured. |

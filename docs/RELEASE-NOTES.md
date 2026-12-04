@@ -5,9 +5,11 @@ Native Gufo extensions for **Granite Docling V2 2B** and **Granite Vision 5.0
 trained MTP heads with target verification. Vision uses ordinary autoregressive
 generation. Both run through Gufo's native C++/HIP extension and cache APIs.
 
-Publication remains pending complete dispatch/source-dependency qualification
-and matched speed/memory measurements. The results below are retained evidence;
-performance fields are deliberately unfinished.
+The current source targets Gufo 0.40.0; its rebuild and affected host checks
+are in progress. Historical Gufo 0.39.0 source-built correctness gates pass,
+and completed capacity/runtime measurements are recorded in
+[BENCHMARKS.md](BENCHMARKS.md). Remaining difficult-page latency, MTP and memory
+fields stay unfinished until actual measurements exist. Publication is pending.
 
 ## Precision and the larger-memory option
 
@@ -76,9 +78,9 @@ retain the original evidence checksums and workflow scope.
 
 The native baseline matches all teacher input/generated IDs through EOS on
 five complete Docling pages in AR and MTP, and seven Vision table/chart tasks.
-The separate batching candidate matches every complete C2/C4 input/generated
-ID and EOS comparison for both models. Combined image-span/residual-RMS/batching
-and source-dependency qualification remain open. Matching the BF16 teacher preserves its behavior;
+The combined source-built width4 and width8 candidates pass their complete
+generation/cache/HTTP gates on 0.39, including all matched-eight outputs.
+The new 0.40 host has separate required checks. Matching the BF16 teacher preserves its behavior;
 semantic correctness is checked separately above.
 
 One frozen C2 run returned exit 143 after writing exact output comparisons.

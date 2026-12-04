@@ -1,0 +1,143 @@
+{
+  "schema": "granite.gufo040-http-conformance-summary.v1",
+  "status": "pass",
+  "date": "2026-12-04",
+  "gufo_revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172",
+  "module_sha256": "2076ca58696d14b0cf38f71fff877b9a3ad6e648cb1eac57491e48ad68918d57",
+  "checks_passed": 63,
+  "owned_native_server_exits_zero": 6,
+  "modes": [
+    {
+      "mode": "docling-ar",
+      "gufo_revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+      "script_sha256": "7455c017c7775b02c54cc96185174b230e1aedebbb42380593f36c2e52ad9753",
+      "report_sha256": "0940f340f99bce3addbe999d76e6c25f038cdc30832d8ddc9c1fb45df0162b0a",
+      "observed_exit_sidecar_sha256": "ebe7d862bf943b857ba60997e28bd1126c1bab8aac4705723357caec2ef32105",
+      "actual_outer_exit_code": 0,
+      "native_server_exit_codes": {
+        "ram": 0,
+        "disk_restart": 0
+      },
+      "concurrency": 8,
+      "max_output_tokens": 64,
+      "checks": {
+        "model_discovery": true,
+        "cold_request_executed": true,
+        "unchanged_retry_exact": true,
+        "unchanged_retry_reuses_whole_prompt": true,
+        "different_image_not_reused": true,
+        "interleaved_requests_isolated": true,
+        "native_host_selected_full_batch_width": true,
+        "sampled_json_schema": true,
+        "stream_nonstream_seeded_replay_exact": true,
+        "stream_cancelled_after_real_content": true,
+        "retry_after_cancel_exact": true,
+        "six_turn_greedy_seeded_replay": true,
+        "six_turn_greedy_mixed_stop_boundaries": true,
+        "six_turn_sampled_seeded_replay": true,
+        "six_turn_sampled_mixed_stop_boundaries": true,
+        "ram_server_alive_before_owned_stop": true,
+        "ram_server_exit_zero": true,
+        "restart_disk_restore_exact": true,
+        "restart_reuses_disk_whole_prompt": true,
+        "disk_server_alive_before_owned_stop": true,
+        "disk_server_exit_zero": true
+      },
+      "actual_width_contract": "AR peers select physical8"
+    },
+    {
+      "mode": "docling-mtp",
+      "gufo_revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+      "script_sha256": "7455c017c7775b02c54cc96185174b230e1aedebbb42380593f36c2e52ad9753",
+      "report_sha256": "e6221d8fd8d0d14ee61be149a6e61a0619f7c133663472df52bbdbc72051e763",
+      "observed_exit_sidecar_sha256": "c12dd0d1b9ccef6e6640dd5b16c48b4b14f15947f12ca3b5289cc16338c29ac1",
+      "actual_outer_exit_code": 0,
+      "native_server_exit_codes": {
+        "ram": 0,
+        "disk_restart": 0
+      },
+      "concurrency": 8,
+      "max_output_tokens": 64,
+      "checks": {
+        "model_discovery": true,
+        "cold_request_executed": true,
+        "unchanged_retry_exact": true,
+        "unchanged_retry_reuses_whole_prompt": true,
+        "different_image_not_reused": true,
+        "interleaved_requests_isolated": true,
+        "sampled_json_schema": true,
+        "stream_nonstream_seeded_replay_exact": true,
+        "sampled_draft_rejection_exercised": true,
+        "stream_cancelled_after_real_content": true,
+        "retry_after_cancel_exact": true,
+        "six_turn_greedy_seeded_replay": true,
+        "six_turn_greedy_mixed_stop_boundaries": true,
+        "six_turn_sampled_seeded_replay": true,
+        "six_turn_sampled_mixed_stop_boundaries": true,
+        "ram_server_alive_before_owned_stop": true,
+        "ram_server_exit_zero": true,
+        "restart_disk_restore_exact": true,
+        "restart_reuses_disk_whole_prompt": true,
+        "disk_server_alive_before_owned_stop": true,
+        "disk_server_exit_zero": true
+      },
+      "actual_width_contract": "Eight concurrent HTTP sessions; observed MTP physical execution width1."
+    },
+    {
+      "mode": "vision-ar",
+      "gufo_revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+      "script_sha256": "7455c017c7775b02c54cc96185174b230e1aedebbb42380593f36c2e52ad9753",
+      "report_sha256": "b5d6b85d33fc08d7474701c5fd0e0629a9a3dcba1240dd0e4d764e248f56ff1e",
+      "observed_exit_sidecar_sha256": "bba702e984a14f540b41c6f3b7eddc8686ecef4af1b6a0fa6ef5ed0746cb6ae1",
+      "actual_outer_exit_code": 0,
+      "native_server_exit_codes": {
+        "ram": 0,
+        "disk_restart": 0
+      },
+      "concurrency": 8,
+      "max_output_tokens": 64,
+      "checks": {
+        "model_discovery": true,
+        "cold_request_executed": true,
+        "unchanged_retry_exact": true,
+        "unchanged_retry_reuses_whole_prompt": true,
+        "different_image_not_reused": true,
+        "interleaved_requests_isolated": true,
+        "native_host_selected_full_batch_width": true,
+        "sampled_json_schema": true,
+        "stream_nonstream_seeded_replay_exact": true,
+        "stream_cancelled_after_real_content": true,
+        "retry_after_cancel_exact": true,
+        "six_turn_greedy_seeded_replay": true,
+        "six_turn_greedy_mixed_stop_boundaries": true,
+        "six_turn_sampled_seeded_replay": true,
+        "six_turn_sampled_mixed_stop_boundaries": true,
+        "ram_server_alive_before_owned_stop": true,
+        "ram_server_exit_zero": true,
+        "restart_disk_restore_exact": true,
+        "restart_reuses_disk_whole_prompt": true,
+        "disk_server_alive_before_owned_stop": true,
+        "disk_server_exit_zero": true
+      },
+      "actual_width_contract": "AR peers select physical8"
+    }
+  ],
+  "docling_greedy_conversation_comparison": {
+    "schema": "granite.gufo040-docling-mode-conversation-comparison.v1",
+    "status": "pass",
+    "gufo_revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+    "source_reports": {
+      "http-docling-ar/report.json": "0940f340f99bce3addbe999d76e6c25f038cdc30832d8ddc9c1fb45df0162b0a",
+      "http-docling-mtp/report.json": "e6221d8fd8d0d14ee61be149a6e61a0619f7c133663472df52bbdbc72051e763"
+    },
+    "greedy_turns": 6,
+    "repetitions": 2,
+    "output_hashes_and_finish_boundaries_equal": true,
+    "scope": "Same six-turn HTTP workload, current released host. Semantic fact recall is not asserted; sampled replay is checked within each mode, not presumed identical across algorithms.",
+    "timing_qualified": false
+  },
+  "scope": "Actual released-host image-prefix HTTP, sampling/seed/schema, session isolation, actual cancellation/recovery and RAM/disk restore. Complete page correctness and performance measured separately. Semantic recall is not inferred.",
+  "timing_qualified": false,
+  "privacy": "No image, prompt, complete model output or recoverable token sequence included."
+}
