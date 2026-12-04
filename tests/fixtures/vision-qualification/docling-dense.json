@@ -1,0 +1,46 @@
+[
+  {
+    "stage": "image.initial",
+    "shape": [
+      14080,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 28835840,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.after.0",
+    "shape": [
+      14080,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 28835840,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.after.1",
+    "shape": [
+      14080,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 28835840,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.after.2",
+    "shape": [
+      14080,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 28835840,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  }
+]

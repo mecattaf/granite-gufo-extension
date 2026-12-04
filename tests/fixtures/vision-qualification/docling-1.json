@@ -1,0 +1,277 @@
+[
+  {
+    "stage": "vision.patch_conv",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.embeddings",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.norm1",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.query",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.key",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.value",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.attn_raw",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.out_proj",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.attn_residual",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.norm2",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.fc1",
+    "shape": [
+      1024,
+      4304
+    ],
+    "mismatches": 0,
+    "elements": 4407296,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.gelu",
+    "shape": [
+      1024,
+      4304
+    ],
+    "mismatches": 0,
+    "elements": 4407296,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0.fc2",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.0",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.8",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.14",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.16",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.20",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.24",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.block.26",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "vision.post_layernorm",
+    "shape": [
+      1024,
+      1152
+    ],
+    "mismatches": 0,
+    "elements": 1179648,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.initial",
+    "shape": [
+      256,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 524288,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.after.0",
+    "shape": [
+      256,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 524288,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.after.1",
+    "shape": [
+      256,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 524288,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  },
+  {
+    "stage": "image.after.2",
+    "shape": [
+      256,
+      2048
+    ],
+    "mismatches": 0,
+    "elements": 524288,
+    "max_absolute_error": 0.0,
+    "rms_error": 0.0
+  }
+]

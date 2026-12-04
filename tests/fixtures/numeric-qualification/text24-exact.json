@@ -1,0 +1,140 @@
+{
+  "all_exact": true,
+  "stages": [
+    {
+      "stage": "text.block.0",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.1",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.2",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.3",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.4",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.5",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.6",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.7",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.8",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.9",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.10",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.11",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.12",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.13",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.14",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.15",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.16",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.17",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.18",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.19",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.20",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.21",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.22",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "text.block.23",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "unnormalized-24",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "normalized-24",
+      "bytes": 36864,
+      "exact": true
+    },
+    {
+      "stage": "logits-24",
+      "bytes": 4816800,
+      "exact": true
+    }
+  ]
+}

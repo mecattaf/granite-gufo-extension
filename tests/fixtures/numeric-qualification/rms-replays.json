@@ -1,0 +1,165 @@
+{
+  "all_exact": true,
+  "cases": [
+    {
+      "case": "docling-block13-1-2048-full",
+      "elements": 2048,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-1-2048-single",
+      "elements": 2048,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-2-2048-full",
+      "elements": 4096,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-2-2048-single",
+      "elements": 4096,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-3-2048-full",
+      "elements": 6144,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-3-2048-single",
+      "elements": 6144,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-4-2048-full",
+      "elements": 8192,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-4-2048-single",
+      "elements": 8192,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-9-2048-full",
+      "elements": 18432,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-9-2048-single",
+      "elements": 18432,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-17-2048-full",
+      "elements": 34816,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-17-2048-single",
+      "elements": 34816,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-1819-2048-full",
+      "elements": 3725312,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-1819-2048-single",
+      "elements": 3725312,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-3368-2048-full",
+      "elements": 6897664,
+      "exact": true
+    },
+    {
+      "case": "docling-block13-3368-2048-single",
+      "elements": 6897664,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-1-2560-full",
+      "elements": 2560,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-1-2560-single",
+      "elements": 2560,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-2-2560-full",
+      "elements": 5120,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-2-2560-single",
+      "elements": 5120,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-3-2560-full",
+      "elements": 7680,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-3-2560-single",
+      "elements": 7680,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-4-2560-full",
+      "elements": 10240,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-4-2560-single",
+      "elements": 10240,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-9-2560-full",
+      "elements": 23040,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-9-2560-single",
+      "elements": 23040,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-17-2560-full",
+      "elements": 43520,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-17-2560-single",
+      "elements": 43520,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-1819-2560-full",
+      "elements": 4656640,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-1819-2560-single",
+      "elements": 4656640,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-3368-2560-full",
+      "elements": 8622080,
+      "exact": true
+    },
+    {
+      "case": "vision-block13-3368-2560-single",
+      "elements": 8622080,
+      "exact": true
+    }
+  ]
+}

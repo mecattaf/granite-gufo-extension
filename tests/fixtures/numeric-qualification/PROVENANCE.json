@@ -1,0 +1,22 @@
+{
+  "teacher": "torch 2.13.0+rocm10.1.0, Transformers 5.23.0, BF16, batch 1, SDPA",
+  "distribution": "Only provenance and compact result/size/hash records are distributed. Materialize binary operator fixtures locally from the pinned teacher. Private paper activations remain outside the source tree.",
+  "real-block13-rms": {
+    "model": "ibm-granite/granite-docling-v2-2b",
+    "revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+    "generator": "tools/text_reference.py; block12 output, block13 input_layernorm weight and output",
+    "format": "input.bin BF16[9,2048], weight.bin BF16[2048], expected.bin BF16[9,2048]; native little endian",
+    "license": "Apache-2.0",
+    "baseline": "16 BF16 differences with scalar/xor reduction; exact after matching pinned Torch MeanOps reduction"
+  },
+  "rms-replays.json": "tools/rms_replay_reference.py; actual Docling2048 and Vision2560 block13 inputs; full rows and independent row-1 replay; rows 1,2,3,4,9,17,1819,3368",
+  "text24-exact.json": "tools/text_reference.py plus tests/text_probe.cpp; unchanged 9-token teacher; every block residual, final states and all FP32 logits exact",
+  "real-p5-rms": {
+    "model": "ibm-granite/granite-docling-v2-2b",
+    "revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+    "generator": "tools/page_text_reference.py original p5 prefill layer1 norm2 row1181; tools/rms_boundary_reference.py repeats the real row17 times without changing values",
+    "format": "input.bin BF16[17,2048], weight.bin BF16[2048], expected.bin BF16[17,2048]; native little endian",
+    "license": "Apache-2.0",
+    "finding": "FP32 mean is exact; torch global rsqrt uses FP64 overload before FP32 rounding; rsqrtf differs by one FP32 ULP and flips7 BF16 outputs per row"
+  }
+}
