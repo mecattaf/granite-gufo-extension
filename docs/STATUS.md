@@ -3,16 +3,18 @@
 This is an implementation in progress. Docling now passes complete generated
 token parity on five original pages, with MTP both enabled and disabled.
 Vision also passes all seven complete table/chart generation cases.
-Final source-backed generation, serving, persistent-cache and performance
-qualification remain open. No speed claim is made for the new engines.
+The source-built combined width-4 and width-8 candidates pass their generation,
+serving and cache gates. Full-page performance measurements are running;
+optimization acceptance remains open. No speed claim is made at this checkpoint.
 
 The first local-control dependencies extracted native AMD wheel binaries. The registry's
 [review policy](https://github.com/gufo-org/gufo-extension/blob/main/REVIEW.md)
 requires reviewable source and prohibits prebuilt libraries and opaque
 generated blobs. The release flake now uses pinned source-built replacements;
 the wheel-extraction recipes have been removed from the release tree. Both
-source libraries pass the unchanged operator and encoder gates. Their fresh
-module builds still need complete generation and HTTP checks before release.
+source libraries pass the unchanged operator and encoder gates. The combined
+width-4 module passes final generation and HTTP checks; production acceptance
+still requires matched speed measurements.
 
 ## Fixed targets
 
@@ -71,8 +73,8 @@ module builds still need complete generation and HTTP checks before release.
   generated IDs, including seven actual EOS tokens, exactly match the pinned
   BF16 SDPA batch-1 teacher. The retained proof is
   `tests/fixtures/vision-qualification/generation.json`. These captures use the
-  declared native control dependencies; complete generation on the final
-  source-backed modules remains a separate gate.
+  declared native control dependencies; the source-built candidate's separate
+  complete-generation proof is recorded below.
 - Source-built dependencies: AOTriton retains all 108 required functionals and
   1,784 gfx1151 images with the exact reference key set and launch resources.
   Together with source MIOpen, it passes 32 unchanged operator checks and all
@@ -82,8 +84,47 @@ module builds still need complete generation and HTTP checks before release.
   `tests/fixtures/vision-qualification/source-dependencies.json` records pins,
   source/library/probe hashes, cold scratch bounds and comparison hashes.
 - Production runner and correctness probe compile against Gufo 0.39.0. Native
-  module installation and discovery pass. The Nix wrapper closure builds;
-  its final rebuild after integration remains required.
+  module installation and discovery pass. The source-only Nix baseline closure
+  and combined candidate modules build; each retains its own final build proof.
+- Final source-built width-4 candidate: all 13 planned gates pass, with native
+  and outer exit codes both zero. They cover cache isolation, complete C4 AR
+  outputs for both models, all five Docling MTP pages, and the three HTTP
+  AR/MTP configurations. All six owned Gufo server lifetimes exit zero.
+  The qualified module SHA-256 is
+  `e9576ff329f3946632d2aabc99c52fba5d7d5a938d5ddc3638c72d9912d0bd54`;
+  the private proof is
+  `/tmp/gufo-ibm-optimized-evidence/final-source-qualification.json`.
+  This is candidate correctness evidence: shared production remains the
+  baseline module `4564da6c1a843afa889558890623c9682bb29d8befc60c2cd102174345d2bdb4`
+  until measured speed supports accepting the changes. The independent
+  width-8 candidate has separate gates and no inherited performance claim.
+  An earlier unexplained exit 143 remains recorded; no cause or fix is claimed.
+  The corresponding HTTP server logs record actual cancelled finishes after
+  1 generated token for Docling AR, 5 for Docling MTP with real draft rounds,
+  and 1 for Vision AR, below the requested output limits. Exact retries after
+  cancellation also pass; this establishes server cancellation beyond a
+  client disconnection alone.
+- The separate width-8 source candidate passes all nine focused gates. All
+  11,293 Docling and 10,115 Vision generated IDs, including EOS and the
+  explicit repeated requests, match fresh serial controls and unchanged
+  independent teachers. Cache12, C6/C5 prefix checks, p5 MTP and installed-ID
+  HTTP8 controls pass. Both AR HTTP configurations actually select width8;
+  all native/outer exits and all six owned server exits are zero. The compact
+  proof is `tests/fixtures/numeric-qualification/batching-source-width8.json`.
+  An investigated manifest-path setup failure before inference is retained.
+  This does not establish a performance improvement or resolve the older 143.
+- An independent CPU arithmetic comparison is complete, with disclosed
+  backend differences. The default pinned CPU operations pass 26/32 checks;
+  stable FP64 GELU resolves the CPU oneDNN extreme-value overflow, while two
+  D72 attention comparisons still exceed the unchanged BF16 close policy.
+  Neither result changes the exact GPU goldens or full-model teachers. See
+  [CPU-OPERATOR-COMPARISON.md](CPU-OPERATOR-COMPARISON.md) for all failures,
+  policies, source pins and the source-derived CPU diagnostics.
+- Native model installation: both registered model IDs install and verify all
+  18 locked files using the verified local Hugging Face cache with an
+  unreachable network endpoint. No weights were downloaded or original files
+  modified. The installed baseline extension and isolated model store are
+  recorded in `tests/fixtures/model-install-qualification/native.json`.
 - Component-cache test passes target/MTP KV bytes, hidden/frontier bytes,
   counters, piece ordering, incomplete-restore rejection, failure latch,
   repeated restore and mutation guards. The first run exposed a race in the
@@ -130,10 +171,10 @@ end-to-end speed claims.
 
 ## Remaining release gates
 
-1. Complete generated IDs/EOS and MTP checks on the fresh final modules using
-   both qualified source libraries, including real independent batching.
-2. Final-source Gufo HTTP streaming, structured output, cancellation, seeded
-   interleaving and isolation, plus MTP with RAM/disk checkpoint restore.
+1. Select the release capacity using matched full-page timings; retain both
+   completed source-candidate correctness proofs independently.
+2. Keep final-source HTTP streaming, structured output, cancellation, seeded
+   isolation and MTP RAM/disk restore qualified on the selected release module.
 3. Clean installed module/closure and native model-install verification,
    metadata, formatting and focused upstream contract checks.
 4. Matched speed/memory tests against the retained Transformers Docling BF16

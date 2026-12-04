@@ -1,0 +1,25 @@
+{
+  "schema": "granite.cpu-gpu-contract-replay-policy.v1",
+  "recorded_before_contract_replay_results": true,
+  "recorded_at_utc": "2026-12-04T13:29:44.558382+00:00",
+  "original_policy_sha256": "136fb88e6c803d2f1e16b50b7ad5b5cca187f7ae90c7a6ef13a8e658860821f9",
+  "tolerances_unchanged": {
+    "rtol": 0.016,
+    "atol": 1e-05
+  },
+  "original_default_cpu_failed_report_preserved": true,
+  "attention": "Source-derived FP32 log2 scores, blockwise online max/denominator/accumulator rescaling, exponentials rounded to BF16 before FP32 PV product, FP32 normalization and final BF16 cast. Replay BOTH BLOCK_N16 and32, the exact complete wave32 tuning/base N choices, reporting all results without selecting a passing variant. No claim to reproduce native selected tile or exact dot/reduction instruction order.",
+  "gelu": "Independent FP64 CPU erf/tanh formula via ATen float64, rounded once to BF16. This avoids observed CPU oneDNN BF16 overflow, while preserving the original default CPU oneDNN report and all nonfinite counts.",
+  "sources": {
+    "attention": "ROCm/aotriton@c11b5b886a10a00f925f74133d38b3505e67ccd9 modules/flash/kernel/fwd_kernel_inner.py:184-201,230-265 and fwd_kernel.py:572-588",
+    "tile_space": "same source modules/flash/aot/attn_fwd.py:25-34,96-105",
+    "gelu_gpu": "pytorch/pytorch@a8ec1f47c5b233927bf23f5cd8f68db3475af226 aten/src/ATen/native/cuda/ActivationGeluKernel.cu:21-39",
+    "gelu_cpu_dispatch": "same pinned PyTorch aten/src/ATen/native/Activation.cpp:378-411 and cpu/Gelu.h:61-73"
+  },
+  "not_changed": [
+    "Original GPU teacher/goldens",
+    "Native operator output files",
+    "Native production math/source",
+    "Original32case CPU comparison policy or failed report"
+  ]
+}

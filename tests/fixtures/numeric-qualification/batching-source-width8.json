@@ -1,0 +1,796 @@
+{
+  "schema": "granite.width8-focused-qualification.v1",
+  "status": "pass",
+  "build_manifest_sha256": "2d05c2e6bac39b549eb9df42d04efd77bb65e92438f7cb303ef3f0ecb9302fe9",
+  "teacher_index_sha256": "71e78b318b791464d8a10760bd33528996de1216adf33dcf01785c86db60bf7a",
+  "module": {
+    "path": "/nix/store/ylms0g4863w08pm3fap7lfkq1rqp11fv-gufo-granite-modules-0.1.0/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
+    "sha256": "5127c856525d10ae14046b9dea8c32cd42b6e1e9e2931d95b9c9d56665422407"
+  },
+  "http_gufo_binary": {
+    "path": "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+    "sha256": "b0bbec5f96aed3c0355e46dbe1349f30e8e354e2dcc44a623bd6b72a7ce2b272",
+    "wrapped_elf": {
+      "path": "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/.gufo-wrapped",
+      "sha256": "f4727d9343f17e9dc010092985471be83e652c413cedfd94c089d2fb3717e8e8"
+    }
+  },
+  "gates": [
+    {
+      "id": "cache12",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "22382f76686205335741b97d2691ccacabf8287cee04a56316120988bacad1c6",
+      "signal_trace_sha256": "5c0767955ed0b0e71ee90dc5e1af820eeb201957106591697da8d6c76601e85d",
+      "checks": [
+        "shared_execution_stream",
+        "stream_owner_outlives_adapter",
+        "live_peer_cache_isolation",
+        "target_kv",
+        "mtp_kv",
+        "pending_hidden",
+        "pending_metadata",
+        "piece_order",
+        "incomplete_restore_negative_control",
+        "failure_latch",
+        "repeated_restore",
+        "mutation_guards"
+      ]
+    },
+    {
+      "id": "docling-prefix-c6-resolved",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "3fe87a21e00db0deed8b3cdb909d0a51d09d7d75e4a98b502e0752a6e59fdbf4",
+      "signal_trace_sha256": "bfcd4b6a78e67780067c03772a4c6c642249aa513118c55ca5107ec8e4779fa8",
+      "cases": [
+        {
+          "id": "p1-regression",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "2fbacb35058525f73ea9c9aeba185883837e1db409a9f2c030827a1722ecf131",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 64,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p2-factor",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "fda03868446355c411785eac31fafcab7df53553af29ec223d4fbf941da92014",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 64,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p3-triangular",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "83fa67e2ab359c360f62ddf64b201f49702074aba77feb8b90ce037fcdc5b00d",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 64,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p4-ranking",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "eea096f14bba68accd5caf928b1a7918668df35718b57ce96f89fef4a637693a",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 64,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p5-panels",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "d212c014a318c4d0cad5c07525770c5213c72a4a940d76b7c093209488a09bb5",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 64,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p1-regression-repeat-2",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "2fbacb35058525f73ea9c9aeba185883837e1db409a9f2c030827a1722ecf131",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 64,
+            "7": 0,
+            "8": 0
+          }
+        }
+      ],
+      "isolation": {
+        "shared_stream": true,
+        "cancelled_row_untouched": true,
+        "invalid_token_isolation": true,
+        "duplicate_request_rejection": true,
+        "duplicate_decode_preserves_rng_and_pending": true,
+        "duplicate_fallback_preserves_rng_and_pending": true,
+        "eos_peer_isolation": true
+      },
+      "output_sha256": "e491c762844e8f7a01646d9bf2c2415e4e2d09c2136aca69a41b1c87eb47504c"
+    },
+    {
+      "id": "vision-prefix-c5",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "7d2e7c48fb72099bea9e8ae2c945d5664584e74615f7d40ad4d48679804ce636",
+      "signal_trace_sha256": "8135277d4cbabc0da0d241a2d826c20ef5b7d958d57760bd84b6d1cf072a39dd",
+      "cases": [
+        {
+          "id": "p1-regression-table",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "7fc8bbdbfcef6b3a20f3002c714ed130236922349287000819ccdb24f0f10fe1",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 64,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p2-factor-table",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "eba17326d79129b584bf0846221531dacab67c52b953915959a98c7c0fa5686b",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 64,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p3-triangular-table",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "756053d5725e557607b045095406efeeb55e8aaedce87b70c541fd6c709482c9",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 64,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p4-ranking-table",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "c45ed22efbd4112503a387e34324de023f1d5ec45ac0056fb778bf4bbc96f834",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 64,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          }
+        },
+        {
+          "id": "p5-panels-table",
+          "teacher_prefix_exact": true,
+          "complete_output": false,
+          "generated_ids": 64,
+          "eos_included": false,
+          "reference_sha256": "e08a65d511a18b0b2b863f09da7d5bc18cdea74d5fd32bce9ff6dc229d275450",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 64,
+            "6": 0,
+            "7": 0,
+            "8": 0
+          }
+        }
+      ],
+      "isolation": {
+        "shared_stream": true,
+        "cancelled_row_untouched": true,
+        "invalid_token_isolation": true,
+        "duplicate_request_rejection": true,
+        "duplicate_decode_preserves_rng_and_pending": true,
+        "duplicate_fallback_preserves_rng_and_pending": true,
+        "eos_peer_isolation": true
+      },
+      "output_sha256": "8d008f27202676cb39e18c69a91c29f4b181e4cf62544d05662ae6b1ae2a8075"
+    },
+    {
+      "id": "docling-full-c8",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "ad3c852d089c8b95b961403338ed2abcc3b3f17421a53f00ef4104ce578bce62",
+      "signal_trace_sha256": "ed5ad444a23ca5fc17a8edff29e1248138311e934ddd0a6d26fb74e894becdb9",
+      "cases": [
+        {
+          "id": "p1-regression",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1391,
+          "eos_included": true,
+          "reference_sha256": "2fbacb35058525f73ea9c9aeba185883837e1db409a9f2c030827a1722ecf131",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 360,
+            "6": 0,
+            "7": 40,
+            "8": 990
+          }
+        },
+        {
+          "id": "p2-factor",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1779,
+          "eos_included": true,
+          "reference_sha256": "fda03868446355c411785eac31fafcab7df53553af29ec223d4fbf941da92014",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 388,
+            "4": 0,
+            "5": 360,
+            "6": 0,
+            "7": 40,
+            "8": 990
+          }
+        },
+        {
+          "id": "p3-triangular",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1031,
+          "eos_included": true,
+          "reference_sha256": "83fa67e2ab359c360f62ddf64b201f49702074aba77feb8b90ce037fcdc5b00d",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 40,
+            "8": 990
+          }
+        },
+        {
+          "id": "p4-ranking",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 991,
+          "eos_included": true,
+          "reference_sha256": "eea096f14bba68accd5caf928b1a7918668df35718b57ce96f89fef4a637693a",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 990
+          }
+        },
+        {
+          "id": "p5-panels",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1900,
+          "eos_included": true,
+          "reference_sha256": "d212c014a318c4d0cad5c07525770c5213c72a4a940d76b7c093209488a09bb5",
+          "physical_width_steps": {
+            "1": 121,
+            "2": 0,
+            "3": 388,
+            "4": 0,
+            "5": 360,
+            "6": 0,
+            "7": 40,
+            "8": 990
+          }
+        },
+        {
+          "id": "p1-regression-repeat-2",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1391,
+          "eos_included": true,
+          "reference_sha256": "2fbacb35058525f73ea9c9aeba185883837e1db409a9f2c030827a1722ecf131",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 360,
+            "6": 0,
+            "7": 40,
+            "8": 990
+          }
+        },
+        {
+          "id": "p2-factor-repeat-2",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1779,
+          "eos_included": true,
+          "reference_sha256": "fda03868446355c411785eac31fafcab7df53553af29ec223d4fbf941da92014",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 388,
+            "4": 0,
+            "5": 360,
+            "6": 0,
+            "7": 40,
+            "8": 990
+          }
+        },
+        {
+          "id": "p3-triangular-repeat-2",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1031,
+          "eos_included": true,
+          "reference_sha256": "83fa67e2ab359c360f62ddf64b201f49702074aba77feb8b90ce037fcdc5b00d",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 40,
+            "8": 990
+          }
+        }
+      ],
+      "isolation": {
+        "shared_stream": true,
+        "cancelled_row_untouched": true,
+        "invalid_token_isolation": true,
+        "duplicate_request_rejection": true,
+        "duplicate_decode_preserves_rng_and_pending": true,
+        "duplicate_fallback_preserves_rng_and_pending": true,
+        "eos_peer_isolation": true
+      },
+      "output_sha256": "afc6e3e4253ad75ca050c0ece30e6b60246365b7232906040fd4640d5684914b"
+    },
+    {
+      "id": "vision-full-c8",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "ad3c852d089c8b95b961403338ed2abcc3b3f17421a53f00ef4104ce578bce62",
+      "signal_trace_sha256": "2623eefa2216cd08998a288c08dc9ac5a1a7ddc35ec3557ea23919695e1f8b5a",
+      "cases": [
+        {
+          "id": "p1-regression-table",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1149,
+          "eos_included": true,
+          "reference_sha256": "7fc8bbdbfcef6b3a20f3002c714ed130236922349287000819ccdb24f0f10fe1",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 714,
+            "7": 372,
+            "8": 62
+          }
+        },
+        {
+          "id": "p2-factor-table",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 2158,
+          "eos_included": true,
+          "reference_sha256": "eba17326d79129b584bf0846221531dacab67c52b953915959a98c7c0fa5686b",
+          "physical_width_steps": {
+            "1": 401,
+            "2": 11,
+            "3": 88,
+            "4": 509,
+            "5": 0,
+            "6": 714,
+            "7": 372,
+            "8": 62
+          }
+        },
+        {
+          "id": "p3-triangular-table",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1757,
+          "eos_included": true,
+          "reference_sha256": "756053d5725e557607b045095406efeeb55e8aaedce87b70c541fd6c709482c9",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 11,
+            "3": 88,
+            "4": 509,
+            "5": 0,
+            "6": 714,
+            "7": 372,
+            "8": 62
+          }
+        },
+        {
+          "id": "p4-ranking-table",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1746,
+          "eos_included": true,
+          "reference_sha256": "c45ed22efbd4112503a387e34324de023f1d5ec45ac0056fb778bf4bbc96f834",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 88,
+            "4": 509,
+            "5": 0,
+            "6": 714,
+            "7": 372,
+            "8": 62
+          }
+        },
+        {
+          "id": "p5-panels-table",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1658,
+          "eos_included": true,
+          "reference_sha256": "e08a65d511a18b0b2b863f09da7d5bc18cdea74d5fd32bce9ff6dc229d275450",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 509,
+            "5": 0,
+            "6": 714,
+            "7": 372,
+            "8": 62
+          }
+        },
+        {
+          "id": "ibm-example-chart-csv",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 63,
+          "eos_included": true,
+          "reference_sha256": "010cc83ead4695b08cadf56bce8606b4c7d908f94edb989abd758d7e13e22fff",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 62
+          }
+        },
+        {
+          "id": "ibm-example-chart-summary",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 435,
+          "eos_included": true,
+          "reference_sha256": "7bd50e1eae0402a2424118a3d7bc6e267494413b60d39377c93798715f6f8f31",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 372,
+            "8": 62
+          }
+        },
+        {
+          "id": "p1-regression-table-repeat-2",
+          "teacher_prefix_exact": true,
+          "complete_output": true,
+          "generated_ids": 1149,
+          "eos_included": true,
+          "reference_sha256": "7fc8bbdbfcef6b3a20f3002c714ed130236922349287000819ccdb24f0f10fe1",
+          "physical_width_steps": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 714,
+            "7": 372,
+            "8": 62
+          }
+        }
+      ],
+      "isolation": {
+        "shared_stream": true,
+        "cancelled_row_untouched": true,
+        "invalid_token_isolation": true,
+        "duplicate_request_rejection": true,
+        "duplicate_decode_preserves_rng_and_pending": true,
+        "duplicate_fallback_preserves_rng_and_pending": true,
+        "eos_peer_isolation": true
+      },
+      "output_sha256": "95d9572177274a13f33b72264b2086d37042ce411bd12776544cd95055b903ee"
+    },
+    {
+      "id": "docling-p5-panels-mtp",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "1f638f5fbae92b6d4c172d77a55400626507f688a01c8e45ae60c2ceb3f7b2bd",
+      "signal_trace_sha256": "9b6a2048157c289008b857f4c5cef64baea1270d86053ef5afa89572d0f8fcd2",
+      "all_ids_exact": true,
+      "generated_ids_including_eos": 1900,
+      "reference_sha256": "d212c014a318c4d0cad5c07525770c5213c72a4a940d76b7c093209488a09bb5",
+      "output_sha256": "af3d28350b557c7f0a2b7fb38f99395772c4f51ceca71430972a06daff5ab3d6",
+      "draft_tokens": 1512,
+      "draft_accepted_tokens": 1395
+    },
+    {
+      "id": "http-docling-ar",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "79df3223c35628279d25c1b9994ed820b754354691ed356c3a2ee5293e238324",
+      "signal_trace_sha256": "eb2a672258128c504938e1f1c94b07fbb45884722511effef3ac6c15549109cc",
+      "checks": {
+        "model_discovery": true,
+        "cold_request_executed": true,
+        "unchanged_retry_exact": true,
+        "unchanged_retry_reuses_whole_prompt": true,
+        "different_image_not_reused": true,
+        "interleaved_requests_isolated": true,
+        "native_host_selected_full_batch_width": true,
+        "sampled_json_schema": true,
+        "stream_nonstream_seeded_replay_exact": true,
+        "stream_cancelled_after_real_content": true,
+        "retry_after_cancel_exact": true,
+        "six_turn_greedy_seeded_replay": true,
+        "six_turn_greedy_mixed_stop_boundaries": true,
+        "six_turn_sampled_seeded_replay": true,
+        "six_turn_sampled_mixed_stop_boundaries": true,
+        "restart_disk_restore_exact": true,
+        "restart_reuses_disk_whole_prompt": true
+      },
+      "output_sha256": "b96e222a94932fa22324e6f9511ee804f52bbad72cdf2810ff041f52693ff878",
+      "shutdown_review_pending": false,
+      "server_exits": {
+        "schema": "granite.native-http-shutdown-audit.v1",
+        "status": "pass",
+        "contract": "unchanged native Server requests process-group SIGTERM; Gufo0.39 drains and returns0",
+        "signal_trace_sha256": "eb2a672258128c504938e1f1c94b07fbb45884722511effef3ac6c15549109cc",
+        "servers": [
+          {
+            "pid_in_trace_namespace": 772818,
+            "exec_timestamp": 1796390287.687613,
+            "intended_signal": "SIGTERM",
+            "sender_pid_in_trace_namespace": 772817,
+            "stop_timestamp": 1796390310.157833,
+            "actual_exit": 0,
+            "exit_timestamp": 1796390310.537287
+          },
+          {
+            "pid_in_trace_namespace": 773048,
+            "exec_timestamp": 1796390310.59384,
+            "intended_signal": "SIGTERM",
+            "sender_pid_in_trace_namespace": 772817,
+            "stop_timestamp": 1796390316.126866,
+            "actual_exit": 0,
+            "exit_timestamp": 1796390316.432847
+          }
+        ]
+      }
+    },
+    {
+      "id": "http-docling-mtp",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "9823dd0af8cc2d6596d3af260bf7e14191759c5499cca78f733469d72a9d8135",
+      "signal_trace_sha256": "a74cd7f197ba73f5e9bb4500585fcdabf02788a257648e6a3d1f4849ab772c68",
+      "checks": {
+        "model_discovery": true,
+        "cold_request_executed": true,
+        "unchanged_retry_exact": true,
+        "unchanged_retry_reuses_whole_prompt": true,
+        "different_image_not_reused": true,
+        "interleaved_requests_isolated": true,
+        "sampled_json_schema": true,
+        "stream_nonstream_seeded_replay_exact": true,
+        "sampled_draft_rejection_exercised": true,
+        "stream_cancelled_after_real_content": true,
+        "retry_after_cancel_exact": true,
+        "six_turn_greedy_seeded_replay": true,
+        "six_turn_greedy_mixed_stop_boundaries": true,
+        "six_turn_sampled_seeded_replay": true,
+        "six_turn_sampled_mixed_stop_boundaries": true,
+        "restart_disk_restore_exact": true,
+        "restart_reuses_disk_whole_prompt": true
+      },
+      "output_sha256": "cf677dbd065258aacac1a7ff8f8b8437808f141ad6315e54faf7d7affeb5c025",
+      "shutdown_review_pending": false,
+      "server_exits": {
+        "schema": "granite.native-http-shutdown-audit.v1",
+        "status": "pass",
+        "contract": "unchanged native Server requests process-group SIGTERM; Gufo0.39 drains and returns0",
+        "signal_trace_sha256": "a74cd7f197ba73f5e9bb4500585fcdabf02788a257648e6a3d1f4849ab772c68",
+        "servers": [
+          {
+            "pid_in_trace_namespace": 773162,
+            "exec_timestamp": 1796390331.19061,
+            "intended_signal": "SIGTERM",
+            "sender_pid_in_trace_namespace": 773161,
+            "stop_timestamp": 1796390362.388894,
+            "actual_exit": 0,
+            "exit_timestamp": 1796390362.77924
+          },
+          {
+            "pid_in_trace_namespace": 773896,
+            "exec_timestamp": 1796390362.876408,
+            "intended_signal": "SIGTERM",
+            "sender_pid_in_trace_namespace": 773161,
+            "stop_timestamp": 1796390368.001521,
+            "actual_exit": 0,
+            "exit_timestamp": 1796390368.266026
+          }
+        ]
+      }
+    },
+    {
+      "id": "http-vision-ar",
+      "native_exit": 0,
+      "outer_exit": 0,
+      "process_log_sha256": "79df3223c35628279d25c1b9994ed820b754354691ed356c3a2ee5293e238324",
+      "signal_trace_sha256": "c435788220d2138d49fef31d46e26bd57bd70dc591357649b37e98c0c5ff6885",
+      "checks": {
+        "model_discovery": true,
+        "cold_request_executed": true,
+        "unchanged_retry_exact": true,
+        "unchanged_retry_reuses_whole_prompt": true,
+        "different_image_not_reused": true,
+        "interleaved_requests_isolated": true,
+        "native_host_selected_full_batch_width": true,
+        "sampled_json_schema": true,
+        "stream_nonstream_seeded_replay_exact": true,
+        "stream_cancelled_after_real_content": true,
+        "retry_after_cancel_exact": true,
+        "six_turn_greedy_seeded_replay": true,
+        "six_turn_greedy_mixed_stop_boundaries": true,
+        "six_turn_sampled_seeded_replay": true,
+        "six_turn_sampled_mixed_stop_boundaries": true,
+        "restart_disk_restore_exact": true,
+        "restart_reuses_disk_whole_prompt": true
+      },
+      "output_sha256": "28467be3b33d8816308ecdf679d242a05460b25021f7748bf7bd14a03799b3da",
+      "shutdown_review_pending": false,
+      "server_exits": {
+        "schema": "granite.native-http-shutdown-audit.v1",
+        "status": "pass",
+        "contract": "unchanged native Server requests process-group SIGTERM; Gufo0.39 drains and returns0",
+        "signal_trace_sha256": "c435788220d2138d49fef31d46e26bd57bd70dc591357649b37e98c0c5ff6885",
+        "servers": [
+          {
+            "pid_in_trace_namespace": 774033,
+            "exec_timestamp": 1796390381.165563,
+            "intended_signal": "SIGTERM",
+            "sender_pid_in_trace_namespace": 774032,
+            "stop_timestamp": 1796390411.5601,
+            "actual_exit": 0,
+            "exit_timestamp": 1796390412.21086
+          },
+          {
+            "pid_in_trace_namespace": 774395,
+            "exec_timestamp": 1796390412.300132,
+            "intended_signal": "SIGTERM",
+            "sender_pid_in_trace_namespace": 774032,
+            "stop_timestamp": 1796390421.283466,
+            "actual_exit": 0,
+            "exit_timestamp": 1796390421.878373
+          }
+        ]
+      }
+    }
+  ],
+  "planned_gates": 9,
+  "timings_not_performance_claims": true,
+  "width4_final_source_proof": {
+    "path": "/tmp/gufo-ibm-optimized-evidence/final-source-qualification.json",
+    "sha256": "5b3da2cfeeb10810dc51fbeb6d31193f4b468692c2585f8ddff911369cddaad4"
+  },
+  "preserved_setup_failure": {
+    "case": "docling-prefix-c6",
+    "native_exit": 1,
+    "outer_exit": 1,
+    "cause": "copied manifest relative images/ paths resolved against the new evidence directory, where those files do not exist; failure before inference",
+    "correction": "only normalize image paths to unchanged original corpus files plus verified reference SHA metadata; CPU-verified image SHA/original nonpath identity; new attempt ID, original artifacts retained",
+    "output_sha256": "b3dccc64aa5f8de0ed8b9b9c0c8e06c5dc3d771f7dbca7baa6a4faa9fafab274"
+  },
+  "manifest_resolution_sha256": "5d44cb04fe1a412fbd659f9a8114da193bc989054d020a6e99bfd2638e6433f9",
+  "original_unexplained_exit143": "preserved separately in /tmp/gufo-granite-batch-native-evidence/v3/termination143.json; cause and relationship to implementation unknown",
+  "source_proof_sha256": "199a40466755f55ce4958bf618d80a0ec5e4ff5d16e4d492e1fb25853eb576fa",
+  "acceptance_scope": "Correctness-qualified candidate only; full-page speed acceptance is separate."
+}

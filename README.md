@@ -90,6 +90,9 @@ and chat template. `models.lock.json` pins every downloaded file's size and
 SHA-256 at the exact IBM revisions, including Docling's trained MTP weights.
 The downloads are approximately 5.38 GB for Docling and 8.00 GB for Vision;
 both checkpoints use Apache-2.0. The original model cards are included.
+Both native model IDs have passed isolated installation and SHA-256 verification
+of all 18 locked files from an existing verified cache, without a network
+download or modification of the original model directories.
 
 Gufo stores these files under `$GUFO_MODELS_DIR`, or its normal
 `$XDG_DATA_HOME/gufo/models` directory. Its installer resumes interrupted

@@ -1,0 +1,23 @@
+{
+  "schema": "granite.cpu-arithmetic-comparison-policy.v1",
+  "recorded_before_any_cpu_vs_native_result": true,
+  "recorded_at_utc": "2026-12-04T13:20:49.500370+00:00",
+  "fixtures": "/tmp/gufo-ibm-evidence/source-aotriton-v1/operators",
+  "reference": "Pinned Torch2.13.0+rocm10.1.0 / Transformers5.23.0 CPU operators on exactly the frozen BF16 inputs; CPU math SDPA backend. No CUDA/HIP initialization.",
+  "comparison_policy": "Documented torch.testing.assert_close dtype=bfloat16 defaults, fixed before running: abs(actual_native - expected_cpu) <=1e-5+0.016*abs(expected_cpu). Explicit equal_nan=True; same signed infinities only. Signed zeros equivalent.",
+  "rtol": 0.016,
+  "atol": 1e-05,
+  "source": "Exact installed torch.testing.assert_close public docstring bfloat16 row; read in isolated CPU process before fixture replay.",
+  "strict_gpu_goldens": "No changes/regeneration/tolerance changes. Independently recheck retained native GPU outputs against their original GPU teacher using original NaN/signed-zero equivalence.",
+  "required_reporting": [
+    "Each comparison element count, exact bit/semantic differences, BF16 ULP distance, max absolute error/RMSE, near-zero behavior, policy violations, signed-zero/NaN payload differences and finite/NaN/signed-infinity counts",
+    "Unexpected finite/nonfinite or tolerance discrepancy is a failed CPU comparison for investigation; do not broaden thresholds after seeing it",
+    "Input/original output SHA256 before/after; actual CPU outputs and checksums outside frozen fixture tree"
+  ],
+  "not_claimed": [
+    "CPU/GPU bit equality unless observed",
+    "Full CPU model EOS generation",
+    "Any modification of the strict GPU parity contract",
+    "Headline speed evidence"
+  ]
+}

@@ -6,8 +6,9 @@ Gufo's scheduler, cache or numerical code caused an IBM model discrepancy.
 
 Sources: deployed v0.39.0
 [`ca42c1761cc900cd823961e58d9c02ee9bf86133`](https://github.com/gufo-org/gufo/tree/ca42c1761cc900cd823961e58d9c02ee9bf86133)
-and current main
+and the initial audited main
 [`a23fa6357d44cdeb99dbb614217fc79e06810fee`](https://github.com/gufo-org/gufo/tree/a23fa6357d44cdeb99dbb614217fc79e06810fee).
+Later follow-up source pins and merge states are recorded beside each finding.
 No live services, model weights, user runtime directories or GPU workloads were
 changed. All experiments used private paths under `/tmp`.
 
@@ -21,6 +22,7 @@ changed. All experiments used private paths under `/tmp`.
 | Installed registry releases absent from the current index receive no warning | `list` says ready and `update` says up to date although review policy promises a withdrawal warning. | Reproduced using a synthetic registry-installed record in a private module store. | [Issue #1620](https://github.com/gufo-org/gufo/issues/1620); synthetic fixture only. |
 | Serving benchmark discards the terminal finish reason | A complete-output hash alone cannot distinguish an actual model stop from a token-limit stop. | CPU tests cover both endpoint profiles and a terminal empty-choice usage event. | [PR #1621](https://github.com/gufo-org/gufo/pull/1621) |
 | Cache transfer pool invokes optional diagnostic callbacks unconditionally | A valid caller omitting `info` or `warn` can throw `std::bad_function_call`. | Existing fake-HIP test reproduces the failure; all four callback-presence combinations pass after guarding only the diagnostic calls. | [PR #1623](https://github.com/gufo-org/gufo/pull/1623) |
+| Shared runner CLI drops image inputs | `prompt --image` and the first `chat --image` turn reach runner-only providers as text alone. | Request-recording CPU regression fails on unchanged main, then passes with ordered image bytes, retained history and explicit raw-image rejection. | [Issue #1638](https://github.com/gufo-org/gufo/issues/1638); [PR #1639](https://github.com/gufo-org/gufo/pull/1639) |
 
 ### Focused test configuration
 
@@ -87,9 +89,27 @@ fails on unpatched main and passes for neither, either and both callbacks after
 the change. The source also passes the pinned formatter and API/title checks.
 Both PRs were authored and verified as `mecattaf`. PR #1621 merged as
 `acb3d058e3d4ed0e999b40f11d754ad961ab628a`; the pinned benchmark helper remains
-byte-identical to that merged implementation. PR #1623 remains open, with its
-completed build and repository checks passing and GPU checks still pending at
-this checkpoint.
+byte-identical to that merged implementation. PR #1623 merged as
+`c88477ef4b7907bac8e7691b027e518a3096fc6e` on 2026-12-04. The installed stable
+release remains v0.39.0; these main-branch fixes do not change its version pin.
+
+### Runner CLI image requests
+
+[Issue #1638](https://github.com/gufo-org/gufo/issues/1638) records a shared CLI
+request-construction bug: runner-only `gufo prompt --image` and the first
+`gufo chat --image` turn omit the selected image bytes and `add_vision_id`.
+[PR #1639](https://github.com/gufo-org/gufo/pull/1639) attaches ordered encoded
+image bytes before text, keeps first-turn bytes in chat history, and explicitly
+rejects unreadable files and raw text plus images. The extension API is unchanged.
+
+The added request-recording regression fails on unchanged main `acb3d058`;
+after the fix, the prompt parser and all three prompt/chat/bench dispatch tests
+pass. Tests include binary bytes, multiple-image ordering, a leading empty
+chat line and retained bytes after deleting the files. Format, source-layout
+and extension-isolation checks pass. This is a CPU request-boundary proof,
+not an image encoder result. The PR was authored and verified as `mecattaf`
+and remains open at this checkpoint. The v0.39.0 benchmarks use image-bearing
+HTTP requests rather than relying on this unfixed CLI path.
 
 ### Diagnostic provenance
 

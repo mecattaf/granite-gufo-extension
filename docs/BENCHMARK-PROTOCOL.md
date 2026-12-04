@@ -18,6 +18,23 @@ Report these differences rather than treating batch eight as the teacher.
 Vision BF16 versus Loom Q4 is a cross-precision comparison, not a pure runtime
 speedup. Keep quality, token count, memory and elapsed time beside that result.
 
+The final measurement order starts with the fixed eight-request C8/B8 cycle,
+then C1 interactive and C4 controls. C2 is an exploratory follow-up if observed
+behavior warrants it. Every selected headline configuration receives one full
+corpus warmup and three measured repetitions, with an explicit 16384 output
+limit. Source-built native baseline, combined width-4 and width-8 candidates
+remain separate; Docling AR and MTP are separate runs. Width-8 correctness must
+pass before timing that candidate, and correctness alone does not accept an
+optimization into production.
+
+Native C8 runs explicitly configure eight host sessions; C1/C4 runs configure
+four. All three Loom controls retain four physical rows, so C8 there means
+eight HTTP requests queue through four rows. Static legacy B8 is a distinct
+execution contract. Record these reservations and observed execution plans;
+do not label logical concurrency as physical batch size or equate their memory
+commitments. Precision, cache, corpus order and per-request context remain
+explicit beside each result.
+
 ## Fixed inputs
 
 `tools/legacy_benchmark.py corpus` copies input PNG/JPEG files into a new private
@@ -150,6 +167,12 @@ counts/acceptance. Start with concurrency 1, 2 and 4; retain the reported
 physical execution width and plan rather than assuming concurrent requests
 mean batched GPU execution. Cache-off and continuation/cache measurements are
 separate histories.
+
+Targeted Vision cell evidence is C1 only. A timed C2/C4/C8 row inherits that
+score only through an identical full-output hash. A different hash needs its
+own complete, same-width capture and the unchanged scorer; one captured result
+does not qualify a different timed output. Native worker/barrier handling is
+reused. Full captures stay private and outside the timed measurement interval.
 
 ## Report only what was measured
 
