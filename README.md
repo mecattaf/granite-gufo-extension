@@ -15,14 +15,22 @@ using the models: a successful build is not a correctness or speed result.
 
 This candidate targets Gufo **0.40.0**, commit
 `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`, runtime extension API **0.3.67**.
-Its fresh SDK/module build and affected host checks are pending. Retained
-Gufo 0.39.0 measurements qualify only their recorded historical artifacts;
-they do not establish 0.40.0 quality or speed. The model arithmetic is unchanged.
+Its matching SDK/module build, 63 HTTP checks and complete eight-request
+benchmarks have passed. Final distribution checks and separate memory
+diagnostics remain pending in [STATUS.md](docs/STATUS.md). Retained Gufo
+0.39.0 measurements keep their original provenance. The model arithmetic is
+unchanged.
 The manifest keeps its minimum source API at **0.3.65** because this migration
 uses no newer API. Modules must be rebuilt for the exact SDK/toolchain they
 load into. See [the migration plan](reports/gufo040-migration-plan.json).
 The provider IDs are `granite-docling-v2-2b` and `granite-vision-5-0-4b`;
 the served/model ID for Vision retains its dot: `granite-vision-5.0-4b`.
+
+Use HTTP for image inference on Gufo 0.40.0. That release predates the merged
+[CLI image fix #1639](https://github.com/gufo-org/gufo/pull/1639): runner-only
+`prompt --image` and the first `chat --image` turn omit the image payload.
+Accepting `--image` is therefore not a valid image-inference check on 0.40.
+See the [source audit](docs/UPSTREAM-AUDIT.md#runner-cli-image-requests).
 
 ## Build a pinned package
 
@@ -106,6 +114,36 @@ and model-store environment must be available to the serving command.
 Existing local snapshot paths also work with `--model`. Inference reads local
 files only; no model weights are bundled with the extension. See
 [MODEL-CONTRACTS.md](docs/MODEL-CONTRACTS.md) for the architecture contracts.
+
+## Send an image over HTTP
+
+With the Vision server above running on port 8082, use a cropped table and its
+trained task tag:
+
+```sh
+base64 -w0 /absolute/path/table-crop.png | jq -Rs '. as $png | {
+  model: "granite-vision-5.0-4b",
+  messages: [{role: "user", content: [
+    {type: "image_url", image_url: {url: ("data:image/png;base64," + $png)}},
+    {type: "text", text: "<tables_html>"}
+  ]}],
+  temperature: 0, max_tokens: 16384, cache_prompt: false
+}' | curl -sS http://127.0.0.1:8082/v1/chat/completions \
+  -H 'Content-Type: application/json' --data-binary @-
+```
+
+For Docling, send a complete page to port 8081, with model
+`granite-docling-v2-2b` and text `<doclang>`. Its output is DocLang; conversion
+to a document or Markdown is a separate client step. Vision's task tags also
+include `<tables_otsl>`, `<chart2csv>` and `<chart2summary>`. A generic whole-page
+Markdown request does not reproduce the trained cropped-table task.
+
+For bulk Docling processing, `--sessions 8 --speculative off` uses the measured
+eight-row AR path. MTP is selected with `--speculative mtp`; its single-page
+latency and bulk throughput are reported separately in
+[the benchmarks](docs/BENCHMARKS.md).
+
+## Independent checks
 
 `tools/reference.py` captures a pinned Transformers 5.23.0 / tokenizers 0.23.1
 batch-1 oracle, including input and generated token IDs, EOS, preprocessing

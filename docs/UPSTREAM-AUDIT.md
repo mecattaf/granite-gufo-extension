@@ -23,7 +23,8 @@ changed. All experiments used private paths under `/tmp`.
 | Serving benchmark discards the terminal finish reason | A complete-output hash alone cannot distinguish an actual model stop from a token-limit stop. | CPU tests cover both endpoint profiles and a terminal empty-choice usage event. | [PR #1621](https://github.com/gufo-org/gufo/pull/1621) |
 | Cache transfer pool invokes optional diagnostic callbacks unconditionally | A valid caller omitting `info` or `warn` can throw `std::bad_function_call`. | Existing fake-HIP test reproduces the failure; all four callback-presence combinations pass after guarding only the diagnostic calls. | [PR #1623](https://github.com/gufo-org/gufo/pull/1623) |
 | Shared runner CLI drops image inputs | `prompt --image` and the first `chat --image` turn reach runner-only providers as text alone. | Request-recording CPU regression fails on unchanged main, then passes with ordered image bytes, retained history and explicit raw-image rejection. | [Issue #1638](https://github.com/gufo-org/gufo/issues/1638); [PR #1639](https://github.com/gufo-org/gufo/pull/1639) |
-| Loom packed decode retains default serial execution metrics | Configured or actually submitted cohorts can be reported as serial / width 1, so response usage cannot establish actual physical width. | Read-only source audit on latest main; no GPU or compiled regression claim. | [Issue #1643](https://github.com/gufo-org/gufo/issues/1643) |
+| Loom packed decode retains default serial execution metrics | Configured or actually submitted cohorts can be reported as serial / width 1, so response usage cannot establish actual physical width. | Source audit and a completed Gufo 0.40/Loom 0.3 runtime observation; no native cohort-width proof. | [Issue #1643](https://github.com/gufo-org/gufo/issues/1643) |
+| Extension installer overrides native CMake parallelism settings | Its unconditional bare `--parallel` prevents `CMAKE_BUILD_PARALLEL_LEVEL` from selecting the requested job count. | Native CMake argv probes and red/green installer regression; all 63 extension-manager tests pass. | [Issue #1652](https://github.com/gufo-org/gufo/issues/1652); [PR #1653](https://github.com/gufo-org/gufo/pull/1653), open. |
 
 ### Focused test configuration
 
@@ -110,9 +111,15 @@ chat line and retained bytes after deleting the files. Format, source-layout
 and extension-isolation checks pass. This is a CPU request-boundary proof,
 not an image encoder result. The PR was authored and verified as `mecattaf`
 and merged on 2026-12-04 as
-`816c2f8a698f787b4bbdb8d928add81c500f1dc9`. The deployed stable v0.39.0
-remains unchanged and does not contain this main-branch fix. Its benchmarks
-use image-bearing HTTP requests rather than relying on that CLI path.
+`816c2f8a698f787b4bbdb8d928add81c500f1dc9`. Both the historical v0.39.0
+artifact and the pinned v0.40.0 tag
+`37f2000f4a46aea9a63e481c1fa26c7b014d4f21` predate that fix. The exact
+[0.40 runner CLI](https://github.com/gufo-org/gufo/blob/37f2000f4a46aea9a63e481c1fa26c7b014d4f21/src/cli/runner_cli.cpp)
+still constructs text-only runner requests despite accepting `--image`.
+Use image-bearing HTTP requests for this release; CLI flag acceptance does
+not establish image inference. This known CLI limitation does not block the
+advertised and tested HTTP image path. No main-host build or expected-failure
+GPU smoke is needed to establish the source-level limitation.
 
 ### Loom cohort execution metrics
 
@@ -130,8 +137,31 @@ A truthful fix must report each actual native subgroup, accounting for mixed
 host/device paths, pending EOS, remaining budget and failed rows. Copying an
 outer requested width into every returned step would hide those differences.
 The existing fake embed test records submitted rows and offers a focused CPU
-regression. This finding is a read-only source audit; no built regression or
-new native GPU execution proof is claimed here.
+regression. A [runtime follow-up](https://github.com/gufo-org/gufo/issues/1643#issuecomment-7417900297)
+records the same serial / width 1 reporting in completed Gufo 0.40.0 / Loom
+0.3 image requests at logical C8 and configured sessions 8. Every timed request
+actually stopped, and the owned server and outer command exited zero. This
+confirms the reporting observation; it still does not identify native physical
+width or establish a failure to batch. No patched regression is claimed.
+
+### Extension build parallelism
+
+[Issue #1652](https://github.com/gufo-org/gufo/issues/1652) and
+[PR #1653](https://github.com/gufo-org/gufo/pull/1653) cover the native extension
+installer's unconditional bare `cmake --build ... --parallel`. On the audited
+main revision `ce1f379df9d353b5800b0ce78ee3f24bc59095ff`, that explicit option
+overrides `CMAKE_BUILD_PARALLEL_LEVEL=3`. Native CMake 4.3.4 and 4.4.4 probes
+show Ninja receiving only the target before the change, then `-j 3` and the
+target after removing the option. The former uses Ninja's native default;
+this evidence does not establish unlimited jobs.
+
+The two-file fix removes only the bare option and adds an assertion to the
+existing install/update workflow test. The regression fails before the fix,
+then passes; all 63 extension-manager tests, Clippy with warnings denied,
+formatting, workspace/API and title checks pass. These are CPU checks, not a
+build-speed benchmark. The issue, PR and commit were verified as `mecattaf`.
+The PR remains open; full upstream CI is pending. No new job policy, engine
+build, model math change or live service modification was introduced.
 
 ### Diagnostic provenance
 

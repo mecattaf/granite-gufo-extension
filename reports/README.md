@@ -108,6 +108,39 @@ speedup. Bars can show the measured precision/quality tradeoff independently.
 Static batch size and HTTP request concurrency retain their distinct labels.
 Use separate groups where timing boundaries or input mixes are not comparable.
 
+Optional top-level `case_comparisons` adds separate single-case latency tables
+under the corresponding model, without changing the primary full-corpus rows:
+
+```text
+case_comparisons:
+  - id: docling-p5-latency
+    model: docling-2b
+    case_id: p5-panels
+    label: Difficult page: p5
+    scope: Same approved full-page image and task; loading and warmup excluded.
+    corpus_sha256: exact single-case manifest SHA256
+    candidates: [completed candidate objects using the same shape above]
+```
+
+Every included candidate passes the existing artifact, measurement, precision
+and baseline checks. It must use C1 or B1, retain exactly the named one-case
+input order in every complete measured cycle, and match the declared subset
+corpus, output limit and cache setting. Every request must finish at actual EOS
+or `stop`. Use the usual reviewed source/lifecycle/outer-exit intake evidence;
+this option does not qualify unfinished runs. Omit a pending group or candidate
+until its actual completed artifact exists. A redacted legacy artifact can retain
+the native schema and all numeric/scalar checks while removing private token
+arrays; retain its checksum-bound derivation and original exit evidence.
+
+The table shows median complete-request latency, precision, C1/B1, AR/MTP,
+reference matches and actual finishes, with sources collapsed. Its extracted
+measurements, rounds and provenance also enter the JSON download. Single-case
+latencies have no shared axis with full-corpus cycles and establish neither
+population throughput nor an overall accuracy score. Baselines remain local to
+their table and retain the same comparison guards; static B1 and HTTP C1 are
+distinct timing contracts. The original report/download is unchanged when
+`case_comparisons` is absent.
+
 Both fair corpora are the compute manifests
 `/tmp/gufo-ibm-benchmark-corpus-{docling,vision}/manifest-matched-eight.json`.
 Each has eight explicit requests in fixed order, divisible by C1/C2/C4. Keep

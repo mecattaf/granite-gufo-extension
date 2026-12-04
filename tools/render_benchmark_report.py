@@ -298,16 +298,84 @@ def prepare(manifest, root):
         require(baseline["comparison_group"] == row["comparison_group"], "relative comparisons require a matched group")
         for key in ("corpus_sha256", "cycle_case_order", "max_tokens", "cache_prompt", "width", "width_kind"):
             require(baseline["measurement"][key] == row["measurement"][key], f"relative comparison differs in {key}")
-    return {"schema": "granite.benchmark-report-measurements.v1", "title": manifest["title"],
+    report = {"schema": "granite.benchmark-report-measurements.v1", "title": manifest["title"],
             "method": manifest["method"], "models": {key: {"title": MODELS[key], "workload": manifest["models"][key]["workload"],
                                                             "precision_decision": {field: manifest["models"][key]["precision_decision"][field]
                                                                                    for field in ("chosen_format", "reason", "evidence_candidates")},
                                                             "quality_examples": reviewed_examples(manifest["models"][key].get("quality_examples", []), root),
                                                             "candidates": rows} for key, rows in records.items()}}
+    if "case_comparisons" in manifest:
+        report["case_comparisons"] = prepare_case_comparisons(manifest["case_comparisons"], root)
+    return report
+
+
+def prepare_case_comparisons(groups, root):
+    require(isinstance(groups, list), "case_comparisons must be an array")
+    result, identifiers = [], set()
+    for group in groups:
+        require(isinstance(group, dict), "case comparison must be an object")
+        identifier = text(group.get("id"), "case comparison ID")
+        require(identifier not in identifiers, "duplicate case comparison ID")
+        identifiers.add(identifier)
+        model = group.get("model")
+        require(model in MODELS, "unknown case comparison model")
+        case_id = text(group.get("case_id"), "case comparison case_id")
+        label = text(group.get("label"), "case comparison label")
+        scope = text(group.get("scope"), "case comparison scope")
+        corpus = text(group.get("corpus_sha256"), "case comparison corpus SHA256")
+        candidates = group.get("candidates")
+        require(isinstance(candidates, list) and candidates, "case comparison needs completed candidates")
+        # Reuse the complete source, precision, observation and baseline checks.
+        nested = prepare({"schema": "granite.benchmark-report.v1", "title": label, "method": scope,
+                          "models": {key: {"workload": scope,
+                                           "precision_decision": {"chosen_format": None, "reason": scope,
+                                                                  "evidence_candidates": []},
+                                           "candidates": candidates if key == model else []}
+                                     for key in MODELS}}, root)
+        rows = nested["models"][model]["candidates"]
+        settings = None
+        for row in rows:
+            measured = row["measurement"]
+            require(measured["width"] == 1 and measured["requests_per_cycle"] == 1,
+                    "single-case latency requires C1 or B1 with one request per cycle")
+            require(measured["input_case_order"] == measured["cycle_case_order"] == [case_id],
+                    "single-case latency differs from the explicit case order")
+            require(measured["corpus_sha256"] == corpus, "single-case corpus differs from declared corpus")
+            finishes = measured["finishes"]
+            require(finishes.get("eos", 0) + finishes.get("stop", 0) == measured["requests"],
+                    "single-case latency requires actual complete EOS or stop on every request")
+            current = (measured["max_tokens"], measured["cache_prompt"])
+            require(settings is None or settings == current, "single-case output limit or cache setting differs")
+            settings = current
+        result.append({"id": identifier, "model": model, "case_id": case_id, "label": label,
+                       "scope": scope, "corpus_sha256": corpus, "candidates": rows})
+    return result
 
 
 def escaped(value):
     return html.escape(str(value), quote=True)
+
+
+def render_case_comparisons(groups, model):
+    sections = []
+    for group in groups:
+        if group["model"] != model:
+            continue
+        body = []
+        for row in group["candidates"]:
+            measured = row["measurement"]
+            n = measured["requests"]
+            matches = measured["quality"].get("exact_ids", 0) + measured["quality"].get("exact_output", 0)
+            width = "C1" if measured["width_kind"] == "request concurrency" else "B1"
+            detail = f"{row['precision']} · {width} · {'MTP' if row['mtp'] else 'AR'}"
+            cache = "prompt cache on" if measured["cache_prompt"] else "prompt cache off"
+            body.append(f'''<tr><th scope="row">{escaped(row['label'])}<span class="detail">{escaped(detail)}</span>
+<details class="run-source"><summary>Source and settings</summary><p>{cache} · {n} measured requests<br><code>{escaped(row['provenance']['file'])}</code><br>SHA256 <code>{row['provenance']['sha256']}</code></p></details></th>
+<td data-label="Complete request"><strong>{measured['median_request_seconds']:.2f} s</strong></td>
+<td data-label="Reference / finish">Reference match: {matches}/{n}<span class="detail">EOS / stop: {n}/{n}</span></td></tr>''')
+        sections.append(f'''<h3>{escaped(group['label'])}</h3><p class="intro">{escaped(group['scope'])} One fixed case at C1/B1; this is a latency comparison, not full-corpus throughput or overall accuracy.</p>
+<table class="case-latencies"><thead><tr><th scope="col">Measured run</th><th scope="col">Median complete request ↓</th><th scope="col">Reference / finish</th></tr></thead><tbody>{''.join(body)}</tbody></table>''')
+    return "".join(sections)
 
 
 def render(report):
@@ -343,9 +411,9 @@ def render(report):
             if row["baseline"]:
                 baseline = all_rows[row["baseline"]]
                 if baseline["precision"] == row["precision"]:
-                    latency_ratio = baseline["measurement"]["median_cycle_seconds"] / measured["median_cycle_seconds"]
+                    duration_ratio = measured["median_cycle_seconds"] / baseline["measurement"]["median_cycle_seconds"]
                     rate_ratio = measured["requests_per_hour"] / baseline["measurement"]["requests_per_hour"]
-                    relative = f"Latency {latency_ratio:.2f}×; throughput {rate_ratio:.2f}× vs {baseline['label']}"
+                    relative = f"Cycle time {duration_ratio:.2f}×; throughput {rate_ratio:.2f}× vs {baseline['label']}"
                 else:
                     relative = f"Cross-precision comparison with {baseline['label']}"
             relative_html = f'<span class="detail">{escaped(relative)}</span>' if relative else ""
@@ -385,7 +453,7 @@ def render(report):
 <details class="cell-sources"><summary>Cell sources and scope</summary>{sources}{scopes}<ul>{''.join(references)}</ul></details>'''
         sections.append(f'''<section id="{model}"><h2>{escaped(section['title'])}</h2><p>{escaped(section['workload'])}</p>
 <p class="precision"><strong>{escaped(choice)}</strong> {escaped(decision['reason'])}</p>
-<table class="measurements"><thead><tr><th scope="col">Measured run</th><th scope="col">Median full-cycle time ↓</th><th scope="col">Request throughput ↑</th><th scope="col">Reference / finish</th></tr></thead><tbody>{''.join(body)}</tbody></table>{example_html}</section>''')
+<table class="measurements"><thead><tr><th scope="col">Measured run</th><th scope="col">Median full-cycle time ↓</th><th scope="col">Request throughput ↑</th><th scope="col">Reference / finish</th></tr></thead><tbody>{''.join(body)}</tbody></table>{render_case_comparisons(report.get('case_comparisons', []), model)}{example_html}</section>''')
     payload = json.dumps(report, indent=2, allow_nan=False).encode()
     download = base64.b64encode(payload).decode()
     return HTML.replace("@@TITLE@@", escaped(report["title"])).replace("@@SECTIONS@@", "".join(sections)).replace(
@@ -406,7 +474,8 @@ section{margin-top:32px}button,a{color:inherit}button{background:transparent;bor
 a{text-underline-offset:3px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .intro,.detail{color:var(--muted)}.intro{max-width:95ch;font-size:14px}.precision{font-size:14px}.detail{display:block;font-size:12px;font-weight:400;margin-top:3px;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse;table-layout:fixed}thead th{text-align:left;font-size:12px;font-weight:500;padding:8px 12px;border-bottom:1px solid var(--line)}
-thead th:first-child{width:32%}thead th:nth-child(2){width:21%}thead th:nth-child(3){width:23%}tbody th,td{padding:12px;vertical-align:top;text-align:left;font-weight:400}tbody th{font-weight:600}.measurements tbody tr,.examples tbody tr{border-bottom:1px solid var(--line)}
+thead th:first-child{width:32%}thead th:nth-child(2){width:21%}thead th:nth-child(3){width:23%}tbody th,td{padding:12px;vertical-align:top;text-align:left;font-weight:400}tbody th{font-weight:600}.measurements tbody tr,.examples tbody tr,.case-latencies tbody tr{border-bottom:1px solid var(--line)}
+.case-latencies thead th:first-child{width:45%}.case-latencies thead th:nth-child(2){width:25%}.case-latencies thead th:nth-child(3){width:30%}
 td strong{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}.track{display:block;height:7px;background:var(--track);margin-top:8px}.track span{display:block;height:100%;background:var(--bar)}
 .run-source{margin-top:6px;font-size:11px;font-weight:400}.run-source p{margin:8px 0}.run-source summary,.cell-sources summary{color:var(--muted)}.run-source,.cell-sources{overflow-wrap:anywhere}.cell-sources{font-size:12px}.cell-sources li{margin:8px 0}code{font:11px ui-monospace,Menlo,monospace}
 footer{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;font-size:13px}details{margin-top:12px}summary{cursor:pointer}details p{white-space:pre-line;margin-top:10px}
