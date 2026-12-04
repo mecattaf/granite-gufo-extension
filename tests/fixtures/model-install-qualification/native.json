@@ -1,0 +1,138 @@
+{
+  "schema": "granite.native-model-install-qualification.v1",
+  "status": "complete",
+  "scope": "native model catalog, install from verified HF cache and SHA256 verify; no inference",
+  "original_files_modified": false,
+  "weights_downloaded": false,
+  "extensions_dir": "/nix/store/64ijnnz51mi5qm3s45jdgicb1sr7w3ig-gufo-granite-modules-0.1.0",
+  "models_dir": "/tmp/gufo-ibm-native-model-install-v1/models",
+  "hf_cache": "/tmp/gufo-ibm-native-model-install-v1/hf-cache",
+  "hf_endpoint": "http://127.0.0.1:9",
+  "commands": [
+    {
+      "label": "list-before",
+      "argv": [
+        "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+        "model",
+        "list",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "175cdeebab0caab7cdbd587c63c19329f0842075b6a3ea6da2ae803ae43dba89",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "granite-docling-v2-2b-install",
+      "argv": [
+        "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+        "model",
+        "install",
+        "granite-docling-v2-2b"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "cf505e2726f68c000069eab36f4b9076c2e374477ace35a03ec1fed6701f87b4",
+      "stderr_sha256": "966d1fa4e57f650e5b646151cfd619b0a60c73adbad03b48030044d96eb3f347"
+    },
+    {
+      "label": "granite-docling-v2-2b-verify",
+      "argv": [
+        "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+        "model",
+        "verify",
+        "granite-docling-v2-2b"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8a4a397029843687a4e6ad0924e506e5fa8f07b3ea07e62ff14facc491e5104c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "granite-vision-5.0-4b-install",
+      "argv": [
+        "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+        "model",
+        "install",
+        "granite-vision-5.0-4b"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "383b1e2652f41008c4992736eb085f6497b4e782259d4fa88db8d6e1c6ad743b",
+      "stderr_sha256": "76f5e7be9e5b871e9333d5f18dfe643fa876d55cc195b0a7b9531ec59cc3a5f2"
+    },
+    {
+      "label": "granite-vision-5.0-4b-verify",
+      "argv": [
+        "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+        "model",
+        "verify",
+        "granite-vision-5.0-4b"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "513aaa9d0c23008de0c095f17bfe407b0d123815ab8f81fc38babc1f854451c8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "list-after",
+      "argv": [
+        "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+        "model",
+        "list",
+        "--json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "1cc6eff3dc18087cdb20d7fb04d68bde8a5543dcb7fd28891fecb286e0022ca9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "models": [
+    {
+      "id": "granite-docling-v2-2b",
+      "extension": "granite",
+      "description": "IBM Granite Docling V2 2B, original BF16 safetensors including three trained MTP heads",
+      "status": "installed",
+      "downloadable": true,
+      "extensionStatus": "installed",
+      "extensionVersion": "0.1.0",
+      "provider": "granite-docling-v2-2b",
+      "license": "apache-2.0",
+      "defaultBytes": 5380667411,
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "source": "ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a",
+          "bytes": 5380667411,
+          "installed": true
+        }
+      ],
+      "path": "/tmp/gufo-ibm-native-model-install-v1/models/granite-docling-v2-2b"
+    },
+    {
+      "id": "granite-vision-5.0-4b",
+      "extension": "granite",
+      "description": "IBM Granite Vision 5.0 4B, original BF16 safetensors",
+      "status": "installed",
+      "downloadable": true,
+      "extensionStatus": "installed",
+      "extensionVersion": "0.1.0",
+      "provider": "granite-vision-5-0-4b",
+      "license": "apache-2.0",
+      "defaultBytes": 8001877672,
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "source": "ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069",
+          "bytes": 8001877672,
+          "installed": true
+        }
+      ],
+      "path": "/tmp/gufo-ibm-native-model-install-v1/models/granite-vision-5.0-4b"
+    }
+  ],
+  "installed_manifest_sha256": "965adfc367eb02469dae93c7a854c2c0be57cb0ad14b3650adf6bcf5f4de7ceb",
+  "source_proof_sha256": "c0bdf97d5be337e23c40f12d37ace41137b94a51d8babea712d50c651e377cf8",
+  "model_lock_sha256": "f1938d0254cfa3cbbdc686a53f3bd6e5435aa2c4520b97422d11bc33f660467e",
+  "module_sha256": "4564da6c1a843afa889558890623c9682bb29d8befc60c2cd102174345d2bdb4",
+  "native_verified_files": 18
+}

@@ -214,9 +214,15 @@ def docling(args) -> None:
     cases = read_cases(args.manifest)
     if any(case.get("prompt") != "<doclang>" for case in cases):
         raise ValueError("legacy Docling comparison requires the bare <doclang> prompt")
+    inputs = []
     for case in cases:
-        if case.get("image_sha256") not in (None, sha256(case["image"].read_bytes())):
+        image_hash = sha256(case["image"].read_bytes())
+        if case.get("image_sha256") not in (None, image_hash):
             raise ValueError(f"input checksum mismatch: {case['id']}")
+        inputs.append({"id": case["id"], "image_sha256": image_hash,
+                       "prompt_sha256": sha256(case["prompt"].encode()),
+                       "expected_output_sha256": case.get("expected_output_sha256"),
+                       "expected_finish": case.get("expected_finish")})
     import torch
     import transformers
     import tokenizers
@@ -247,6 +253,7 @@ def docling(args) -> None:
                      "prompt": "<doclang>", "attention": "sdpa", "do_sample": False},
         "fingerprint": json.loads(args.fingerprint.read_text()) if args.fingerprint else None,
         "input_manifest_sha256": sha256(args.manifest.read_bytes()),
+        "inputs": inputs,
         "batches": [], "summary": None,
         "notes": ["Legacy native timers are retained verbatim; total call time also includes input image decoding and legacy postprocessing.",
                   "Token IDs are copied after native phase timers stop; every true terminating EOS is retained.",

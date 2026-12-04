@@ -129,13 +129,19 @@ def extract(source, candidate):
     require(isinstance(corpus, str) and re.fullmatch(r"[0-9a-f]{64}", corpus), "source requires a corpus SHA256")
     repetitions = count(settings.get("repetitions"), "repetitions")
     output_limit = count(settings.get("max_tokens"), "max_tokens")
+    inputs = source.get("inputs")
+    require(isinstance(inputs, list) and inputs, "source requires independent ordered input metadata")
+    require(all(isinstance(item, dict) for item in inputs), "input metadata must contain objects")
+    input_order = [text(item.get("id"), "inputs.id") for item in inputs]
+    require(len(set(input_order)) == len(input_order), "input IDs must be unique; padding needs explicit IDs")
+    require(len(input_order) % requested_width == 0, "inputs must explicitly fill every declared-width group")
     if schema == "granite.page-benchmark.v1":
         token_convention = ("Gufo API completion_tokens; excludes terminating EOS"
                             if candidate["runtime"] == "native-gufo" else
                             candidate.get("token_count_convention", "Server API completion_tokens; EOS inclusion not established"))
         token_rate_label = "API tokens/s"
         require(requested_width in settings.get("concurrency", []), "width absent from HTTP benchmark")
-        inputs = {item["id"]: item for item in source["inputs"]}
+        inputs = {item["id"]: item for item in inputs}
         selected = [r for r in source["rounds"] if not r.get("warmup") and r["concurrency"] == requested_width]
         for group in selected:
             group_samples = []
@@ -203,7 +209,7 @@ def extract(source, candidate):
     require(source.get("precision") == candidate["precision"], "precision label differs from measured artifact")
     for group in rounds:
         require(group["requests"], "empty measured round")
-        require(len(group["requests"]) <= requested_width, "round exceeds labelled width")
+        require(len(group["requests"]) == requested_width, "round request count differs from declared width")
         samples.extend(group["requests"])
         workload.update(row["case_id"] for row in group["requests"])
     require(samples, "no measured observations (warmup is excluded)")
@@ -213,15 +219,16 @@ def extract(source, candidate):
         cycle["seconds"] += group["seconds"]
         cycle["case_order"].extend(row["case_id"] for row in group["requests"])
     require(len(cycles) == repetitions, "incomplete measured repetitions")
-    order = next(iter(cycles.values()))["case_order"]
-    require(all(cycle["case_order"] == order for cycle in cycles.values()), "case order/mix differs among repetitions")
+    require(all(cycle["case_order"] == input_order for cycle in cycles.values()),
+            "measured cycle differs from complete input order")
     elapsed = number(sum(r["seconds"] for r in rounds), "measured duration")
     tokens = sum(r["output_tokens"] for r in samples)
     counts = Counter(r["quality"] for r in samples)
     finishes = Counter(r["finish"] for r in samples)
     verified = sum(r["verified_complete_page"] for r in samples)
     return {"requests": len(samples), "seconds_total": elapsed,
-            "requests_per_cycle": len(order), "cycle_case_order": order,
+            "requests_per_cycle": len(input_order), "input_case_order": input_order,
+            "cycle_case_order": next(iter(cycles.values()))["case_order"],
             "median_cycle_seconds": statistics.median(cycle["seconds"] for cycle in cycles.values()),
             "median_request_seconds": statistics.median(r["seconds"] for r in samples),
             "requests_per_hour": number(len(samples) * 3600 / elapsed, "request throughput"),

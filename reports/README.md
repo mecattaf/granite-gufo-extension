@@ -112,6 +112,10 @@ Both fair corpora are the compute manifests
 `/tmp/gufo-ibm-benchmark-corpus-{docling,vision}/manifest-matched-eight.json`.
 Each has eight explicit requests in fixed order, divisible by C1/C2/C4. Keep
 that exact mix/order across candidates; duplicate padding is measured work.
+Every completed source must independently retain that ordered input list in
+`inputs`, with a unique `id` per request, including explicit repeats. Every
+measured repetition must cover it exactly, and every group must contain its
+declared width. Truncated cycles and implicit final-group padding are rejected.
 
 ## Native input formats
 
@@ -130,6 +134,10 @@ Supported schemas:
   retained batch end-to-end span and every request's output count, reference
   checks, finish and actual EOS. Model loading is excluded. Its batch duration
   applies to each member's latency and is never divided by batch size.
+  The independent `inputs` metadata is captured before loading and outside
+  native phase timers. Older artifacts without it cannot establish a full
+  corpus cycle. Use the explicitly padded manifest for report measurements;
+  `--pad-final-batch` is only a smoke option and does not add source input IDs.
 
 Every artifact must have `status: complete`, no errors, matching precision and
 at least one measured observation. Nonfinite, zero/negative duration, invalid
@@ -149,6 +157,7 @@ origin: local-measured
 scope: end-to-end-pages
 precision: BF16 | F16 | Q4_K_M/F16
 corpus_sha256: exact fixed-manifest SHA256
+inputs: ordered nonempty array of {id: unique fixed-corpus request ID}
 settings:
   width: actual request concurrency or static batch size
   width_kind: request concurrency | static batch

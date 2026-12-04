@@ -24,35 +24,35 @@
         {
           "artifact": {
             "path": "quality-evidence.json",
-            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+            "sha256": "84487497be77de3436042c82603dbaf722eb7a2c3f7b8869292eabd468b5e48a"
           },
           "pointer": "/examples/0"
         },
         {
           "artifact": {
             "path": "quality-evidence.json",
-            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+            "sha256": "84487497be77de3436042c82603dbaf722eb7a2c3f7b8869292eabd468b5e48a"
           },
           "pointer": "/examples/1"
         },
         {
           "artifact": {
             "path": "quality-evidence.json",
-            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+            "sha256": "84487497be77de3436042c82603dbaf722eb7a2c3f7b8869292eabd468b5e48a"
           },
           "pointer": "/examples/2"
         },
         {
           "artifact": {
             "path": "quality-evidence.json",
-            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+            "sha256": "84487497be77de3436042c82603dbaf722eb7a2c3f7b8869292eabd468b5e48a"
           },
           "pointer": "/examples/3"
         },
         {
           "artifact": {
             "path": "quality-evidence.json",
-            "sha256": "944490c2f94b21dc5e52d66f0ce7e99c3c1ee11ea841e92ab8a8b20835715488"
+            "sha256": "84487497be77de3436042c82603dbaf722eb7a2c3f7b8869292eabd468b5e48a"
           },
           "pointer": "/examples/4"
         }

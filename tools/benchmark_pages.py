@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import concurrent.futures
 import hashlib
 import json
 import statistics
@@ -60,7 +59,7 @@ def main() -> int:
         raise SystemExit("requires an exact explicitly pinned Gufo serving benchmark")
     revision = HARNESS_REVISIONS[harness_hash]
     sys.path.insert(0, str(args.gufo_checkout / "tools"))
-    from gufo.serving_bench import run_request
+    from gufo.serving_bench import _run_workers, run_request
 
     cases = json.loads(args.manifest.read_text())
     if not isinstance(cases, list) or not cases:
@@ -125,10 +124,7 @@ def main() -> int:
                                                       and observation.completion_tokens < args.max_tokens)
             return observation, result
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=concurrency) as executor:
-            futures = [executor.submit(execute, index) for index in range(concurrency)]
-            barrier.wait()
-            outcomes = [future.result() for future in futures]
+        outcomes = _run_workers(execute, concurrency, barrier)
         span = max(item[0].finished_at for item in outcomes) - min(item[0].started_at for item in outcomes)
         tokens = sum(item[0].completion_tokens for item in outcomes)
         return {"concurrency": concurrency, "repetition": repetition, "group": group,
