@@ -1,0 +1,117 @@
+{
+  "schema": "granite.gufo040-cpu-components.v1",
+  "status": "pass_for_unchanged_cpu_components_only",
+  "gufo": {
+    "version": "0.40.0",
+    "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+    "runtime_extension_api": "0.3.67",
+    "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172",
+    "sdk_profile_sha256": "edbdec59df10d4f844bd8762441e2346c3fdf0fff20a8e9273d1d08d19c380a4",
+    "sdk_identity_material_sha256": "884718be5aa4906649a4bd77f44ca8e020de5c52119c37fdf11d1885f0b892c5"
+  },
+  "executed_source": {
+    "commit": "8d5e2dac919334070dfbdb40b30b7e61ffcd5fd2",
+    "tree": "963263d1104f1c6088c961e1d7b49dfe86f6cf20",
+    "scope": "The actual execution used the isolated hybrid candidate source. These three CPU test targets do not compile or link its changed runner. This is not execution of baseline module2076 and does not qualify the hybrid runner.",
+    "hybrid_candidate_adopted": false
+  },
+  "source_correspondence": {
+    "current_main_commit": "6072a8a944b1ee612857db6c033bc58a8d0c3411",
+    "exact_input_files": 17,
+    "all_listed_inputs_byte_identical": true,
+    "inputs_sha256": {
+      "extension.cmake": "ec6cb71eb46de254238f2a032ed4a7fb62bcfa4f0620e7dba979fac769c714ed",
+      "extension.json": "f132d1f7c93b2212dbc1a79c18df646fd39e26a97fac8d4ad193c92690d7ca01",
+      "tests/tokenizer_test.cpp": "1a51ef209d10b0846d43a71d41ddc444aa27cedb967fdc4b8e90d33215b8cd83",
+      "tests/model_contract_test.cpp": "dc7c660d578aed01ab328ae91506149579c09c71a9fd704a7454f1c08b6a2547",
+      "tests/fixtures/docling_tokenizer.json": "27a0a49f3507f6190330ccc3c283f1e58582e4bd550cd5b8a8795b193f6f3c98",
+      "tests/fixtures/vision_tokenizer.json": "ac713e1a74cc5e9fb1b8427a7f5a934bb0214ea2155c04ac8c9e48c1d3b8b558",
+      "tests/fixtures/model-configs.json": "a6d2ea7e6fe6ca14c6dd90fb1df4affd7a4ae1aac3a880da0200a944dbbe3a44",
+      "src/granite/tokenizer.cpp": "2df7ccf1acd07e5669401de430b8c920a83bd53e91f267538bd61aea39d00e8b",
+      "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
+      "src/granite/tokenizer_bridge.h": "eff69ddd9f4ea653790fd147cc465cc17366a406a303863e86f64a10491cde39",
+      "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
+      "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
+      "src/granite/tensor.hpp": "5b497d9cd050c99f2957baa8ddd33744aba4dcfa48382b48012cafb18b6a6837",
+      "src/granite/tokenizer-rs/CMakeLists.txt": "686ab4cbae2c50a296034c4d24954f4e3f713fd6503746ebd2608d9ca09fca4c",
+      "src/granite/tokenizer-rs/Cargo.toml": "05ee2a2295986b788a2a219ae425dc612f424c9efd3d244b6846afa6f69c77e8",
+      "src/granite/tokenizer-rs/Cargo.lock": "5110c254af5de4146461327c497cf4f6d163233623d989c1e616224e1ae747da",
+      "src/granite/tokenizer-rs/src/lib.rs": "09896274da0ea4f1f5c2cf0c97fd63d12bb3783a2615aa8e09d10bd59f74b3b4"
+    },
+    "target_declarations": [
+      "extension.cmake:27",
+      "extension.cmake:64"
+    ],
+    "target_link_contracts": {
+      "granite_tokenizer_test": [
+        "granite_hf_tokenizer",
+        "gufo_ext_runtime",
+        "gufo_ext_core"
+      ],
+      "granite_model_contract_test": [
+        "gufo_ext_runtime",
+        "gufo_ext_core"
+      ]
+    },
+    "targets_link_runner": false,
+    "targets_link_gufo_granite_hip": false,
+    "meaning": "Only unchanged tokenizer/template and model-configuration component results carry to the corresponding current source. No candidate runner, session, batch, generation, cache or speed verdict transfers."
+  },
+  "compiler_profile": {
+    "c": "GNU 16.2.0",
+    "cxx": "GNU 16.2.0",
+    "hip": "Clang 24.0.0; configured, not executed by the CPU tests",
+    "rust": "1.88.0",
+    "build_type": "RelWithDebInfo",
+    "build_testing": true,
+    "global_c_flags": "",
+    "global_cxx_flags": "",
+    "global_hip_flags": "",
+    "relwithdebinfo_c_flags": "-O2 -g -DNDEBUG",
+    "relwithdebinfo_cxx_flags": "-O2 -g -DNDEBUG",
+    "relwithdebinfo_hip_flags": "-O2 -g -DNDEBUG",
+    "configured_hip_architecture": "gfx1151",
+    "source_checkout_test_build": "Full pinned040 source with BUILD_TESTINGON; not an installed-SDK-only test configuration. No compiler arithmetic override."
+  },
+  "actual_ctest": {
+    "tests": [
+      {
+        "name": "granite.model_contract",
+        "status": "passed"
+      },
+      {
+        "name": "granite.tokenizer.docling",
+        "status": "passed"
+      },
+      {
+        "name": "granite.tokenizer.vision",
+        "status": "passed"
+      }
+    ],
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "native_returncode": 0,
+    "outer_returncode": 0,
+    "tokenizer_model_inputs": "Both original IBM tokenizer/model directories were supplied through their documented environment variables. Paths are intentionally omitted. Model-contract test uses the distributed config fixture.",
+    "isolation": "runtime-test with GPU access denied",
+    "ctest_filter": "^granite\\.(tokenizer\\.(docling|vision)|model_contract)$"
+  },
+  "provenance": {
+    "actual_build_receipt_sha256": "4ca007ef83dadc2358aca429af6fd587acc368d57d1b955fd943add112e72e12",
+    "actual_ctest_junit_sha256": "4f4f5c0c407ecee0ff1105fc7c1cb4b082748fcdd197c3bff159f601ca1a2002",
+    "actual_ctest_log_sha256": "4001cea8bba8de0f801a2b26ba0be32fe529195e85e8f63b7188528ce88be1e5",
+    "actual_configure_log_sha256": "6e0f0d8386ff12886fb651cfbc23b6b3cadca9d123b43cd241ebcf96e935a724",
+    "actual_compile_cache_sha256": "548aa060c2319ea820966321e784ceb07f1b8178235f7fb2d8870be993f27a9a",
+    "retained_evidence": "Complete original build/CTest receipts remain private. This summary strips all model and build filesystem paths; hashes bind their unmodified originals."
+  },
+  "not_claimed": {
+    "baseline_module2076_execution": false,
+    "hybrid_runner_runtime_acceptance": false,
+    "gpu_test_execution": false,
+    "complete_model_generation": false,
+    "memory_result": false,
+    "speed_result": false
+  },
+  "privacy": "No model paths, private absolute paths, weights, images, model outputs or token-ID arrays are included."
+}

@@ -43,6 +43,13 @@ The current proofs are [build metadata](../tests/fixtures/numeric-qualification/
 and [HTTP conformance](../tests/fixtures/serving-qualification/gufo040.json).
 Historical 0.39 references below retain their original scope.
 
+The three unchanged CPU tokenizer/model-contract tests also pass on 0.40,
+with original model inputs and zero skips. Their test targets do not link the
+runner; [the component proof](../tests/fixtures/numeric-qualification/gufo040-cpu-components.json)
+records the executed source and 17 identical inputs. This carries component
+results to the corresponding baseline source, without qualifying the hybrid
+runner or claiming execution of its baseline module.
+
 ## Completed Gufo 0.40 measurements
 
 The three native C8 runs use the same fixed eight-request corpora, one full

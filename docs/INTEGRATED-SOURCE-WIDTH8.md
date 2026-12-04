@@ -2,10 +2,14 @@
 
 Main integrates the frozen combined engine with independent AR request batching
 through eight rows and now targets Gufo 0.40.0. The integration was merged in
-`778fc7bd41c7c4850c24df54b296279f9893e054`. Fresh 0.40 SDK/module build,
-released-host conformance and timings are pending. Runtime settings for each
-model and performance acceptance remain open; source integration does not
-publish a release or change the registry.
+`778fc7bd41c7c4850c24df54b296279f9893e054`. The fresh 0.40 SDK/module build,
+63 released-host HTTP checks and full-eight AR/MTP measurements are complete.
+The [build proof](../tests/fixtures/numeric-qualification/gufo040-build.json)
+records module SHA-256 `2076ca58…`; the
+[HTTP proof](../tests/fixtures/serving-qualification/gufo040.json) records the
+three tested modes. Final installed-artifact checks and memory measurements
+remain pending; source integration does not publish a release or change the
+registry.
 
 Every production file is byte-identical to the source used by the frozen
 width8 build. All 28 SHA-256 values are retained in
@@ -17,13 +21,13 @@ unchanged. The public batch correctness probe is declared as a test target.
 The existing [width8 qualification summary](../tests/fixtures/numeric-qualification/batching-source-width8.json)
 records the frozen 0.39 candidate's independent teacher checks, actual executed
 widths and serving/cache gates. Those results qualify that recorded binary.
-The new 0.40 artifact requires its own build and affected host checks; source
-hashes alone do not qualify a binary.
+The separate 0.40 proofs above record its actual build and affected host
+checks; source hashes alone do not qualify a binary.
 
 ## Reproduce the batch correctness check
 
-The public SDK target is `granite_batch_runner_probe`. It runs a fresh serial
-control and a batched group, compares complete input/generated IDs when a
+The public full-source test target is `granite_batch_runner_probe`. It runs a
+fresh serial control and a batched group, compares complete input/generated IDs when a
 reference is supplied, records actual widths through eight, and exercises
 cancellation, duplicate-state, EOS and live-peer isolation. Its instrumented
 elapsed times are not headline serving benchmarks. The session test also
@@ -54,14 +58,24 @@ MTP retains three proposals and four-token target verification. Independent
 request batching is enabled with speculative decoding off; the MTP path does
 not advertise independent request batch plans.
 
-## Deferred build and test commands
+## Build and test commands
 
 The retained
 [`0.39 argv`](../reports/integrated-source-width8-argv.json) are historical.
-Use the current [0.40 migration plan](../reports/gufo040-migration-plan.json)
-for the new SDK identity and final-commit Git-URL install gate. Standalone
+Use the [0.40 migration plan](../reports/gufo040-migration-plan.json)
+for the SDK identity and still-pending final-commit Git-URL install gate.
+That plan is a historical preparation snapshot; completed build/HTTP results
+are recorded in the newer proofs above. Standalone
 native/vision probes need the matching SDK passed explicitly with
 `-DGRANITE_SDK`; their old default is not the current release target.
+The installed SDK forces `BUILD_TESTING=OFF`, including when the caller passes
+`ON`; it builds modules, not these public test/probe targets. Configure the
+full Gufo 0.40 source at commit
+`37f2000f4a46aea9a63e481c1fa26c7b014d4f21` with
+`-DBUILD_TESTING=ON`, `-DGUFO_EXTENSIONS=*` and
+`-DGUFO_EXTENSION_DIRS=/absolute/extension/source`, using its native development
+environment and default arithmetic flags, then build the explicit
+`granite_batch_runner_probe` target (or the required CPU test target).
 Stage the source on `strix-coordinator` first. Do not build on the NAS. Before
 a Nix build,
 check that `/nix` on the build host has at least 25 GB free. The plan uses one

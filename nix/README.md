@@ -1,18 +1,23 @@
 # Native dependency source builds
 
 The current width8 source pins Gufo 0.40.0 and uses the qualified
-`*-source.nix` recipes. Its fresh SDK/module build, released-host conformance
-and timings are pending. Native Nix evaluation resolves the same source-built
-dependency outputs as the retained Gufo 0.39 qualification; this does not
-qualify a new host/module binary.
+`*-source.nix` recipes. Its fresh SDK/module build, 63 released-host HTTP
+checks and full-eight AR/MTP measurements are complete; see the
+[0.40 build proof](../tests/fixtures/numeric-qualification/gufo040-build.json)
+and [HTTP proof](../tests/fixtures/serving-qualification/gufo040.json). The tested
+module has SHA-256 `2076ca58…`. Final installed-artifact checks and memory
+measurements remain pending. The source-built dependency outputs are identical
+to those in the retained Gufo 0.39 qualification, whose numerical proof remains
+versioned separately.
 
 Against the unchanged operator and vision fixtures, the retained source
 libraries pass 32 operator checks
 and 81 encoder/connector stages, including 199,659,520 BF16 vision values with
 zero bit differences. Operator comparisons preserve their original NaN and
 signed-zero equivalence rules. The complete proof and dependency hashes are in
-`tests/fixtures/vision-qualification/source-dependencies.json`. Final-module
-generation and serving checks remain separate. Earlier wheel-derived controls
+`tests/fixtures/vision-qualification/source-dependencies.json`. The separate
+0.40 build and serving proofs above qualify that tested module; final
+distribution checks remain separate. Earlier wheel-derived controls
 are retained outside the release tree; their extraction recipes were removed.
 
 | Component | Immutable upstream source |
@@ -106,8 +111,14 @@ This avoids accidentally validating a kernel or Find record cached by a local
 wheel control. Keep the package's system performance data enabled. Do not delete
 or change the live user's cache.
 
-Source builds run on `strix-coordinator`, with one build job and up to twelve
-compiler jobs after a RAM/disk check, leaving room for GPU model tests. Check
-free space on `/nix` before each Nix build. Numeric GPU
+Public CPU tests and runner probes require the full pinned Gufo 0.40 source
+with `BUILD_TESTING=ON`; the installed SDK forcibly disables test targets. See
+[the batch-probe build instructions](../docs/INTEGRATED-SOURCE-WIDTH8.md#build-and-test-commands).
+
+Recorded source dependency builds ran on `strix-coordinator`, with one Nix
+build job and up to twelve compiler jobs after a RAM/disk check. Final native
+installation uses a shared CMake compile/link pool of three and Cargo jobs
+limited to three. Schedule compilation separately from GPU measurements.
+Check free space on `/nix` before each Nix build. Numeric GPU
 checks additionally require an idle Gufo `/running` response, the team GPU
 lease, and the target's `runtime-test --allow-gpu /dev/dri/renderD128` isolation.
