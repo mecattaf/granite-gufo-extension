@@ -102,6 +102,31 @@ int main() {
     gufo::hip::TransferPool pool(1);
     auto stream = pool.TryAcquire();
     Check(stream != nullptr, "no transfer stream");
+    peer.GuardExecution(0, 8);
+    peer.position = 3;
+    peer.prompt_tokens = 3;
+    peer.mtp_feed_position = 2;
+    peer.logits_ready = true;
+    peer.mtp.positions = {3, 2, 1};
+    peer.mtp.draft_positions = {1, 0, 1};
+    peer.mtp.pending_valid = {1, 0, 1};
+    for (const auto id : layout->key_buffers)
+      granite::native::Check(
+          hipMemsetAsync(peer.memory->data(id), 163, 8 * layout->RowBytes(),
+                         peer.stream),
+          "initialize peer keys");
+    for (const auto id : layout->value_buffers)
+      granite::native::Check(
+          hipMemsetAsync(peer.memory->data(id), 211, 8 * layout->RowBytes(),
+                         peer.stream),
+          "initialize peer values");
+    granite::native::Check(
+        hipMemsetAsync(peer.Hidden(), 93, layout->frontier_bytes, peer.stream),
+        "initialize peer private state");
+    granite::native::Check(hipStreamSynchronize(peer.stream),
+                           "finish peer initialization");
+    const auto peer_expected = Capture(adapter, peer, *stream);
+    const auto peer_writes = peer_guard.writes;
     slot.GuardExecution(0, 8);
     slot.position = 5;
     slot.prompt_tokens = 4;
@@ -174,6 +199,9 @@ int main() {
     Check(adapter.Validate(slot, positions), "restore after reset failed");
     Check(Capture(adapter, slot, *stream) == expected,
           "repeated restore differs");
+    Check(peer.IsValid() && Capture(adapter, peer, *stream) == peer_expected &&
+              peer_guard.writes == peer_writes && peer_guard.resets == 0,
+          "restoring a slot changed its live peer state or mutation guards");
     Check(guard.writes > 0 && guard.releases > 0 && guard.resets >= 2,
           "cache mutation guards were bypassed");
     Guard detached_guard;
@@ -187,11 +215,13 @@ int main() {
     granite::native::Check(hipStreamSynchronize(detached_slot.stream),
                            "stream owner did not outlive adapter");
     detached.reset();
-    std::cout << "{\"status\":\"pass\",\"checks\":[\"shared_execution_stream\","
-                 "\"stream_owner_outlives_adapter\",\"target_kv\",\"mtp_kv\","
-                 "\"pending_hidden\",\"pending_metadata\",\"piece_order\","
-                 "\"incomplete_restore_negative_control\",\"failure_latch\","
-                 "\"repeated_restore\",\"mutation_guards\"]}\n";
+    std::cout
+        << "{\"status\":\"pass\",\"checks\":[\"shared_execution_stream\","
+           "\"stream_owner_outlives_adapter\",\"live_peer_cache_isolation\","
+           "\"target_kv\",\"mtp_kv\","
+           "\"pending_hidden\",\"pending_metadata\",\"piece_order\","
+           "\"incomplete_restore_negative_control\",\"failure_latch\","
+           "\"repeated_restore\",\"mutation_guards\"]}\n";
     return 0;
   } catch (const std::exception& failure) {
     std::cerr << failure.what() << '\n';
