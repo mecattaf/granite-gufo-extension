@@ -625,6 +625,7 @@ private:
       std::fprintf(stderr, "[granite cache] %.*s\n", int(message.size()),
                    message.data());
     };
+    hooks.info = hooks.warn;
     return gufo::hip::CreateHipComponentCacheResources(
         std::make_unique<GraniteAdapter>(layout_, identity_), ledger,
         std::move(hooks));
