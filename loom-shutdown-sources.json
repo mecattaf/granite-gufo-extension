@@ -26,5 +26,19 @@
     "path": "loom/src/loom/tools/loom-serve/signals.c",
     "git_blob_sha1": "74e897eda50ee1dc99c4144cb62cd88d700a0c35",
     "sha256": "6ff27c00b08e44a949fc90e25533591e77a7d45a818cce9d75bee394e80cfc3c"
+  },
+  {
+    "source": "hrx02",
+    "revision": "0cd370f2baaa0cfef47cc23007f1a109906f8a52",
+    "path": "loom/src/loom/serve/server/router.c",
+    "git_blob_sha1": "d3cb8055ba538c7115557b0206faaa6ba1c44d97",
+    "sha256": "4f8beb54a3bcb72a65e84de9a3306fd09472e3b9eaf0d84dc791b6335277192e"
+  },
+  {
+    "source": "hrx03",
+    "revision": "e2c41a720363911c04606ce0f4417e2d55630352",
+    "path": "loom/src/loom/serve/server/router.c",
+    "git_blob_sha1": "a03b2962561508aaed93146f7e96a32810adfab9",
+    "sha256": "d7f3bd0aa3c86f9774c6488e7cce4783e44aca54ec4795b938fb2ef082ab4518"
   }
 ]
