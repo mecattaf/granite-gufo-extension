@@ -1,3 +1,4 @@
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -165,5 +166,49 @@ TextOutput TextDecoder::Forward(
   const float* logits = s.Project(projected, logit_rows, true, stream);
   native::Check(hipGetLastError(), "launch Granite decoder");
   return {s.state.data(), s.normalized.data(), logits, rows, logit_rows};
+}
+
+TextOutput TextDecoder::ForwardBatch(const void* embeddings,
+                                     std::span<const DecodeRow> requests,
+                                     hipStream_t stream,
+                                     const TextObserver& observer) {
+  auto& s = *impl_;
+  const auto& c = s.config;
+  const auto rows = requests.size();
+  if (!rows || !embeddings)
+    throw std::invalid_argument(
+        "Granite batch decode requires nonempty inputs");
+  std::set<const void*> storage;
+  for (const auto& request : requests) {
+    if (request.cache.layers.size() != c.layers ||
+        request.position >= request.cache.capacity)
+      throw std::invalid_argument(
+          "Granite batch decode exceeds caller KV capacity");
+    for (const auto& layer : request.cache.layers) {
+      if (!layer.key || !layer.value || !storage.insert(layer.key).second ||
+          !storage.insert(layer.value).second)
+        throw std::invalid_argument(
+            "Granite batch decode requires disjoint KV storage");
+    }
+  }
+  s.state.Resize(rows * c.hidden * 2);
+  s.normalized.Resize(rows * c.hidden * 2);
+  s.scratch.Reserve(rows, c);
+  native::Scale(embeddings, s.state.data(), rows * c.hidden, c.embedding_scale,
+                stream);
+  for (std::size_t layer = 0; layer < c.layers; ++layer) {
+    const auto name = "text.block." + std::to_string(layer);
+    detail::BatchLayer(c, s.layers[layer], s.state.data(), requests, layer,
+                       s.blas, s.scratch,
+                       static_cast<const float*>(s.frequencies.data()), stream,
+                       observer, name);
+    if (observer)
+      observer(name, s.state.data(), rows, c.hidden);
+  }
+  native::RmsNorm(s.state.data(), s.final_norm.data(), s.normalized.data(),
+                  rows, c.hidden, c.epsilon, stream, true);
+  const auto* logits = s.Project(s.normalized.data(), rows, true, stream);
+  native::Check(hipGetLastError(), "launch Granite independent batch decoder");
+  return {s.state.data(), s.normalized.data(), logits, rows, rows};
 }
 }  // namespace granite

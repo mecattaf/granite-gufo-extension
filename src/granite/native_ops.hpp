@@ -55,6 +55,13 @@ void LayerNorm(const void* input, const void* weight, const void* bias,
 void RmsNorm(const void* input, const void* weight, void* output,
              std::size_t rows, std::size_t width, float epsilon,
              hipStream_t stream, bool canonical_single_query = false);
+// A single launch for separately rounded residual addition and RMS. The
+// residual remains observable in its original BF16 representation. Both paths
+// use the one canonical RMS reducer and dispatch geometry.
+void AddRmsNorm(const void* left, const void* right, void* residual,
+                const void* weight, void* normalized, std::size_t rows,
+                std::size_t width, float scale, float epsilon,
+                hipStream_t stream, bool canonical_single_query = false);
 void Gelu(const void* input, void* output, std::size_t count,
           bool tanh_approximation, hipStream_t stream);
 void SwiGlu(const void* gate, const void* up, void* output, std::size_t count,

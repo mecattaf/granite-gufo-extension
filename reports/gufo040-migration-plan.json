@@ -1,0 +1,247 @@
+{
+  "schema": "granite.gufo040-migration-plan.v1",
+  "status": "source_pin_and_static_tools_review_only_new_build_and_qualification_pending",
+  "observed_at_utc": "2026-12-04T15:26:07.938725+00:00",
+  "base_integration_commit": "b3a8d76f4a779e7fce8b59a10b43e590cfe62155",
+  "gufo": {
+    "tag": "v0.40.0",
+    "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+    "release_published_at": "2026-12-04T13:18:05Z",
+    "nar_hash": "sha256-XjLgKkV+xOYWYCCgNml8bxA96zAwkPXLPqoy6dAbGxE=",
+    "extension_runtime_api": "0.3.67",
+    "manifest_source_api_floor_unchanged": ">= 0.3.65",
+    "sdk_build_id": null
+  },
+  "scope": "Gufo pin/lock, README qualification status, exact released helper provenance and approved HTTP8 test caps, and this new proof; no numerical production changes.",
+  "production_files_verified": 28,
+  "production_identity_sha256": "0c89a3b6f2c79e35d692ab91c492ea6a9a81dd5de773492f7b498b314cfb366a",
+  "production_sha256_manifest": "reports/integrated-source-width8.json",
+  "changed_extension_lock_nodes": [
+    "gufo"
+  ],
+  "unchanged_upstream_toolchain_and_host_contract_files": {
+    "flake.lock": "75426b636995f0c07e444eebc4c3713c1bb702deba45626bc1e19ae8f41dd4ab",
+    "rust-toolchain.toml": "6a3177dca3783745b00765ea571974808dad2644947fc0a8df5927048edf13a5",
+    ".devops/nix/package.nix": "8058c22857bac61bc27ced4448ebfe2fff596381ece0cd8a83450c4ffdfb1e8e",
+    "cmake/sdk/CMakeLists.txt": "b13ffccd505ae29f583db28ad6000430beab33f76c1938a991d9bef4e4d47273",
+    "cmake/GufoExtensionSdk.cmake": "a6a3d324f41fc61b72af928d48fe9173ea2221c238e382663947fd241aefb4a2",
+    "cmake/GufoExtensionVersion.cmake": "cc7b7cfbf730b179aec7be4c91be9f7ee63f18d4900343e95433bd98738d03d6",
+    "src/serving/text/text_generation_scheduler.cpp": "2377dd4cb565816ef048d0b1a7af77038a3a5e9bd37b63e4d506512b2781a296",
+    "src/serving/text/text_model_runner.cpp": "b6b8f2d58a22b72a2268a02b3d29cf753ebb07bb7d44b202b3df4612ba7bc162",
+    "src/ext/text.hpp": "1a07749a9295294c689ec0363c82e0bcb1b7096ff5ea9382c857bacfe50102f9",
+    "src/runtime/hip/session_state.cpp": "1464c4aa6f51eec4cb6dc942cab632892ecea2665308ddfd36b19afe2fbbac4d"
+  },
+  "api_records_added": [
+    "claim-index-test-hook.md",
+    "sampler-private-scratch-removed.md"
+  ],
+  "compatibility": "Both records are source compatible. SamplerState private layout/copy implementation changed, so old modules must not be relabeled or reused. The existing source floor remains correct; build against the exact040 SDK.",
+  "evaluated_outputs_not_build_results": {
+    "aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+    "dependencies": "/nix/store/4c8mzg8gm820g5hwzk8k4243fp2cl9c1-granite-native-build-dependencies",
+    "engine": "/nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0",
+    "miopen": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+    "sdk": "/nix/store/mwk8zr3wzm1rjl6xnclrgkwn9cndqlx7-gufo-0.40.0-sdk"
+  },
+  "source_dependencies": "Native Nix evaluation with allow-import-from-derivation=false resolves AOTriton, MIOpen and dependency join to the identical source-qualified paths. Their recipes, runtime closure identities and model math remain unchanged.",
+  "affected_host_changes": [
+    {
+      "area": "sampling",
+      "source": "src/runtime/sampling/sampling.cpp",
+      "impact": "Numeric core moved to Rust; public SamplerState private scratch removed. Run native sampling parity and real host seeded AR/MTP/schema/logprob behavior."
+    },
+    {
+      "area": "memory",
+      "source": "src/runtime/hip/state_page_pool.cpp",
+      "impact": "Page-pool sharing, aliases, range reuse and remap barriers changed. Repeat cache peer-isolation, cancellation and restore checks against the released host."
+    },
+    {
+      "area": "disk cache",
+      "source": "src/runtime/cache/disk.cpp",
+      "impact": "Claim/refcount indexing, eviction and recovery changed. Repeat actual disk restore after process restart."
+    },
+    {
+      "area": "CLI/install/serve",
+      "source": "src/cli/dispatch/src/serve/text.rs",
+      "impact": "Rust clap dispatch replaces C++ wiring. Current benchmark flags exist unchanged in source; test exact GitURL install and actual released-host startup/shutdown."
+    },
+    {
+      "area": "Loom control",
+      "source": "src/models/loom/runtime.cmake",
+      "impact": "Official Loom host changes SDK0.2\u21920.3. Keep the original040-host control artifacts/pins explicit; historical039 embedded controls cannot be called latest."
+    }
+  ],
+  "released_harness_sha256": {
+    "tools/gufo/serving_bench.py": "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623",
+    "tools/gufo/model_bench/servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22",
+    "tools/gufo/model_bench/llm.py": "a18ea7fddff9ba356ff6a2c97dc99c765b1906357e8d50b4c501683ea86b1ecc"
+  },
+  "harness_identity": "All three released040 measurement helpers are byte-identical to the already pinned finish-reason/worker-guard helpers. Record040 source provenance while retaining all historical runs.",
+  "public_tools_static_proof": {
+    "schema": "granite.gufo040-public-tools-static-proof.v1",
+    "status": "pass",
+    "base_commit": "b3a8d76f4a779e7fce8b59a10b43e590cfe62155",
+    "checks": [
+      {
+        "path": "tools/serving_check.py",
+        "before_sha256": "8fd7e1bec69454be16cd9b24a153b6a437421d05431d479d1c688b25c7ef212c",
+        "after_sha256": "002f6c4dd6afff3a3b70d6bc7c501e272d4dda08e9e7eaa46b901d125679e4e4",
+        "approved_edits": [
+          "Exact released040 revision constant",
+          "Exact released040 serving_bench hash",
+          "Two approved peer/concurrency caps4\u21928"
+        ],
+        "reverse_permitted_edits_equals_entire_base": true,
+        "ast_equivalence_after_reversal": true,
+        "syntax_compile_without_execution": "pass",
+        "runtime_executed": false
+      },
+      {
+        "path": "tools/benchmark_pages.py",
+        "before_sha256": "64ae16f50fd075623f153a1364184426308bc0d0973fab8852916b2989a08699",
+        "after_sha256": "098a7c4cab11341624e6bd0a0d62ceaeccd986ada4cccef30c48867343ff015c",
+        "approved_edits": [
+          "Help identifies released040 harness",
+          "Existing6e85 hash maps to released040 revision; afcb\u2192ca42 unchanged"
+        ],
+        "reverse_permitted_edits_equals_entire_base": true,
+        "ast_equivalence_after_reversal": true,
+        "syntax_compile_without_execution": "pass",
+        "runtime_executed": false
+      }
+    ]
+  },
+  "public_test_targets": "granite_batch_runner_probe, granite_runner_probe, granite_session_test, granite_tokenizer_test, granite_model_contract_test and granite_decode_probe remain declared in extension.cmake/extension.json; batch probe requires explicit private corpus/reference argv and has no automatic CTest entry.",
+  "standalone_probe_sdk_gap": "tests/native and tests/vision have historical039 SDK defaults. Pass -DGRANITE_SDK=/nix/store/mwk8zr3wzm1rjl6xnclrgkwn9cndqlx7-gufo-0.40.0-sdk/lib/gufo/sdk explicitly; their historical source files were not edited.",
+  "minimum_remaining_checks": [
+    "Build fresh040 release SDK/module with exact source-only dependencies and default compiler arithmetic; record realized engine/module/SDK build IDs and SHA256s.",
+    "Run three extension CPU metadata/tokenizer tests. Run native sampling_test and sampling_parity_test against the frozen replacedC++ sampler reference, using existing upstream targets or native checked sampling bundle.",
+    "Rerun full teacher-ID/EOS checks for both original BF16 models at advertised AR width8 and Docling MTP, plus actual executed-width and independent-state/cache checks. Reuse unchanged numerical operator/vision/CPU references without regenerating or relaxing them.",
+    "Rerun installed released040 HTTP/session/stream/cancellation/error/schema/seeded MTP rejection/RAM cache/disk restart contracts for advertised modes using the exact040 helper checks.",
+    "Repeat affected per-model C1/C8/MTP timing and memory comparisons on the actual040 release binary; retain039 measurements as historical. No claim follows from source equality alone.",
+    "At the final selected full source commit, prove native GitURL installation into a fresh isolated module directory, diagnose installed providers, verify models and runtime/data/license closure without the build tree. Complete this exact-distribution check before checking the registry build box."
+  ],
+  "deferred_native_giturl_install": {
+    "status": "prepared_not_run",
+    "final_commit": null,
+    "source_url_template": "https://github.com/mecattaf/granite-gufo-extension@${FINAL_COMMIT}",
+    "preconditions": [
+      "Stage source on strix-coordinator; do not build on NAS.",
+      "Before any Nix build ensure /nix has at least25GB free.",
+      "Locked Cargo cache and exact declared native dependencies already prepared.",
+      "Set FINAL_COMMIT only after final source selection; final public URL must be fetchable for registry CI. Do not copy/forward credentials or invent a public release identity.",
+      "Use fresh output paths; GPU checks require an explicit lease and device-holder preflight."
+    ],
+    "argv": [
+      "/home/tom/.local/bin/runtime-test",
+      "--",
+      "nix",
+      "develop",
+      "/tmp/gufo-ibm-integrated-source-width8-gufo040",
+      "--command",
+      "env",
+      "CMAKE_BUILD_PARALLEL_LEVEL=3",
+      "CARGO_BUILD_JOBS=3",
+      "CARGO_NET_OFFLINE=true",
+      "GUFO_SDK_DIR=/nix/store/mwk8zr3wzm1rjl6xnclrgkwn9cndqlx7-gufo-0.40.0-sdk/lib/gufo/sdk",
+      "PKG_CONFIG_LIBDIR=/nix/store/4c8mzg8gm820g5hwzk8k4243fp2cl9c1-granite-native-build-dependencies/lib/pkgconfig",
+      "GUFO_EXTENSIONS_DIR=/tmp/gufo-ibm-gufo040-giturl-modules",
+      "/nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0/bin/gufo",
+      "extension",
+      "install",
+      "https://github.com/mecattaf/granite-gufo-extension@${FINAL_COMMIT}",
+      "--yes"
+    ],
+    "source_install_warning": "DirectGit sources remain unreviewed before registry acceptance; --yes preserves the native explicit confirmation contract and does not imply review.",
+    "after_install_argv": [
+      [
+        "/nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0/bin/gufo",
+        "--version"
+      ],
+      [
+        "/nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0/bin/gufo",
+        "diagnose",
+        "--section",
+        "extensions",
+        "--json"
+      ],
+      [
+        "/nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0/bin/gufo",
+        "model",
+        "verify",
+        "granite-docling-v2-2b"
+      ],
+      [
+        "/nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0/bin/gufo",
+        "model",
+        "verify",
+        "granite-vision-5.0-4b"
+      ]
+    ]
+  },
+  "publication_policy": {
+    "registry_revision": "787c38208c05bb78eb7f8a88a9b3fdb9ce207ee2",
+    "gufo_policy_revision": "ce1f379df9d353b5800b0ce78ee3f24bc59095ff",
+    "new_human_attestation_requirement_found": false,
+    "existing_author_attestation": "Registry PR checklist says listed maintainers agree to be contacted; source/model licenses, exactGitURL build and retained evidence must be stated truthfully.",
+    "source_review": "A Gufo maintainer must review the exact final source tree and approve the registry PR before registry merge. No reviewed instruction requires author human signoff or that this review finish before opening the PR.",
+    "community_scope": "New model remains a separate extension. Public headers/declared exported targets, readable pinned source dependencies, supported-platform installed artifact checks and retained failures/limitations remain required.",
+    "current_example": "Official current extension template still pins039; it is an example of a compatible pin, not a reason to ignore the newly published040 release.",
+    "source_and_license_review": "Current source-only recipes, Apache-2.0 extension/IBM model licenses, third-party notices and model locks unchanged. No model weights, compiled libraries or new opaque artifacts added.",
+    "sources": [
+      {
+        "repository": "gufo-org/gufo-extension",
+        "revision": "787c38208c05bb78eb7f8a88a9b3fdb9ce207ee2",
+        "path": "README.md",
+        "sha256": "b4973d0922e755190f79b77b30621f2548a37c1b97a463c477c2d960628d743f"
+      },
+      {
+        "repository": "gufo-org/gufo-extension",
+        "revision": "787c38208c05bb78eb7f8a88a9b3fdb9ce207ee2",
+        "path": "REVIEW.md",
+        "sha256": "5f36e5a9b79dd8e8efd646c71eebfbc2ef899a58a27dda1609f49622e6dfab64"
+      },
+      {
+        "repository": "gufo-org/gufo-extension",
+        "revision": "787c38208c05bb78eb7f8a88a9b3fdb9ce207ee2",
+        "path": ".github/pull_request_template.md",
+        "sha256": "3071b6c9badff9f7103b36967814917a4a33860bfa7b6ff49dd8976124bf82ca"
+      },
+      {
+        "repository": "gufo-org/gufo-extension",
+        "revision": "787c38208c05bb78eb7f8a88a9b3fdb9ce207ee2",
+        "path": "extensions/lfm3.json",
+        "sha256": "19fc30ef3675941cf8cb908c6c145dacab7648ee33a8f6d13bc364a899ecb967"
+      },
+      {
+        "repository": "gufo-org/gufo",
+        "revision": "ce1f379df9d353b5800b0ce78ee3f24bc59095ff",
+        "path": "examples/extension_template/README.md",
+        "sha256": "2dc46e1cffb9a6cc71d98f874d10eec5f022b7b5cb36cbbfbf6f9aa557399e5f"
+      },
+      {
+        "repository": "gufo-org/gufo",
+        "revision": "ce1f379df9d353b5800b0ce78ee3f24bc59095ff",
+        "path": "examples/extension_template/flake.nix",
+        "sha256": "2376f617eb140e8389035b7a0094556c68fb5ecd982817edc612a78a0834d73a"
+      },
+      {
+        "repository": "gufo-org/gufo",
+        "revision": "ce1f379df9d353b5800b0ce78ee3f24bc59095ff",
+        "path": "examples/extension_template/extension.json",
+        "sha256": "122e774c7e67fc44851fbc4f7212df8553df551d0614e8f5221825b9916be048"
+      },
+      {
+        "repository": "gufo-org/gufo",
+        "revision": "ce1f379df9d353b5800b0ce78ee3f24bc59095ff",
+        "path": "docs/internal/extension-conformance.md",
+        "sha256": "ee9f7e6c6c0fecac86c02095a9b11457e11fd6f449ab44a813305013cca25ab0"
+      }
+    ]
+  },
+  "retained_limits": "Independent CPU replay failures and the two residual finite D72 attention discrepancies remain disclosed in docs/CPU-OPERATOR-COMPARISON.md; no all-close claim, new tolerance or regenerated GPU golden. Teacher fidelity does not establish semantic accuracy.",
+  "not_done": [
+    "No build, CPU arithmetic, GPU job, service, public publication, release tag, registry mutation or main merge was performed by this source audit.",
+    "Final release commit/version/digest and benchmark-selected settings remain unset."
+  ]
+}

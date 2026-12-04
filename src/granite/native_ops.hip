@@ -110,14 +110,29 @@ __global__ void NormKernel(const Bf16* input, const Bf16* weight,
 // Its block width depends on the number of output rows. The square of a
 // normal BF16 value is exactly representable in FP32, so no square buffer
 // is needed. The PyTorch BSD notice is retained in third_party/.
+// Both entry points share this exact reducer and launch geometry. Corrections
+// to the canonical RMS contract therefore apply to the fused path too.
+template<bool AddResidual>
 __global__ void GraniteRmsKernel(const Bf16* input, const Bf16* weight,
                                  Bf16* output, std::size_t rows,
-                                 std::size_t width, float factor,
-                                 float epsilon) {
+                                 std::size_t width, float factor, float epsilon,
+                                 Bf16* residual, const Bf16* right,
+                                 float residual_scale) {
   __shared__ float shared[512];
   const auto x = threadIdx.x;
   const auto row = std::size_t(blockIdx.x) * blockDim.y + threadIdx.y;
   const auto base = threadIdx.y * blockDim.x;
+  if constexpr (AddResidual) {
+    if (row < rows)
+      for (std::size_t i = x; i < width; i += blockDim.x) {
+        const auto at = row * width + i;
+        // Preserve the two separate BF16 rounds of AddKernel.
+        residual[at] =
+            Round(Read(input[at]) + Rounded(Read(right[at]) * residual_scale));
+      }
+    __syncthreads();
+    input = residual;
+  }
   float values[4] = {0.F, 0.F, 0.F, 0.F};
   if (row < rows) {
     for (std::size_t vector = x; vector < width / 4; vector += blockDim.x) {
@@ -338,6 +353,26 @@ int Int(std::size_t size) {
     throw std::overflow_error("rocBLAS dimension exceeds int");
   return static_cast<int>(size);
 }
+template<bool AddResidual>
+void DispatchGraniteRms(const void* input, const void* weight, void* output,
+                        std::size_t rows, std::size_t width, float epsilon,
+                        hipStream_t stream, bool canonical_single_query,
+                        void* residual = nullptr, const void* right = nullptr,
+                        float scale = 1.F) {
+  const auto dispatch_rows = canonical_single_query ? 1 : rows;
+  const auto dim0 = std::min<std::size_t>(std::bit_floor(width / 4), 512);
+  const auto dim1 = std::min<std::size_t>(std::bit_floor(dispatch_rows), 512);
+  const auto initial_width = std::min<std::size_t>(dim0, kWave);
+  const auto height = std::min<std::size_t>(dim1, 512 / initial_width);
+  const auto block_width = std::min<std::size_t>(dim0, 512 / height);
+  const float factor = float(dispatch_rows) / float(dispatch_rows * width);
+  GraniteRmsKernel<AddResidual>
+      <<<dim3(Int((rows + height - 1) / height)),
+         dim3(Int(block_width), Int(height)), 0, stream>>>(
+          static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
+          static_cast<Bf16*>(output), rows, width, factor, epsilon,
+          static_cast<Bf16*>(residual), static_cast<const Bf16*>(right), scale);
+}
 void LtCheck(hipblasStatus_t status, const char* operation) {
   if (status != HIPBLAS_STATUS_SUCCESS)
     throw std::runtime_error(std::string(operation) + ": hipBLASLt status " +
@@ -437,21 +472,26 @@ void RmsNorm(const void* input, const void* weight, void* output,
              std::size_t rows, std::size_t width, float epsilon,
              hipStream_t stream, bool canonical_single_query) {
   if (rows && (width == 2048 || width == 2560)) {
-    const auto dispatch_rows = canonical_single_query ? 1 : rows;
-    const auto dim0 = std::min<std::size_t>(std::bit_floor(width / 4), 512);
-    const auto dim1 = std::min<std::size_t>(std::bit_floor(dispatch_rows), 512);
-    const auto initial_width = std::min<std::size_t>(dim0, kWave);
-    const auto height = std::min<std::size_t>(dim1, 512 / initial_width);
-    const auto block_width = std::min<std::size_t>(dim0, 512 / height);
-    const float factor = float(dispatch_rows) / float(dispatch_rows * width);
-    GraniteRmsKernel<<<dim3(Int((rows + height - 1) / height)),
-                       dim3(Int(block_width), Int(height)), 0, stream>>>(
-        static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
-        static_cast<Bf16*>(output), rows, width, factor, epsilon);
+    DispatchGraniteRms<false>(input, weight, output, rows, width, epsilon,
+                              stream, canonical_single_query);
   } else if (rows)
     NormKernel<<<Int(rows), kThreads, 0, stream>>>(
         static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight),
         nullptr, static_cast<Bf16*>(output), width, epsilon, true);
+}
+void AddRmsNorm(const void* left, const void* right, void* residual,
+                const void* weight, void* normalized, std::size_t rows,
+                std::size_t width, float scale, float epsilon,
+                hipStream_t stream, bool canonical_single_query) {
+  if (rows && (width == 2048 || width == 2560)) {
+    DispatchGraniteRms<true>(left, weight, normalized, rows, width, epsilon,
+                             stream, canonical_single_query, residual, right,
+                             scale);
+  } else if (rows) {
+    Add(left, right, residual, rows * width, scale, stream);
+    RmsNorm(residual, weight, normalized, rows, width, epsilon, stream,
+            canonical_single_query);
+  }
 }
 void Gelu(const void* input, void* output, std::size_t count,
           bool approximation, hipStream_t stream) {

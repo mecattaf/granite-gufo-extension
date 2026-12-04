@@ -86,6 +86,26 @@ const void* ComponentData(const GraniteSlot& slot, std::size_t index) {
 }
 }  // namespace
 
+struct ExecutionStream {
+  hipStream_t handle{};
+  ExecutionStream() {
+    native::Check(hipStreamCreateWithFlags(&handle, hipStreamNonBlocking),
+                  "create Granite execution stream");
+  }
+  ~ExecutionStream() {
+    const auto settled = hipStreamSynchronize(handle);
+    if (settled != hipSuccess)
+      std::fprintf(stderr,
+                   "Granite shared execution cleanup failed to settle: %s\n",
+                   hipGetErrorString(settled));
+    const auto destroyed = hipStreamDestroy(handle);
+    if (destroyed != hipSuccess)
+      std::fprintf(stderr,
+                   "Granite shared execution stream cleanup failed: %s\n",
+                   hipGetErrorString(destroyed));
+  }
+};
+
 SessionLayout::SessionLayout(TextConfig config, std::size_t max_context,
                              std::size_t mtp_heads)
     : text(std::move(config)),
@@ -116,14 +136,19 @@ SessionLayout::SessionLayout(TextConfig config, std::size_t max_context,
 }
 
 GraniteSlot::GraniteSlot(std::shared_ptr<const SessionLayout> value,
-                         c::MutationGuard& guard)
-    : layout(std::move(value)), guard_(guard) {
+                         c::MutationGuard& guard,
+                         std::shared_ptr<ExecutionStream> owner)
+    : layout(std::move(value)),
+      execution(std::move(owner)),
+      stream(execution ? execution->handle : nullptr),
+      guard_(guard) {
+  if (!execution)
+    throw std::invalid_argument(
+        "Granite session has no execution stream owner");
   std::string error;
   memory = gufo::mem::SessionState::Create(layout->declaration, &error);
   if (!memory)
     throw std::runtime_error("allocate Granite session: " + error);
-  native::Check(hipStreamCreateWithFlags(&stream, hipStreamNonBlocking),
-                "create Granite execution stream");
   for (std::size_t i = 0; i < layout->text.layers + layout->heads; ++i) {
     LayerKv pair{memory->data(layout->key_buffers[i]),
                  memory->data(layout->value_buffers[i])};
@@ -144,12 +169,6 @@ GraniteSlot::~GraniteSlot() {
   }
   for (const auto& descriptor : layout->components)
     guard_.BeforeRelease(descriptor.id, 0, layout->context + 8);
-  if (stream) {
-    const auto result = hipStreamDestroy(stream);
-    if (result != hipSuccess)
-      std::fprintf(stderr, "Granite session stream cleanup failed: %s\n",
-                   hipGetErrorString(result));
-  }
 }
 bool GraniteSlot::ExecutionComplete() const noexcept {
   return !stream || hipStreamQuery(stream) == hipSuccess;
@@ -229,7 +248,9 @@ void GraniteSlot::RestoreMetadata(std::span<const std::byte> bytes) {
 
 GraniteAdapter::GraniteAdapter(std::shared_ptr<const SessionLayout> layout,
                                c::Identity identity)
-    : layout_(std::move(layout)), identity_(std::move(identity)) {}
+    : layout_(std::move(layout)),
+      identity_(std::move(identity)),
+      execution_(std::make_shared<ExecutionStream>()) {}
 std::vector<c::BackingClass> GraniteAdapter::BackingPlan(
     std::size_t ram) const {
   // Same bounded pinned-backing geometry used by Gufo's LFM3 extension.
@@ -253,7 +274,7 @@ c::Identity GraniteAdapter::CompatibilityIdentity() const {
   return identity_;
 }
 std::unique_ptr<c::Slot> GraniteAdapter::CreateSlot(c::MutationGuard& guard) {
-  return std::make_unique<GraniteSlot>(layout_, guard);
+  return std::make_unique<GraniteSlot>(layout_, guard, execution_);
 }
 std::vector<c::ComponentPosition> GraniteAdapter::Positions(
     const c::Slot& value) const {

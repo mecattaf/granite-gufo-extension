@@ -1,0 +1,215 @@
+{
+  "schema": "granite.integrated-source-width8-deferred-argv.v1",
+  "status": "prepared_not_executed",
+  "host": "strix-coordinator",
+  "source_stage_directory": "/tmp/gufo-ibm-integrated-source-width8",
+  "dispatch": "Use fleet-exec strix-coordinator --cwd <cwd> -- <argv...>; stage source first. Never run these builds on NAS.",
+  "preconditions": [
+    "Root explicitly grants CPU/GPU gap.",
+    "Before any Nix build: df -h /nix on strix-coordinator, stop below25GB.",
+    "Cargo.lock dependencies already fetched explicitly; build/configure do not download them.",
+    "GPU tests additionally require empty /running and no other device holders; never stop another workflow.",
+    "All output/build/install paths must be fresh."
+  ],
+  "cpu_steps": [
+    {
+      "id": "disk-preflight",
+      "cwd": "/tmp/gufo-ibm-integrated-source-width8",
+      "argv": [
+        "df",
+        "-h",
+        "/nix"
+      ]
+    },
+    {
+      "id": "declared-source-dependencies",
+      "cwd": "/tmp/gufo-ibm-integrated-source-width8",
+      "argv": [
+        "nix",
+        "build",
+        ".#dependencies",
+        "--max-jobs",
+        "1",
+        "--cores",
+        "3",
+        "--out-link",
+        "/tmp/gufo-ibm-integrated-source-width8-dependencies"
+      ]
+    },
+    {
+      "id": "isolated-native-install",
+      "cwd": "/tmp/gufo-ibm-release",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--",
+        "nix",
+        "develop",
+        "/tmp/gufo-ibm-release",
+        "--command",
+        "env",
+        "GUFO_ROCR_LIBRARY_DIR=/nix/store/ym4x29qyz0pr1r4qd82y2836bdycfl2f-rocm-runtime-10.1/lib",
+        "CMAKE_BUILD_PARALLEL_LEVEL=3",
+        "CARGO_BUILD_JOBS=3",
+        "CARGO_NET_OFFLINE=true",
+        "PKG_CONFIG_LIBDIR=/nix/store/4c8mzg8gm820g5hwzk8k4243fp2cl9c1-granite-native-build-dependencies/lib/pkgconfig",
+        "GUFO_SDK_DIR=/nix/store/vg6c4qn1x998fsi7hp372a2ji6g0gkg2-gufo-0.39.0-sdk/lib/gufo/sdk",
+        "GUFO_EXTENSIONS_DIR=/tmp/gufo-ibm-integrated-source-width8-modules",
+        "/nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo",
+        "extension",
+        "install",
+        "/tmp/gufo-ibm-integrated-source-width8",
+        "--yes"
+      ]
+    },
+    {
+      "id": "configure-public-sdk-tests",
+      "cwd": "/tmp/gufo-ibm-release",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--",
+        "nix",
+        "develop",
+        "/tmp/gufo-ibm-release",
+        "--command",
+        "env",
+        "GUFO_ROCR_LIBRARY_DIR=/nix/store/ym4x29qyz0pr1r4qd82y2836bdycfl2f-rocm-runtime-10.1/lib",
+        "CMAKE_BUILD_PARALLEL_LEVEL=3",
+        "CARGO_BUILD_JOBS=3",
+        "CARGO_NET_OFFLINE=true",
+        "PKG_CONFIG_LIBDIR=/nix/store/4c8mzg8gm820g5hwzk8k4243fp2cl9c1-granite-native-build-dependencies/lib/pkgconfig",
+        "cmake",
+        "-S",
+        "/tmp/gufo-ibm-release",
+        "-B",
+        "/tmp/gufo-ibm-integrated-source-width8-build",
+        "-G",
+        "Ninja",
+        "-C",
+        "/nix/store/vg6c4qn1x998fsi7hp372a2ji6g0gkg2-gufo-0.39.0-sdk/lib/gufo/sdk/profile.cmake",
+        "-DGUFO_EXTENSIONS_FROM_LOCK=OFF",
+        "-DGUFO_EXTENSIONS=*",
+        "-DGUFO_EXTENSION_DIRS=/tmp/gufo-ibm-integrated-source-width8",
+        "-DGUFO_BUILD_TOOLS=OFF",
+        "-DBUILD_TESTING=ON",
+        "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+      ]
+    },
+    {
+      "id": "build-public-sdk-tests",
+      "cwd": "/tmp/gufo-ibm-release",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--",
+        "nix",
+        "develop",
+        "/tmp/gufo-ibm-release",
+        "--command",
+        "env",
+        "GUFO_ROCR_LIBRARY_DIR=/nix/store/ym4x29qyz0pr1r4qd82y2836bdycfl2f-rocm-runtime-10.1/lib",
+        "CMAKE_BUILD_PARALLEL_LEVEL=3",
+        "CARGO_BUILD_JOBS=3",
+        "CARGO_NET_OFFLINE=true",
+        "PKG_CONFIG_LIBDIR=/nix/store/4c8mzg8gm820g5hwzk8k4243fp2cl9c1-granite-native-build-dependencies/lib/pkgconfig",
+        "cmake",
+        "--build",
+        "/tmp/gufo-ibm-integrated-source-width8-build",
+        "--parallel",
+        "3",
+        "--target",
+        "gufo_granite_hip",
+        "granite_runner_probe",
+        "granite_batch_runner_probe",
+        "granite_session_test",
+        "granite_decode_probe",
+        "granite_tokenizer_test",
+        "granite_model_contract_test"
+      ]
+    },
+    {
+      "id": "three-cpu-tests",
+      "cwd": "/tmp/gufo-ibm-release",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--",
+        "nix",
+        "develop",
+        "/tmp/gufo-ibm-release",
+        "--command",
+        "env",
+        "GUFO_GRANITE_DOCLING_MODEL=/var/lib/local-models/granite-docling-v2-2b-bf16",
+        "GUFO_GRANITE_VISION_MODEL=/var/lib/local-models/granite-vision-5.0-4b-bf16",
+        "ctest",
+        "--test-dir",
+        "/tmp/gufo-ibm-integrated-source-width8-build",
+        "--output-on-failure",
+        "--parallel",
+        "1",
+        "-R",
+        "^granite\\.(tokenizer\\.(docling|vision)|model_contract)$"
+      ]
+    }
+  ],
+  "gpu_steps_after_separate_lease": [
+    {
+      "id": "session-cache-isolation",
+      "cwd": "/tmp/gufo-ibm-release",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--allow-gpu",
+        "/dev/dri/renderD128",
+        "--",
+        "nix",
+        "develop",
+        "/tmp/gufo-ibm-release",
+        "--command",
+        "ctest",
+        "--test-dir",
+        "/tmp/gufo-ibm-integrated-source-width8-build",
+        "--output-on-failure",
+        "--parallel",
+        "1",
+        "-R",
+        "^granite\\.session$"
+      ]
+    },
+    {
+      "id": "docling-batch-eight-full-ids",
+      "cwd": "/tmp/gufo-ibm-release",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--allow-gpu",
+        "/dev/dri/renderD128",
+        "--",
+        "/tmp/gufo-ibm-integrated-source-width8-build/extensions/build/granite/build/granite_batch_runner_probe",
+        "/var/lib/local-models/granite-docling-v2-2b-bf16",
+        "REVIEWER_PRIVATE_DOCLING_EIGHT_CASE_MANIFEST.json",
+        "16384",
+        "8",
+        "NEW_PRIVATE_DOCLING_OUTPUT.json"
+      ]
+    },
+    {
+      "id": "vision-batch-eight-full-ids",
+      "cwd": "/tmp/gufo-ibm-release",
+      "argv": [
+        "/home/tom/.local/bin/runtime-test",
+        "--allow-gpu",
+        "/dev/dri/renderD128",
+        "--",
+        "/tmp/gufo-ibm-integrated-source-width8-build/extensions/build/granite/build/granite_batch_runner_probe",
+        "/var/lib/local-models/granite-vision-5.0-4b-bf16",
+        "REVIEWER_PRIVATE_VISION_EIGHT_CASE_MANIFEST.json",
+        "16384",
+        "8",
+        "NEW_PRIVATE_VISION_OUTPUT.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Verify actual executable paths after configure; the paths shown match the prior source qualification layout.",
+    "Keep source-installed native dependencies available; re-record module/probe SHA256, dependency roots and clean exit statuses.",
+    "Batch probes produce private input/generated arrays; do not commit their raw outputs.",
+    "Full generation/cache/HTTP qualification must be rerun for newly built binaries before acceptance.",
+    "No performance conclusion is implied by instrumented probe times."
+  ]
+}

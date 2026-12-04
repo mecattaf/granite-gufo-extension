@@ -1,6 +1,6 @@
 {
-  description = "Native IBM Granite Docling V2 2B and Vision 5.0 4B for Gufo 0.39.0";
-  inputs.gufo.url = "github:gufo-org/gufo/ca42c1761cc900cd823961e58d9c02ee9bf86133";
+  description = "Native IBM Granite Docling V2 2B and Vision 5.0 4B for Gufo 0.40.0";
+  inputs.gufo.url = "github:gufo-org/gufo/37f2000f4a46aea9a63e481c1fa26c7b014d4f21";
   inputs.nixpkgs.follows = "gufo/nixpkgs";
 
   outputs = { self, gufo, nixpkgs }:
@@ -44,7 +44,7 @@
         rm -f "$out/.lock"
         ${engine}/bin/gufo extension list
       '';
-      package = pkgs.runCommand "gufo-granite-0.39.0" {
+      package = pkgs.runCommand "gufo-granite-0.40.0" {
         nativeBuildInputs = [ pkgs.makeWrapper ];
         passthru = { inherit engine modules aotriton miopen cargoDeps; };
         meta.mainProgram = "gufo";

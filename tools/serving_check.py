@@ -19,9 +19,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-GUFO_REVISION = "ca42c1761cc900cd823961e58d9c02ee9bf86133"
+GUFO_REVISION = "37f2000f4a46aea9a63e481c1fa26c7b014d4f21"
 GUFO_HARNESS_FILES = {
-    "tools/gufo/serving_bench.py": "afcb069b36fe7e55d06e6496db959c8d7618097389a728b0ef2501c6584cb6f4",
+    "tools/gufo/serving_bench.py": "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623",
     "tools/gufo/model_bench/servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22",
 }
 
@@ -110,7 +110,7 @@ def main() -> int:
         observation = run_request(
             base_url=server.base_url, model=args.model, prompt="", messages=content,
             max_tokens=args.max_tokens, temperature=temperature, timeout_seconds=180,
-            client_id=f"granite-serving-{label}", concurrency=min(args.sessions, 4) if gate else 1,
+            client_id=f"granite-serving-{label}", concurrency=min(args.sessions, 8) if gate else 1,
             repetition=0, request_index=0, case_id=label, start_gate=gate,
             cache_prompt=cache, extra_body=extra)
         with report_lock:
@@ -144,7 +144,7 @@ def main() -> int:
             other = request(server, "other-image", messages[1])
             require(other.cached_prompt_tokens == 0 and other.prefill_tokens == other.prompt_tokens,
                     "different_image_not_reused")
-            peer_count = min(args.sessions, 4)
+            peer_count = min(args.sessions, 8)
             gate = threading.Barrier(peer_count + 1)
             with concurrent.futures.ThreadPoolExecutor(max_workers=peer_count) as pool:
                 peers = [pool.submit(request, server, f"peer-{i}", messages[i % 2], gate=gate)

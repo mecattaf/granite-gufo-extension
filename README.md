@@ -13,9 +13,14 @@ model, image processing, tokenization and execution. There is no Python or
 Torch inference dependency. See [current qualification](docs/STATUS.md) before
 using the models: a successful build is not a correctness or speed result.
 
-The source is pinned to Gufo **0.39.0**, commit
-`ca42c1761cc900cd823961e58d9c02ee9bf86133`, extension API **0.3.65**.
-Modules must be rebuilt for the exact Gufo SDK/toolchain they load into.
+This candidate targets Gufo **0.40.0**, commit
+`37f2000f4a46aea9a63e481c1fa26c7b014d4f21`, runtime extension API **0.3.67**.
+Its fresh SDK/module build and affected host checks are pending. Retained
+Gufo 0.39.0 measurements qualify only their recorded historical artifacts;
+they do not establish 0.40.0 quality or speed. The model arithmetic is unchanged.
+The manifest keeps its minimum source API at **0.3.65** because this migration
+uses no newer API. Modules must be rebuilt for the exact SDK/toolchain they
+load into. See [the migration plan](reports/gufo040-migration-plan.json).
 The provider IDs are `granite-docling-v2-2b` and `granite-vision-5-0-4b`;
 the served/model ID for Vision retains its dot: `granite-vision-5.0-4b`.
 
