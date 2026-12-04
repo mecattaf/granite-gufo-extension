@@ -1,10 +1,15 @@
 # Implementation and qualification status
 
-Main now integrates the combined engine with independent AR batching through
-eight rows and pins Gufo 0.40.0. Its exact released SDK/module build and all 63 affected
-HTTP serving checks pass, with six clean owned server exits. Complete-page
-timings and the remaining distributed-artifact checks are running. Per-model runtime settings
-and performance acceptance remain open; no latest-release speed claim is made.
+Main integrates the combined engine with independent AR batching through
+eight rows and targets Gufo 0.40.0. The released SDK/module build, all 63
+affected HTTP checks and the completed native full-page AR/MTP measurements
+pass their recorded output and lifecycle guards. These results do not make a
+universal speed or semantic-accuracy claim. Separate memory measurements and
+final release checks remain pending; nothing is published yet.
+
+The isolated hybrid-MTP experiment at 8d5e2da was CPU-built only. No candidate
+GPU probe or HTTP screen was launched. It is unqualified and not adopted; the
+validated baseline remains the measured implementation.
 
 The recorded Gufo 0.39.0 artifacts pass the complete Docling AR/MTP and Vision
 generation checks, including the separate width-4 and width-8 serving/cache
@@ -37,6 +42,72 @@ These are prefix/serving results, not full-page quality or speed measurements.
 The current proofs are [build metadata](../tests/fixtures/numeric-qualification/gufo040-build.json)
 and [HTTP conformance](../tests/fixtures/serving-qualification/gufo040.json).
 Historical 0.39 references below retain their original scope.
+
+## Completed Gufo 0.40 measurements
+
+The three native C8 runs use the same fixed eight-request corpora, one full
+warmup and three measured cycles, original BF16 weights, output limit 16,384,
+context 32,768 and cache off. Each mode matches all 24 measured full-reference
+output hashes with actual stop below the limit; warmup outputs match too.
+All three timed commands and owned model servers exit zero.
+
+| Native mode | Median eight-request cycle | Completed requests/hour |
+| --- | ---: | ---: |
+| Docling AR, physical capacity 8 | 103.89 s | 277.24 |
+| Docling MTP, observed serial execution | 188.59 s | 152.70 |
+| Vision AR, physical capacity 8 | 132.16 s | 217.91 |
+
+The retained Transformers Docling B8 control is about 276.37 requests/hour,
+so native bulk Docling is practically tied. Its timer also includes image
+decoding and legacy postprocessing, whereas the HTTP timer starts after
+request preparation. This is a practical pipeline comparison, not an isolated
+engine gain.
+
+On the selected p5 C1 workload, native AR measures 44.38 s, native MTP 28.57 s
+and the retained BF16 Transformers B1 control 50.13 s (medians of three calls).
+MTP reduces latency by about 43% versus that legacy control, with the timer
+boundary difference retained. All four warmup/measured outputs match their
+full references. MTP proposals are genuinely exercised: 4,185 of 4,536
+measured draft tokens are accepted. This supports MTP for this C1 latency
+case; it does not make MTP the best setting for the measured C8 workload.
+
+For Vision, Gufo 0.40 with Loom 0.3 completes the eight-request corpus in
+44.62 s at 645.34 requests/hour using Q4_K_M language weights and an F16
+projector. The native BF16 path is slower on this workload. At C1 on p3,
+native BF16 measures 68.34 s; standalone Loom 0.3, standalone Loom 0.2 and
+Gufo/Loom 0.3 measure 24.47 s, 25.22 s and 24.00 s respectively. The current
+C1 Q4 hashes match the reviewed capture with 76 partial keyed-position
+discrepancies, versus 1 for BF16. Both standalone C4 controls have a separate
+matching capture with 77 discrepancies; their C1 score must not be reused.
+These are partial selected-case findings, not accuracy percentages or
+isolated quantization causality. Actual Loom physical packet width remains
+unknown.
+
+The final bound-queue index records ten passing jobs: one admission
+diagnostic and nine performance jobs. The three native C8 runs above are
+separate. Its first memory attempt fails before server startup because the
+sampler's inherited Python loader uses glibc 2.42 while HIP/LLVM needs 2.44.
+A matching, already-realized Python 3.14.8 passes a CDLL-only load smoke with
+GPU access denied; the native helper is unchanged. All four new memory-v2
+measurements remain unrun, so there is no measured device-global HIP memory
+comparison. This metric is distinct from process RSS or Torch allocator peaks.
+
+Monitoring limitations are retained. The Vision C8 run has a manual-sampling
+gap during a credit interruption; its three cycles remain individually
+recorded, all outputs match, and actual outer/native exits are zero, but
+continuous quiet is not claimed. Gufo/Loom p3 C1 has only pre/post host
+samples. A proof transfer ended during the excluded Docling warmup before an
+observation of zero completed rounds; its exact end timestamp and a historical
+raw-report checksum were not captured. The phase ordering and actual observed
+bound are retained without invented evidence. These records are distinct from
+the deliberately cancelled serial baseline and the older unexplained 143.
+
+Compact working provenance: final-bound-queue-partial-v1.json, SHA256
+ea5aa7dff9b8db1833a2a4c647f7ff487037096678ef97c94b70b3d732476cb8,
+under /tmp/gufo-ibm-benchmark-run. It binds actual exits and output-specific
+quality captures; raw paper content and token sequences remain private.
+The [benchmark details](BENCHMARKS.md) retain separate current and historical
+labels. See [draft release notes](RELEASE-NOTES.md) for the current summary.
 
 ## Fixed targets
 
@@ -125,9 +196,9 @@ conformance and timing results must be recorded separately.
   `/tmp/gufo-ibm-optimized-evidence/final-source-qualification.json`.
   This is historical candidate correctness evidence; its baseline control was
   module `4564da6c1a843afa889558890623c9682bb29d8befc60c2cd102174345d2bdb4`.
-  Main now contains the width-8 source. Its 0.40 build and runtime acceptance
-  require fresh evidence; the separate width-8 proof below carries no inherited
-  performance claim.
+  Main now contains the width-8 source. Its separate 0.40 build, host and
+  complete-output results are recorded above; the 0.39 width-8 proof below
+  carries no inherited latest-host claim.
   An earlier unexplained exit 143 remains recorded; no cause or fix is claimed.
   The corresponding HTTP server logs record actual cancelled finishes after
   1 generated token for Docling AR, 5 for Docling MTP with real draft rounds,
@@ -196,21 +267,23 @@ required.
 Raw working evidence is retained under `/tmp/gufo-ibm-evidence` on compute.
 Small machine-readable CPU results and pinned fixtures are kept in `tests`.
 The final evidence must include the exact tested source revision and settings.
-Measurements above were made on 2026-12-04; they are correctness results, not
-end-to-end speed claims.
+Measurements were made on 2026-12-04. Numerical and instrumented-probe
+timings remain correctness evidence; only the separately identified complete
+request/cycle measurements above are performance results.
 
 ## Remaining release gates
 
-1. Build the merged source against the exact Gufo 0.40 SDK and qualify the
-   released artifact, retaining its source/module identities and affected
-   full-ID, HTTP, cache and AR/MTP checks separately from the 0.39 proofs.
-2. Select per-model runtime settings using matched latest-release timings;
-   retain both completed historical source-candidate proofs independently.
-3. Clean installed module/closure and native model-install verification,
-   metadata, formatting and focused upstream contract checks.
-4. Matched speed/memory tests against the retained Transformers Docling BF16
-   and Loom Vision Q4_K_M runners, with precision and task differences stated.
-5. Optimization experiments accepted only with retained correctness and
-   end-to-end improvements. Publish measured limitations as well as successes.
-6. Reviewable source release, source/model licensing, clean tree digest and
-   registry validation before requesting public contribution review.
+1. Complete the separate memory-v2 diagnostics with the proven compatible
+   interpreter when an explicitly available GPU window permits them. The
+   original failed attempt and three original unrun jobs remain preserved.
+2. Finish required conformance and clean installation/closure checks for the
+   final distributed source/artifact, with metadata, formatting, model locks
+   and exact source/module identities retained.
+3. Review the measured per-workload AR/MTP and precision choices together with
+   their output quality and monitoring limitations. Optional hybrid MTP is
+   not accepted without its own correctness and practical speed evidence.
+4. Complete source/model licensing, clean tree digest and registry validation
+   before public contribution review or publication.
+
+No publication, memory result, optional-candidate acceptance or further GPU
+execution is implied by these pending checks.

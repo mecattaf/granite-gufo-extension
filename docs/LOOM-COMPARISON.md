@@ -1,17 +1,16 @@
 # Loom comparison and portable optimization candidates
 
-Source review, complete generation/cache/HTTP qualification and matched
-capacity measurements completed on Gufo 0.39.0 on 2026-12-04. Eight-row AR
-capacity improves completed-request throughput over four rows by 20.7% for
-Docling and 17.7% for Vision, with unchanged complete outputs. Isolated speed
-benefits for image spans and residual/RMS fusion remain unestablished. See
-[the actual page measurements](BENCHMARKS.md).
+The current source targets Gufo 0.40.0. Its source-only build, 63 affected
+HTTP checks and completed full-page native AR/MTP measurements have separate
+proofs; they are no longer pending. The retained 0.39 capacity A/B remains
+historical: eight-row AR improves completed-request throughput over four rows
+by 20.7% for Docling and 17.7% for Vision with unchanged complete outputs.
+Isolated image-span and residual/RMS speed benefits remain unestablished.
 
-Gufo 0.40.0 was released during this work. Main now targets that release;
-its rebuild and affected host/performance checks are pending. It embeds
-Loom 0.3.0/e2c41a7 and requires the official0.3-series package. The historical
-0.39/embedded0.2 results below remain separately labelled; do not feed its
-0.2 package unchanged to0.40 or relabel its measurements as latest.
+Gufo 0.40 embeds Loom 0.3.0/e2c41a7 and uses the official 0.3-series package.
+The historical 0.39/embedded-0.2 results retain their original labels. Current
+measurements do not relabel those artifacts or use a 0.2 package unchanged
+with the 0.3 runtime.
 
 Loom is an existing, credible Granite Vision serving option. The native work
 still supplies a different contract: the original BF16 checkpoints and HF
@@ -25,11 +24,75 @@ the Vision package and its GGUF origin, with no Docling package returned by
 the `docling` search. This is a catalog observation, not a claim that no one
 has an unpublished implementation.
 
+## Completed page and difficult-case comparisons
+
+Each bulk corpus contains eight explicit requests in the same order per
+model. One complete warmup is excluded; three measured cycles retain actual
+stop, a 16,384-token output ceiling, context 32,768 and cache off. C4 cycle
+times sum both four-request groups before taking the median. Request rates
+use total completed requests divided by total measured cycle time.
+
+| Vision pipeline | Format | Logical concurrency | Median eight-request cycle | Requests/hour | BF16 reference hashes |
+| --- | --- | --- | ---: | ---: | ---: |
+| Native Gufo 0.40 AR | Original BF16 | C8 | 132.16 s | 217.91 | 24/24 |
+| Gufo 0.40 / Loom 0.3, configured sessions 8 | Q4_K_M / F16 projector | C8 | 44.62 s | 645.34 | 15/24 |
+| Standalone Loom 0.3, configured rows 4 | Q4_K_M / F16 projector | C4 | 59.82 s | 481.30 | 15/24 |
+| Standalone Loom 0.2, configured rows 4 | Q4_K_M / F16 projector | C4 | 59.88 s | 480.86 | 15/24 |
+
+Loom is faster in these measurements, at unequal precision and with different
+pipeline details. A changed output hash is not automatically a semantic error.
+Configured sessions and logical concurrency do not prove Loom's actual
+physical packet width; it remains unknown. C4 and C8 rows also do not isolate
+host integration overhead.
+
+The selected p3 C1 measurements pair actual complete-output hashes with the
+reviewed partial cell evidence:
+
+| Vision p3 pipeline | Median page latency | Partial keyed-position discrepancies |
+| --- | ---: | ---: |
+| Native Gufo 0.40 BF16 | 68.34 s | 1 |
+| Standalone Loom 0.3 Q4_K_M/F16 | 24.47 s | 76 |
+| Standalone Loom 0.2 Q4_K_M/F16 | 25.22 s | 76 |
+| Gufo 0.40 / Loom 0.3 Q4_K_M/F16 | 24.00 s | 76 |
+
+All three current Q4 C1 controls and the Gufo/Loom C8 p3 observations have the
+same complete p3 hash as the reviewed 76-discrepancy capture. Both standalone
+C4 controls instead produce a different hash; their excluded same-C4 full
+captures match all three timed observations and score 77 discrepancies,
+including 67 invented values in source blanks. Do not assign C1 scores to C4.
+The scorer is partial and these are selected cases, not accuracy percentages
+or a population-wide ranking. Precision, projector, preprocessing and runtime
+confounds remain; the framing controls below remove only their tested prefix
+difference.
+
+For Docling, BF16 native C8 AR is practically tied with retained Transformers
+B8: 277.24 versus 276.37 requests/hour. Native C1 p5 AR, native MTP and retained
+Transformers B1 medians are 44.38 s, 28.57 s and 50.13 s. MTP lowers latency
+about 43% versus the latter, with exact reference output, but the native HTTP
+and legacy timers have different boundaries. MTP is slower in the measured
+C8 corpus (188.59 s versus 103.89 s for AR). This is a workload-dependent
+choice, not a universal native or MTP win.
+
+All reported performance commands and their owned servers have actual zero exits. The native
+Vision C8 run retains its credit-interruption monitoring gap; Gufo/Loom p3 C1
+has pre/post-only host samples. No interference was observed, but continuous
+quiet is not claimed. A transfer during the excluded Docling warmup has an
+observed completion bound rather than an invented exact timestamp. The
+private final-bound-queue-partial-v1.json index (SHA256
+ea5aa7dff9b8db1833a2a4c647f7ff487037096678ef97c94b70b3d732476cb8)
+binds actual exits and output-specific quality; see [STATUS.md](STATUS.md).
+
+Memory-v2 has not run. Its first predecessor attempt failed before model
+startup on a Python/glibc versus HIP/LLVM loader mismatch; a matching existing
+Python passes only a GPU-denied library-load smoke. No measured memory winner
+or whole-process cost is claimed. The isolated hybrid-MTP source 8d5e2da is
+CPU-built only, unqualified and not adopted; its GPU screen was not launched.
+
 ## Exact sources and compatibility
 
 | Component | Pin or artifact |
 | --- | --- |
-| Current release target | `v0.40.0`, `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`; fresh checks pending |
+| Current release target | `v0.40.0`, `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`; build/HTTP/page checks complete; memory pending |
 | Current Gufo's Loom runtime source | hrx-system `e2c41a720363911c04606ce0f4417e2d55630352`, SDK 0.3.0 |
 | Historical measured Gufo release | `v0.39.0`, `ca42c1761cc900cd823961e58d9c02ee9bf86133` |
 | Historical Gufo's Loom runtime source | hrx-system `0cd370f2baaa0cfef47cc23007f1a109906f8a52`, SDK 0.2.0 |
@@ -82,17 +145,17 @@ all 13 final correctness gates pass, including complete AR/MTP generation,
 cache isolation and six clean Gufo server lifetimes. The separate width-8
 module passes all nine focused gates and matched capacity timings; main now
 contains its exact 28-file production source identity. The fresh 0.40 package
-must pass its own host checks. A combined correctness result or source
+has separate HTTP and complete-output checks recorded above. A combined correctness result or source
 equivalence does not establish an isolated speed benefit for image spans or
 residual fusion.
 
 | Observed Loom mechanism and evidence | Corresponding native path | Applicable action or prepared implementation | Correctness and speed status |
 | --- | --- | --- | --- |
 | Q4_K_M weights and Q8 scratch activation inputs; `L:g_mv_q4_k_k2560_t4_q8_r1` and related variants | Full BF16 weights in HIP device storage; BF16 hipBLASLt products | Retain Loom as the quantized candidate. A native quantized path would need separately generated artifacts and quality qualification; copying these kernels would change our precision contract. | Published package gates target the same GGUF in llama.cpp, not original HF BF16. No equal-precision speed claim. |
-| Shared weight traversal for several decode rows, including `L:g_mv_q4_k_k2560_t4_q8_r1`, t8/t16 and fused SwiGLU variants | Baseline runner uses independent serial scheduling; the source-built candidate shares BF16 matrix rows | Combined BF16 matrix rows retain per-request KV, canonical RMS and Q1 attention. Width 4 and width 8 remain distinct candidates. | Both source-built capacities pass their final 0.39 correctness gates. At logicalC8, width8 improves full-page throughput 20.7% for Docling and 17.7% for Vision over width 4, with identical reference outputs. Fresh0.40 results remain separate. |
+| Shared weight traversal for several decode rows, including `L:g_mv_q4_k_k2560_t4_q8_r1`, t8/t16 and fused SwiGLU variants | Baseline runner uses independent serial scheduling; the source-built candidate shares BF16 matrix rows | Combined BF16 matrix rows retain per-request KV, canonical RMS and Q1 attention. Width 4 and width 8 remain distinct candidates. | Both source-built capacities pass their final 0.39 correctness gates. At logicalC8, width8 improves full-page throughput 20.7% for Docling and 17.7% for Vision over width 4, with identical reference outputs. Fresh 0.40 results are recorded separately above. |
 | Paired gate/up GEMV plus SwiGLU, `L:g_mv_q4_k_k2560_swiglu_q8_r2` and `_t4_q8_r2` | Two BF16 Linear calls then an explicitly rounded SwiGLU kernel | Candidate for a future BF16 epilogue or combined projection, preserving separate gate/up and activation rounding. Profile before implementing new GEMV kernels. | Not implemented; published quantized fusion is not directly compatible with BF16 HF arithmetic. |
 | One dispatch handles image token rows: `L:g_embed`, `L:g_deepstack` | `Runner::Images` originally submits one HIP copy or memset for every image token and every injection stream | **Compiled candidate:** group contiguous image token positions into spans and copy identical BF16 bytes using existing HIP operations. Isolated patch `native-image-spans-final.patch`. | CPU build/diff checks pass. Complete output hashes/counts match the control for Docling p5 and Vision chart-summary, both actual finish `stop`. The combined source-built candidate also passes all 13 final gates. Isolated image-span speed remains unmeasured. |
-| Fused residual add, RMS and row scaling, `L:g_post_add_norm_rs_live`, `_noh`, `_lv` | Separate Add then RmsNorm after attention in `detail::Layer` | **Compiled candidate:** `AddRmsNorm` shares the existing RMS reducer and launch geometry, preserving BF16 scale/add rounds. The candidate uses it only for `rows == 1 || canonical_norm`; observers and wider ordinary prefill retain the original sequence. Patch `native-residual-rms-final.patch`. | All 24 primitive cases pass exact residual/normalized bytes, including in-place buffers. Decode primitives improved, wider prefill primitives regressed and were excluded. The combined source-built candidate passes the final full-model gates; isolated fusion speed and matched combined timing remain unmeasured. |
+| Fused residual add, RMS and row scaling, `L:g_post_add_norm_rs_live`, `_noh`, `_lv` | Separate Add then RmsNorm after attention in `detail::Layer` | **Compiled candidate:** `AddRmsNorm` shares the existing RMS reducer and launch geometry, preserving BF16 scale/add rounds. The candidate uses it only for `rows == 1 || canonical_norm`; observers and wider ordinary prefill retain the original sequence. Patch `native-residual-rms-final.patch`. | All 24 primitive cases pass exact residual/normalized bytes, including in-place buffers. Decode primitives improved, wider prefill primitives regressed and were excluded. The combined source-built candidate passes the final full-model gates; isolated fusion speed remains unestablished; combined capacity timings are recorded separately. |
 | Long-context GQA reads K/V once while evaluating five query heads; `L:g_attention_split`, threshold 4096 visible tokens; `decode.attn.kv_once.d64` | Pinned AOTriton BF16 attention, with Q1 invocation for target verification | Profile decode at 2k and 32k. A new grouped-KV kernel is an isolated future path with full HF gates; do not replace AOTriton during correctness work. | Their same-port A/B reports +12.2% / +11.8% decode at 32k, split kernel 402→320 microseconds/layer, no short-context gain. Source-reported, not measured here. |
 | Specialized vision WMMA GEMM, WMMA attention, patch GEMM and reused Q/K/V row scale | hipBLASLt, AOTriton and MIOpen already supply native matrix/convolution kernels | Profile patch projection, vision FFN and attention separately; compare measured kernels before assuming an unimplemented matrix path. Reusing an F16 row scale is specific to their arithmetic. | Their encoder A/B is 1.06–1.5 s→0.20 s for 640×480, five tiles, tested against NumPy/ref_vit. This is not a BF16 HF exactness result or comparison with our vendor kernels. |
 | Compiled device control program, `L:command.def @llm_advance`, invokes the full layer sequence and `g_head_select` | Host submits each HIP operation; greedy argmax already runs on the GPU, then copies the selected token | Residual fusion and image spans reduce host submissions now. A larger graph/captured decode path needs measured host gaps and stable KV/buffer contracts first. | Device control is observed in source. No unsupported claim that the driver alone makes the native vendor library path faster. |
@@ -121,10 +184,10 @@ final formatted double-rsqrt reducer, greedy descriptor, model/session
 validation, required cache `info` callback and final tokenizer schema framing.
 These controls used the earlier wheel-derived dependencies. They are retained
 as historical experiments, with no current release or headline measurement
-claim. Current timing plans use the source-built baseline (`64ijnnz…`, module
+claim. The retained 0.39 control set uses the source-built baseline (`64ijnnz…`, module
 `4564da6c…`) and combined width-4 candidate (`32wvpd…`, module `e9576ff3…`),
-with the separate source-built width-8 candidate (`ylms0g…`, module `5127c856…`)
-conditional on its gates. Full source/module identities are recorded in the
+alongside the separate source-built width-8 candidate (`ylms0g…`, module `5127c856…`)
+and its completed gates. Full source/module identities are recorded in the
 final build manifest and `STATUS.md`. No individual experiment establishes
 an isolated per-optimization speed benefit.
 Earlier candidates and bundles are superseded private experiments.
@@ -179,9 +242,9 @@ SDK controls so a change of Loom version does not masquerade as Gufo overhead.
 
 | Candidate | Runtime | Package | Purpose |
 | --- | --- | --- | --- |
-| Native Gufo | Gufo 0.39 + extension commit | Original HF BF16 Vision; Docling AR and MTP separately | HF fidelity and complete paper throughput |
+| Current native Gufo | Gufo 0.40 + exact released SDK/module | Original HF BF16 Vision; Docling AR and MTP separately | HF fidelity and complete paper throughput |
 | Standalone Loom 0.2 reference | Verified PyPI 0.2 wheel | Official 0.2 tag, same GGUFs/programs | Closest available SDK-matched standalone control |
-| Loom in Gufo 0.39 | Source-built embedded SDK 0.2 | Same official 0.2 tag | Host/scheduler/API integration comparison |
+| Current Loom in Gufo 0.40 | Source-built embedded SDK 0.3 | Official 0.3 package | Current host/scheduler/API comparison; physical width unknown |
 | Standalone Loom 0.3 | Retained published runtime | Retained current 0.3 package | Current Loom alternative and SDK version control |
 
 Standalone Loom 0.3 uses the documented native `--parameter_mode=file` default. Its pinned runtime rejects the older `preload` spelling; `direct` means uncached aligned disk reads, not eager residency. Runtime parameter activation separately uploads and retains active device storage. Actual 0.3 registration was inspected with `/v1/status`, including active primary/image components and fixed backing. The rejected preload control is archived and contributes no inference measurement. Source: [`parameter_util.c:22–58`](https://github.com/ROCm/hrx-system/blob/e2c41a720363911c04606ce0f4417e2d55630352/runtime/src/iree/tooling/parameter_util.c#L22).
@@ -240,10 +303,11 @@ reservation. Those elastic variants remain held and unqualified for the exact
 residency-applicability review of ROCm/hrx-system issue 3611. Neither a runtime
 fix for that issue nor a fix for the original idle C8 stall is claimed.
 
-Actual physical width needs independent evidence. The deployed Gufo Loom
-runner does not assign `TextDecodeStep.execution_plan`, so usage can retain
+Actual physical width needs independent evidence. The retained 0.39 Gufo Loom
+runner source does not assign `TextDecodeStep.execution_plan`, so usage can retain
 serial / width 1 even after a native batched call; this source gap also exists
-on the audited latest main. [Gufo issue 1643](https://github.com/gufo-org/gufo/issues/1643)
+in the separately audited development source. The collected 0.40 measurements
+also lack independent native packet-width proof. [Gufo issue 1643](https://github.com/gufo-org/gufo/issues/1643)
 records the defect and subgroup cases that a truthful fix must cover. Preserve
 raw usage values and mark physical width unknown rather than copying the
 configured eight sessions into them. The existing upstream eight-row embed
@@ -261,7 +325,9 @@ card; 4096 is only an optional matched smoke limit. See
 [SDK 0.2 request parsing](https://github.com/ROCm/hrx-system/blob/0cd370f2baaa0cfef47cc23007f1a109906f8a52/loom/src/loom/serve/service/text/chat.c#L1299)
 and [SDK 0.3 request parsing](https://github.com/ROCm/hrx-system/blob/e2c41a720363911c04606ce0f4417e2d55630352/loom/src/loom/serve/service/text/chat.c#L1337).
 
-After the GPU owner grants a lease, start each alternative separately using
+The following retained launch examples target SDK 0.2 and Gufo 0.39, not the
+current 0.40 configuration. They are documentation, not a scheduled GPU run;
+any future execution needs a separately available window. Use
 `runtime-test` on compute. For example:
 
 ```sh
@@ -272,7 +338,8 @@ After the GPU owner grants a lease, start each alternative separately using
   --pool_backing=fixed --parameter_mode=preload --listen=127.0.0.1:18990
 
 ~/.local/bin/runtime-test --allow-gpu /dev/dri/renderD128 -- \
-  gufo serve llm --model /tmp/gufo-loom-package-v0.2.0 \
+  /nix/store/4c13dnf85l58r2khlydixvgav1pc18j4-gufo-0.39.0/bin/gufo serve llm \
+  --model /tmp/gufo-loom-package-v0.2.0 \
   --sessions 4 --context 32768 --cache-ram-bytes off \
   --speculative off --max-tokens 16384 --temperature 0 --port 18991
 ```
@@ -328,7 +395,8 @@ For native optimization A/B, use one corrected native source baseline,
 then image spans alone, then RMS fusion alone, then their combination. Rebuild
 the same dependency set and keep generated outputs identical to that baseline
 and the independent teacher. Do not compare stale candidate trees against a
-new numerical baseline. Repeat timing only once the gates pass.
+new numerical baseline. Completed measurements above retain their actual passed gates; optional new
+candidates require their own gates before timing acceptance.
 
 ## What the public speed figures measure
 

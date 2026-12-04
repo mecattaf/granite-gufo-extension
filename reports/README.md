@@ -7,6 +7,13 @@ two model sections, horizontal cycle-time/throughput bars, reference fidelity
 and EOS/stop status per candidate, a persistent dark toggle and a JSON download.
 It remains readable from `file://` and on narrow screens.
 
+[Current Gufo 0.40 measurements](benchmark-controls-gufo-0.40.json) retain
+seven full-corpus controls and seven difficult-case controls, their formats,
+actual exits and source checksums. The retained standalone and Transformers
+rows keep their own runtime versions. Memory diagnostics are still pending.
+[Historical Gufo 0.39 controls](benchmark-controls-gufo-0.39.json) retain the
+matched capacity-4 versus capacity-8 comparison separately.
+
 ## Prepare reviewed data
 
 Copy `report.template.json` to a private evidence directory and fill its

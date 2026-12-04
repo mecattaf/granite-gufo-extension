@@ -6,6 +6,9 @@ module is `2076ca58696d14b0cf38f71fff877b9a3ad6e648cb1eac57491e48ad68918d57`.
 The retained overnight Transformers runner and standalone Loom controls keep
 their original versions; they are not relabeled as Gufo implementations.
 Separate memory diagnostics and final installed-artifact checks remain pending.
+The [aggregate measurements and checksums](../reports/benchmark-controls-gufo-0.40.json)
+retain all seven primary controls and seven single-case controls without paper
+outputs or token sequences.
 
 Each model has its own fixed eight-request corpus. Runs use one full warmup
 cycle, three measured cycles, greedy generation, a 16,384-token output ceiling,

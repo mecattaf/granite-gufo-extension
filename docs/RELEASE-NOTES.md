@@ -5,11 +5,12 @@ Native Gufo extensions for **Granite Docling V2 2B** and **Granite Vision 5.0
 trained MTP heads with target verification. Vision uses ordinary autoregressive
 generation. Both run through Gufo's native C++/HIP extension and cache APIs.
 
-The current source targets Gufo 0.40.0; its rebuild and affected host checks
-are in progress. Historical Gufo 0.39.0 source-built correctness gates pass,
-and completed capacity/runtime measurements are recorded in
-[BENCHMARKS.md](BENCHMARKS.md). Remaining difficult-page latency, MTP and memory
-fields stay unfinished until actual measurements exist. Publication is pending.
+The source targets Gufo 0.40.0. Its source-only build, all 63 affected
+HTTP checks and completed native full-page AR/MTP measurements pass their
+recorded output and lifecycle guards. Difficult-page C1 timings are complete;
+separate memory measurements and final release checks remain pending.
+Historical 0.39 capacity controls retain their original labels.
+This is an unpublished draft, not a release or publication announcement.
 
 ## Precision and the larger-memory option
 
@@ -40,7 +41,7 @@ The current p3 comparison uses the same triangular-table crop and official
 `tables_html` user task. The unchanged keyed-cell scorer, with a cell-preserving
 HTML-to-GFM projection, reports:
 
-| p3 keyed positions | Loom 0.3 Q4_K_M/F16 | Original BF16, matched by native Gufo |
+| Vision p3 keyed positions | Loom 0.3 Q4_K_M/F16 | Original Vision BF16, matched by native Gufo |
 | --- | ---: | ---: |
 | Invented values in 67 source blanks | 67 | 0 |
 | Discrepancies in 141 printed cells | 9 | 1 |
@@ -74,43 +75,108 @@ observed p3 gap. The remaining pipeline differences prevent isolated
 quantization causality. [Reviewed examples and provenance](../reports/quality-evidence.json)
 retain the original evidence checksums and workflow scope.
 
-## Fidelity and speed must both hold
+## Completed speed and fidelity measurements
 
-The native baseline matches all teacher input/generated IDs through EOS on
-five complete Docling pages in AR and MTP, and seven Vision table/chart tasks.
-The combined source-built width4 and width8 candidates pass their complete
-generation/cache/HTTP gates on 0.39, including all matched-eight outputs.
-The new 0.40 host has separate required checks. Matching the BF16 teacher preserves its behavior;
-semantic correctness is checked separately above.
+The current 0.40 native runs match every measured BF16 reference output hash
+with actual stop below the 16,384-token ceiling. Earlier 0.39 proofs retain
+their complete input/generated-ID comparisons through EOS on five Docling
+pages in AR/MTP and seven Vision table/chart tasks. Matching a teacher preserves
+its behavior; the partial source-quality findings above are a different test.
 
-One frozen C2 run returned exit 143 after writing exact output comparisons.
-A deliberate traced replay exited cleanly, but the original cause remains
-unexplained and retained in qualification evidence. No fix is claimed; final
-combined/source-release process gates must complete cleanly.
+Bulk runs use the same fixed eight-request corpus per model, one excluded
+full warmup and three measured cycles, context 32,768 and cache off. C4 cycle
+times sum both four-request groups. Throughput divides the total completed
+requests by the total measured cycle time.
 
-Final PR measurements must pair each hard case with its actual time and memory
-cost, then report the fixed eight-request cycle at matched C1/C2/C4 settings:
+| Pipeline | Format | Workload | Median cycle | Requests/hour | BF16 reference hashes |
+| --- | --- | --- | ---: | ---: | ---: |
+| Native Docling AR, capacity 8 | BF16 | C8 | 103.89 s | 277.24 | 24/24 |
+| Native Docling MTP, serial execution | BF16 | C8 | 188.59 s | 152.70 | 24/24 |
+| Retained Transformers Docling | BF16 | B8 | 104.21 s | 276.37 | 21/24 |
+| Native Vision AR, capacity 8 | BF16 | C8 | 132.16 s | 217.91 | 24/24 |
+| Gufo 0.40 / Loom 0.3, configured sessions 8 | Q4_K_M/F16 | C8 | 44.62 s | 645.34 | 15/24 |
+| Standalone Loom 0.3, configured rows 4 | Q4_K_M/F16 | C4 | 59.82 s | 481.30 | 15/24 |
+| Standalone Loom 0.2, configured rows 4 | Q4_K_M/F16 | C4 | 59.88 s | 480.86 | 15/24 |
 
-| Comparison | Reviewed quality scope | Complete request/cycle time | Throughput | Memory |
-| --- | --- | --- | --- | --- |
-| Vision p3: native BF16 / standalone Loom Q4 | 1 / 76 keyed discrepancies; caveats above | Awaiting matched measurement | Awaiting measurement | Awaiting measurement |
-| Vision p1 and p4: BF16 / Q4 | Ties at zero under this partial metric | Awaiting matched measurement | Awaiting measurement | Awaiting measurement |
-| Native before / changes retained after qualification, Docling AR / MTP, overnight Transformers, standalone / Gufo-hosted Loom | Retain complete-output and difficult-cell checks beside each result | Awaiting matched measurement | Awaiting measurement | Awaiting measurement |
+Native and retained BF16 bulk Docling are practically tied. Legacy timing
+also includes image decoding and postprocessing; native HTTP timing begins
+after request preparation. The retained B8 p5 formatting difference described
+above is not a numeric-cell accuracy regression. Loom is faster for Vision
+on this workload, with unequal precision, pipeline and capacity details; this
+is not a pure engine gain or proof of equal extraction quality. Loom's actual
+physical packet width remains unknown.
 
-No page-speed gain is established by an operator timing or an instrumented
-correctness probe. BF16/Q4 comparisons describe a precision/quality/memory
-tradeoff; equal-precision engine gains require matched measurements. See the
-[benchmark protocol](BENCHMARK-PROTOCOL.md) and [experiment record](EXPERIMENTS.md).
+The difficult-case C1 results retain complete stops and actual zero exits:
+
+| Selected page / pipeline | Format | Median page latency | Quality scope |
+| --- | --- | ---: | --- |
+| Docling p5, native AR | BF16 | 44.38 s | Exact selected BF16 reference |
+| Docling p5, native MTP | BF16 | 28.57 s | Exact same reference; real MTP drafts |
+| Docling p5, retained Transformers B1 | BF16 | 50.13 s | Exact full reference IDs and EOS |
+| Vision p3, native AR | BF16 | 68.34 s | 1 partial keyed-position discrepancy |
+| Vision p3, standalone Loom 0.3 | Q4_K_M/F16 | 24.47 s | 76 partial discrepancies |
+| Vision p3, standalone Loom 0.2 | Q4_K_M/F16 | 25.22 s | 76 partial discrepancies |
+| Vision p3, Gufo 0.40 / Loom 0.3 | Q4_K_M/F16 | 24.00 s | 76 partial discrepancies |
+
+For p5 C1, MTP lowers latency about 43% versus the retained legacy B1 runner,
+with the different timer boundaries disclosed. It accepts 4,185 of 4,536
+measured draft tokens. The C8 result is slower than AR, so this is a
+workload-dependent acceleration rather than a universal MTP setting.
+
+The current Q4 C1 p3 hashes and Gufo/Loom C8 p3 hashes equal the reviewed
+76-discrepancy capture. Both standalone C4 controls have a different output:
+their separately retained same-C4 captures match all three measured hashes
+and score 77 discrepancies, including 67 invented values in source blanks.
+Their C1 score must not be transferred. Different hashes without such scoring
+are fidelity differences, not automatic semantic-error counts.
+
+Gufo API completion counts exclude terminating EOS; standalone Loom and the
+legacy generated-ID counts include it. Primary cycle/request rates avoid
+mistaking that one-token-per-request convention for engine speed. These are
+three repetitions on one machine, not a population-wide ranking. The
+historical matched BF16 capacity A/B and unchanged primitive limitations are
+in [EXPERIMENTS.md](EXPERIMENTS.md) and [BENCHMARKS.md](BENCHMARKS.md).
+
+## Remaining release state and limitations
+
+All reported performance commands and their owned model servers have
+recorded zero exits.
+The native Vision C8 run retains its credit-interruption monitoring gap;
+Gufo/Loom p3 C1 has pre/post-only host samples. The excluded Docling warmup
+proof-transfer boundary retains its observed bound, not an invented exact
+timestamp or historical checksum. No continuous monitoring claim is made.
+An earlier unexplained exit 143 remains unresolved, and the deliberately
+cancelled serial baseline remains excluded. See [STATUS.md](STATUS.md).
+
+No device-global HIP memory comparison is available. The first sampler attempt
+fails before model startup because its inherited Python/glibc cannot load
+the current HIP/LLVM closure. A matching existing Python passes only a
+GPU-denied CDLL-load smoke. All four new memory-v2 measurements remain unrun.
+
+The optional isolated hybrid-MTP source 8d5e2da is CPU-built only. No candidate
+GPU probe or HTTP screen was launched; it is unqualified and not adopted.
+Every result above belongs to the validated baseline. Final distributed
+artifact checks, source/model licensing, clean tree digest and registry
+validation remain before publication. Their status remains pending.
 
 ## Immutable inputs to this draft
 
-- Gufo **0.39.0**, `ca42c1761cc900cd823961e58d9c02ee9bf86133`, SDK API **0.3.65**.
+- Current Gufo **0.40.0**, 37f2000f4a46aea9a63e481c1fa26c7b014d4f21,
+  SDK API **0.3.67**. Historical controls remain Gufo 0.39.0 / API 0.3.65.
 - IBM Docling: `1a542535d21bf6cc423f9b0fa96e94641b65217a`; IBM Vision:
   `3f336654d2c97e104c69039dbaa86aad50754069`.
 - Reference: Transformers **5.23.0**, Torch **2.13.0+ROCm10.1.0**, tokenizers
   **0.23.1**. Loom **0.3.0** runtime
   `e2c41a720363911c04606ce0f4417e2d55630352`, package
   `83ee802d8f43ee5babdaed291d6781d9cc3babe1`.
+- Current native module SHA256:
+  2076ca58696d14b0cf38f71fff877b9a3ad6e648cb1eac57491e48ad68918d57.
+  Its SDK build ID is
+  2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172.
+- Working final-bound-queue-partial-v1.json SHA256:
+  ea5aa7dff9b8db1833a2a4c647f7ff487037096678ef97c94b70b3d732476cb8.
+  It records ten passed jobs (one admission diagnostic and nine performance
+  jobs), one memory setup failure and three original unrun memory jobs.
 - Original `quality-examples.json` SHA256:
   `5193574420ab62b6d21d86889071412d70725472562fe5fa6b8d1427daa404c9`.
   Original `teacher-quality.json`:
