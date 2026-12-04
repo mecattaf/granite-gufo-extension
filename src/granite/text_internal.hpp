@@ -136,11 +136,19 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
   blas.Linear(s.attention.data(), w.attention_output.data(), s.branch.data(),
               rows, c.hidden, c.query_heads * c.head_dim, stream);
   observe("attention.out", s.branch.data(), c.hidden);
-  native::Add(state, s.branch.data(), state, rows * c.hidden, c.residual_scale,
-              stream);
-  observe("mid", state, c.hidden);
-  native::RmsNorm(state, w.post_norm.data(), s.norm.data(), rows, c.hidden,
-                  c.epsilon, stream, canonical_norm);
+  if (observer || (rows > 1 && !canonical_norm)) {
+    // Wider prefill geometry is faster unfused; preserve the observation
+    // boundary too. Canonical decode rows share the faster fused path.
+    native::Add(state, s.branch.data(), state, rows * c.hidden,
+                c.residual_scale, stream);
+    observe("mid", state, c.hidden);
+    native::RmsNorm(state, w.post_norm.data(), s.norm.data(), rows, c.hidden,
+                    c.epsilon, stream, canonical_norm);
+  } else {
+    native::AddRmsNorm(state, s.branch.data(), state, w.post_norm.data(),
+                       s.norm.data(), rows, c.hidden, c.residual_scale,
+                       c.epsilon, stream, canonical_norm);
+  }
   observe("norm2", s.norm.data(), c.hidden);
   blas.Linear(s.norm.data(), w.gate.data(), s.gate.data(), rows, c.intermediate,
               c.hidden, stream);
