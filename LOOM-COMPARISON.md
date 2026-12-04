@@ -91,13 +91,14 @@ are a reason to measure rather than assume that swapping the native driver
 alone helps an existing HIP computation.
 
 The final image-span candidate compiles against the installed 0.39 SDK, with
-source digest prefix `68fdb79ce00c`, in
+source digest prefix `26e0cb1d26cd`, in
 `/tmp/gufo-loom-media-spans-final-modules` on compute. The RMS candidate compiles
-separately with digest prefix `ecd7bd755932`, in
+separately with digest prefix `f2262807b4ca`, in
 `/tmp/gufo-loom-residual-rms-final-modules`. The independent control is
-`/tmp/gufo-loom-final-control-modules`, prefix `59aa7c91e67c`. All include the
+`/tmp/gufo-loom-final-control-modules`, prefix `db73cf3b4dd4`. All include the
 final formatted double-rsqrt reducer, greedy descriptor, model/session
-validation and required cache `info` callback. Their dependencies are the
+validation, required cache `info` callback and final tokenizer schema framing.
+Their dependencies are the
 existing local control dependencies, not yet a qualified public source-only
 release. Neither candidate has changed shared production source or live servers.
 Earlier candidates and bundles are superseded private experiments.
@@ -154,11 +155,12 @@ host-overhead attribution even with the same SDK series.
 `/tmp/gufo-loom-comparison-evidence/controls.json` records exact launch and
 client argv arrays, runtime binary/module hashes, native source identities,
 cache options and result paths for six controls (native baseline, each isolated
-optimization, Gufo Loom 0.2, standalone 0.2 and standalone 0.3). The existing
-client's revision guard requires a Git checkout; the original compute release
-copy has no `.git`, so an isolated shallow checkout is staged at
-`/tmp/gufo-loom-benchmark-gufo`, verified at the exact release commit. No client
-wrapper or version-check bypass was added. Actual result fields remain absent
+optimization, Gufo Loom 0.2, standalone 0.2 and standalone 0.3). The updated
+shared client validates the exact imported release harness SHA256 and works
+with the existing `/tmp/gufo-ibm-release` source copy without `.git`. An extra
+public shallow release clone was verified separately; no NAS credentials or
+agent forwarding were copied to compute. No client wrapper or source-check
+bypass was added. Actual result fields remain absent
 until measurements run; these records are suitable inputs to the later visual
 comparison without inventing performance numbers.
 

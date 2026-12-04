@@ -74,7 +74,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-loom-benchmark-gufo",
+        "/tmp/gufo-ibm-release",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -145,7 +145,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-loom-benchmark-gufo",
+        "/tmp/gufo-ibm-release",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -216,7 +216,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-loom-benchmark-gufo",
+        "/tmp/gufo-ibm-release",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -284,7 +284,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-loom-benchmark-gufo",
+        "/tmp/gufo-ibm-release",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -336,7 +336,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-loom-benchmark-gufo",
+        "/tmp/gufo-ibm-release",
         "--base-url",
         "http://127.0.0.1:18990",
         "--model",
@@ -388,7 +388,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-loom-benchmark-gufo",
+        "/tmp/gufo-ibm-release",
         "--base-url",
         "http://127.0.0.1:18990",
         "--model",
@@ -441,12 +441,11 @@
     "note": "Separate candidates per mode; preserve actual draft/acceptance metadata. Do not mix its full-page rates with Vision crop rates."
   },
   "benchmark_checkout": {
-    "path": "/tmp/gufo-loom-benchmark-gufo",
+    "path": "/tmp/gufo-ibm-release",
     "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
-    "status": "exact shallow public release clone; git revision verified on compute",
-    "reason": "the pre-existing compute release source copy has no .git; existing benchmark client requires actual git revision"
+    "status": "updated shared client validates the exact imported release source SHA256; .git unnecessary"
   },
-  "native_source_integration_fix": "all three native controls initialize ComponentCacheHooks.info as hooks.warn, matching root final source",
+  "native_source_integration_fix": "all three controls retain hooks.info=hooks.warn and final tokenizer framing_suffix",
   "native_compiled": {
     "final-control": {
       "installed": {
@@ -460,14 +459,48 @@
               "location": "/tmp/gufo-loom-final-control",
               "revision": ""
             },
-            "digest": "59aa7c91e67c4f5c6c91ac74ffcbbdd2d4d70aa06fe90b1b5d70f43e8cb81762",
+            "digest": "db73cf3b4dd4f31c43ab3458521b5499ca8275e2c9ebe00bffa3477b5b01c41a",
             "replace_builtin": false
           }
         ]
       },
       "module": "/tmp/gufo-loom-final-control-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
-      "module_sha256": "8963841c536ba2a510b9dd264ff5e3e5e6a86b63818ee56b9aed1f00087647e6",
-      "status": "compiled with final formatted numerical source and cache info hook; GPU correctness and timing unrun"
+      "module_sha256": "1485b7866d0e957afbcab270acc318ba101584033a2c33b73b4a8606223fe037",
+      "production_source_sha256": {
+        "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
+        "src/granite/text_internal.hpp": "697fba796c7951178f49b6077a080d5b361a71e2f8036bfc14949151f97e83e9",
+        "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
+        "src/granite/runner.cpp": "9fda4e94b60008d1699c6a6b242c547074fc59a610ab5cfb4dee347013bcd4ca",
+        "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
+        "src/granite/image.hpp": "9e1687ae929320ae73b84077e8184f6d8ec2c1c9c615999dd7b08227f0814c5f",
+        "src/granite/mtp.hip": "90bcdb6c34fb380e231c39e19e7a9fbd8c26853eb8e61e91096d583147881073",
+        "src/granite/session.hpp": "3c0bb6b479c212a51facba3b7db1566f66e9ef8d04b85ddcdf3691deade1ceac",
+        "src/granite/provider.cpp": "41a913a25a6740c85ee732cc6ff6166ca927ae3d98b61745f89bf4d79cfaf52b",
+        "src/granite/tensor.hpp": "5b497d9cd050c99f2957baa8ddd33744aba4dcfa48382b48012cafb18b6a6837",
+        "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+        "src/granite/mtp.hpp": "166b43133b44226ec41b0056129af016557365c40cbd8207991124a03eb38d4e",
+        "src/granite/patch_convolution.hpp": "1e1779801d1d0cf03186449e178cbddabfa452d9166d5181f2b6b82b1c888c15",
+        "src/granite/tokenizer.cpp": "2df7ccf1acd07e5669401de430b8c920a83bd53e91f267538bd61aea39d00e8b",
+        "src/granite/runner.hpp": "07167ea7cffb00538af06f76c4fa4f2fd215f7d247527365ecba05150c3eced7",
+        "src/granite/tokenizer_bridge.h": "eff69ddd9f4ea653790fd147cc465cc17366a406a303863e86f64a10491cde39",
+        "src/granite/patch_convolution.cpp": "46981d67e805bf75984941e01a43230731300dede5f8114d0f0d7b6f6c2ef8ab",
+        "src/granite/session.cpp": "ba6c5b51a7bd4b62da5cdbcbbd663b9cfd725907fe39002ea8cba580d8bd6a8e",
+        "src/granite/text.hpp": "c1356c2f23f2fcfe66d731b62a34bd8765b7c4b76d4ed17a249cfaefa8d7eb6c",
+        "src/granite/vision.hpp": "bd5bbb01b63e2cbfd83752c122d25a52a9533ff8bba7b43329399fd253635f10",
+        "src/granite/native_ops.hpp": "9402d3e2d93b46d3668623c180250ff936fed879c20771b2151731716399299e",
+        "src/granite/text.hip": "395a57cea656f479531936375ab134be6d54773bbf126867bfa934a3bb955b62",
+        "src/granite/native_ops.hip": "c93a6336e2bccbb80a52675a1bf6a705f508a9cc40503b18dcdd75ccc3e443e8",
+        "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+        "src/granite/tokenizer-rs/Cargo.toml": "05ee2a2295986b788a2a219ae425dc612f424c9efd3d244b6846afa6f69c77e8",
+        "src/granite/tokenizer-rs/Cargo.lock": "5110c254af5de4146461327c497cf4f6d163233623d989c1e616224e1ae747da",
+        "src/granite/tokenizer-rs/CMakeLists.txt": "686ab4cbae2c50a296034c4d24954f4e3f713fd6503746ebd2608d9ca09fca4c",
+        "src/granite/tokenizer-rs/src/lib.rs": "09896274da0ea4f1f5c2cf0c97fd63d12bb3783a2615aa8e09d10bd59f74b3b4",
+        "src/granite/tokenizer-rs/target/release/build/onig_sys-642fde03f822a447/out/config.h": "a52f0670db5cc233a067423ccf6ed1e070a059057860905e952ed98e09ed86b0",
+        "models/granite-vision-5.0-4b-bf16.json": "56db295e7ae9765f043a0aa65dc8b7a423959fc725a3686995636b7d525228ee",
+        "extension.cmake": "c042424efffc795a26036414cd66bd97ad5a7cb8d26a8098c323852159bdb52d",
+        "extension.json": "f9aeb88f6a8caca859438afc696005bfa0e3636ea3883daba49cff477939785e"
+      },
+      "status": "compiled with final formatted numerical source, cache info hook and framing_suffix; GPU correctness and timing unrun"
     },
     "media-spans-final": {
       "installed": {
@@ -481,14 +514,48 @@
               "location": "/tmp/gufo-loom-media-spans-final",
               "revision": ""
             },
-            "digest": "68fdb79ce00cba2374951ec21850325b4d241d5bba03a191407f4cf399e00efd",
+            "digest": "26e0cb1d26cd7acb146deae57076ec652d70bfe2fdff1e8c23200e6de0102de9",
             "replace_builtin": false
           }
         ]
       },
       "module": "/tmp/gufo-loom-media-spans-final-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
-      "module_sha256": "3e7c12772c7535a5922af0c883c58dbd18f665591e32a1d2207ce2d8d437c694",
-      "status": "compiled with final formatted numerical source and cache info hook; GPU correctness and timing unrun"
+      "module_sha256": "d032f2f9354e482b5d9ff8f9099e6ab3130530a57873fea658230981459615e2",
+      "production_source_sha256": {
+        "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
+        "src/granite/text_internal.hpp": "697fba796c7951178f49b6077a080d5b361a71e2f8036bfc14949151f97e83e9",
+        "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
+        "src/granite/runner.cpp": "47c153427cce9a36659ce92c9d042c690cb14b08716621526e190cd75d1baf6f",
+        "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
+        "src/granite/image.hpp": "9e1687ae929320ae73b84077e8184f6d8ec2c1c9c615999dd7b08227f0814c5f",
+        "src/granite/mtp.hip": "90bcdb6c34fb380e231c39e19e7a9fbd8c26853eb8e61e91096d583147881073",
+        "src/granite/session.hpp": "3c0bb6b479c212a51facba3b7db1566f66e9ef8d04b85ddcdf3691deade1ceac",
+        "src/granite/provider.cpp": "41a913a25a6740c85ee732cc6ff6166ca927ae3d98b61745f89bf4d79cfaf52b",
+        "src/granite/tensor.hpp": "5b497d9cd050c99f2957baa8ddd33744aba4dcfa48382b48012cafb18b6a6837",
+        "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+        "src/granite/mtp.hpp": "166b43133b44226ec41b0056129af016557365c40cbd8207991124a03eb38d4e",
+        "src/granite/patch_convolution.hpp": "1e1779801d1d0cf03186449e178cbddabfa452d9166d5181f2b6b82b1c888c15",
+        "src/granite/tokenizer.cpp": "2df7ccf1acd07e5669401de430b8c920a83bd53e91f267538bd61aea39d00e8b",
+        "src/granite/runner.hpp": "07167ea7cffb00538af06f76c4fa4f2fd215f7d247527365ecba05150c3eced7",
+        "src/granite/tokenizer_bridge.h": "eff69ddd9f4ea653790fd147cc465cc17366a406a303863e86f64a10491cde39",
+        "src/granite/patch_convolution.cpp": "46981d67e805bf75984941e01a43230731300dede5f8114d0f0d7b6f6c2ef8ab",
+        "src/granite/session.cpp": "ba6c5b51a7bd4b62da5cdbcbbd663b9cfd725907fe39002ea8cba580d8bd6a8e",
+        "src/granite/text.hpp": "c1356c2f23f2fcfe66d731b62a34bd8765b7c4b76d4ed17a249cfaefa8d7eb6c",
+        "src/granite/vision.hpp": "bd5bbb01b63e2cbfd83752c122d25a52a9533ff8bba7b43329399fd253635f10",
+        "src/granite/native_ops.hpp": "9402d3e2d93b46d3668623c180250ff936fed879c20771b2151731716399299e",
+        "src/granite/text.hip": "395a57cea656f479531936375ab134be6d54773bbf126867bfa934a3bb955b62",
+        "src/granite/native_ops.hip": "c93a6336e2bccbb80a52675a1bf6a705f508a9cc40503b18dcdd75ccc3e443e8",
+        "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+        "src/granite/tokenizer-rs/Cargo.toml": "05ee2a2295986b788a2a219ae425dc612f424c9efd3d244b6846afa6f69c77e8",
+        "src/granite/tokenizer-rs/Cargo.lock": "5110c254af5de4146461327c497cf4f6d163233623d989c1e616224e1ae747da",
+        "src/granite/tokenizer-rs/CMakeLists.txt": "686ab4cbae2c50a296034c4d24954f4e3f713fd6503746ebd2608d9ca09fca4c",
+        "src/granite/tokenizer-rs/src/lib.rs": "09896274da0ea4f1f5c2cf0c97fd63d12bb3783a2615aa8e09d10bd59f74b3b4",
+        "src/granite/tokenizer-rs/target/release/build/onig_sys-642fde03f822a447/out/config.h": "a52f0670db5cc233a067423ccf6ed1e070a059057860905e952ed98e09ed86b0",
+        "models/granite-vision-5.0-4b-bf16.json": "56db295e7ae9765f043a0aa65dc8b7a423959fc725a3686995636b7d525228ee",
+        "extension.cmake": "c042424efffc795a26036414cd66bd97ad5a7cb8d26a8098c323852159bdb52d",
+        "extension.json": "f9aeb88f6a8caca859438afc696005bfa0e3636ea3883daba49cff477939785e"
+      },
+      "status": "compiled with final formatted numerical source, cache info hook and framing_suffix; GPU correctness and timing unrun"
     },
     "residual-rms-final": {
       "installed": {
@@ -502,14 +569,48 @@
               "location": "/tmp/gufo-loom-residual-rms-final",
               "revision": ""
             },
-            "digest": "ecd7bd755932ab06960a559bbbcfedaa965d94082e4e7c8e6b2cfc5393c9d597",
+            "digest": "f2262807b4cabea93e82ca6e7801b26d35809d1a5ed6c4c0c8afb9643fc32893",
             "replace_builtin": false
           }
         ]
       },
       "module": "/tmp/gufo-loom-residual-rms-final-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
-      "module_sha256": "4437b82d870f7e72f5d0829649099ab81c90fc330bc4fa4ac1ee9d0d8d437874",
-      "status": "compiled with final formatted numerical source and cache info hook; GPU correctness and timing unrun"
+      "module_sha256": "d910a9462ee5e421bc46f4b095e29e708075ba42125fdbabe699702fd4f22607",
+      "production_source_sha256": {
+        "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
+        "src/granite/text_internal.hpp": "e0a36d9e6b3ffb80e2c177dbae467bb527d35635fd20c22062a870c4a6b47e54",
+        "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
+        "src/granite/runner.cpp": "9fda4e94b60008d1699c6a6b242c547074fc59a610ab5cfb4dee347013bcd4ca",
+        "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
+        "src/granite/image.hpp": "9e1687ae929320ae73b84077e8184f6d8ec2c1c9c615999dd7b08227f0814c5f",
+        "src/granite/mtp.hip": "90bcdb6c34fb380e231c39e19e7a9fbd8c26853eb8e61e91096d583147881073",
+        "src/granite/session.hpp": "3c0bb6b479c212a51facba3b7db1566f66e9ef8d04b85ddcdf3691deade1ceac",
+        "src/granite/provider.cpp": "41a913a25a6740c85ee732cc6ff6166ca927ae3d98b61745f89bf4d79cfaf52b",
+        "src/granite/tensor.hpp": "5b497d9cd050c99f2957baa8ddd33744aba4dcfa48382b48012cafb18b6a6837",
+        "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+        "src/granite/mtp.hpp": "166b43133b44226ec41b0056129af016557365c40cbd8207991124a03eb38d4e",
+        "src/granite/patch_convolution.hpp": "1e1779801d1d0cf03186449e178cbddabfa452d9166d5181f2b6b82b1c888c15",
+        "src/granite/tokenizer.cpp": "2df7ccf1acd07e5669401de430b8c920a83bd53e91f267538bd61aea39d00e8b",
+        "src/granite/runner.hpp": "07167ea7cffb00538af06f76c4fa4f2fd215f7d247527365ecba05150c3eced7",
+        "src/granite/tokenizer_bridge.h": "eff69ddd9f4ea653790fd147cc465cc17366a406a303863e86f64a10491cde39",
+        "src/granite/patch_convolution.cpp": "46981d67e805bf75984941e01a43230731300dede5f8114d0f0d7b6f6c2ef8ab",
+        "src/granite/session.cpp": "ba6c5b51a7bd4b62da5cdbcbbd663b9cfd725907fe39002ea8cba580d8bd6a8e",
+        "src/granite/text.hpp": "c1356c2f23f2fcfe66d731b62a34bd8765b7c4b76d4ed17a249cfaefa8d7eb6c",
+        "src/granite/vision.hpp": "bd5bbb01b63e2cbfd83752c122d25a52a9533ff8bba7b43329399fd253635f10",
+        "src/granite/native_ops.hpp": "03ee51b1e442d5316318e71fd6b4baaee6925d27398a12771606fe11fcbb6b42",
+        "src/granite/text.hip": "395a57cea656f479531936375ab134be6d54773bbf126867bfa934a3bb955b62",
+        "src/granite/native_ops.hip": "eabde91ba5fed4d8618492860dc39f6c67b33d52e971a6d06387fb29284223d1",
+        "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+        "src/granite/tokenizer-rs/Cargo.toml": "05ee2a2295986b788a2a219ae425dc612f424c9efd3d244b6846afa6f69c77e8",
+        "src/granite/tokenizer-rs/Cargo.lock": "5110c254af5de4146461327c497cf4f6d163233623d989c1e616224e1ae747da",
+        "src/granite/tokenizer-rs/CMakeLists.txt": "686ab4cbae2c50a296034c4d24954f4e3f713fd6503746ebd2608d9ca09fca4c",
+        "src/granite/tokenizer-rs/src/lib.rs": "09896274da0ea4f1f5c2cf0c97fd63d12bb3783a2615aa8e09d10bd59f74b3b4",
+        "src/granite/tokenizer-rs/target/release/build/onig_sys-642fde03f822a447/out/config.h": "a52f0670db5cc233a067423ccf6ed1e070a059057860905e952ed98e09ed86b0",
+        "models/granite-vision-5.0-4b-bf16.json": "56db295e7ae9765f043a0aa65dc8b7a423959fc725a3686995636b7d525228ee",
+        "extension.cmake": "c042424efffc795a26036414cd66bd97ad5a7cb8d26a8098c323852159bdb52d",
+        "extension.json": "f9aeb88f6a8caca859438afc696005bfa0e3636ea3883daba49cff477939785e"
+      },
+      "status": "compiled with final formatted numerical source, cache info hook and framing_suffix; GPU correctness and timing unrun"
     }
   },
   "host_memlock_bytes_soft_hard": [

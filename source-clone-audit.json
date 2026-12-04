@@ -1,0 +1,10 @@
+{
+  "clone_performed_on": "NAS, via gh CLI after confirming mecattaf",
+  "compute_received": "public source checkout and repository metadata only",
+  "origin_host": "github.com",
+  "origin_path": "/gufo-org/gufo.git",
+  "origin_has_userinfo": false,
+  "local_credential_sections": [],
+  "agent_forwarded": false,
+  "token_or_credential_files_copied": false
+}
