@@ -19,29 +19,44 @@ made for the new engines.
 
 ## Evidence so far
 
-- CPU tokenizer: 47 independent Docling cases pass (encoding/decoding and
-  templates); 27 Vision template cases pass. Vision tokenizer ID parity still
-  requires its original tokenizer directory. Native Rust ABI tests ran; the
-  C++ wrapper compiled against the deployed SDK.
+- CPU tokenizer: 47 independent cases pass for each model, using its original
+  tokenizer: 20 encoding/decoding cases and 27 templates. Both the native Rust
+  ABI and production C++ wrapper pass.
 - CPU images: 40 exact preprocessing comparisons pass against pinned
   Transformers: 20 actual-default Torchvision cases and 20 explicit Pillow
   cases, including odd dimensions, extreme aspect ratios and dense 55-tile
   Docling images. Normalized float32 bits, image markers and token counts
   match. These are CPU preprocessing results, not vision-encoder parity.
-- Native operators: compilation succeeds with the deployed SDK toolchain.
-  Independent fixtures match for BF16 matrix/bias operations using native
-  hipBLASLt, default SDPA cases using native AOTriton, norms and activation
-  cases. Deep-position RoPE and full-model attention dispatch still need
-  qualification.
-- Native Docling vision: the first one-tile probe finds mismatches beginning
-  at patch convolution/embeddings. Investigation is active; later stages and
-  generated outputs are not qualified.
-- Gufo runner, MTP verification and continuation adapter are implemented but
-  await compilation and integration tests.
+- Native operators: all 32 independent cases match byte for byte with the
+  deployed SDK's default compiler flags. These include native hipBLASLt and
+  AOTriton, norms, all 65,536 BF16 activation inputs and RoPE at position
+  131,000. Full-decoder attention dispatch is still being qualified.
+- Native Docling vision: one-tile and three-tile cases match at all 25 captured
+  stages. Odd-size seven-tile and dense 55-tile cases match all four final
+  output streams; the dense case compares 115,343,360 BF16 values. Earlier
+  patch convolution and LayerNorm failures were retained and corrected.
+- Native Vision: a two-tile case matches all 28 captured stages using original
+  BF16 weights and native MIOpen. Rechecking the declared packaged libraries
+  and odd/aspect-ratio packing cases remains required.
+- Docling text: the short 14-token probe matches reference autoregressive and
+  MTP output IDs; native MTP accepts 9 of 12 offered drafts. Full-page output
+  equality is not established. Full-depth intermediate logits still drift,
+  with the first observed difference at decoder block 13.
+- Production runner and correctness probe compile against Gufo 0.39.0. Native
+  module installation and discovery pass. The Nix wrapper closure builds;
+  its final rebuild after integration remains required.
+- Component-cache test passes target/MTP KV bytes, hidden/frontier bytes,
+  counters, piece ordering, incomplete-restore rejection, failure latch,
+  repeated restore and mutation guards. The first run exposed a race in the
+  test's external default-stream corruption; an explicit test barrier fixes
+  that race. Actual generated continuation with MTP and checkpoint reuse is
+  still unqualified.
 
 Raw working evidence is retained under `/tmp/gufo-ibm-evidence` on compute.
 Small machine-readable CPU results and pinned fixtures are kept in `tests`.
 The final evidence must include the exact tested source revision and settings.
+Measurements above were made on 2026-12-04; they are correctness results, not
+end-to-end speed claims.
 
 ## Gates still required
 

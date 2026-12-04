@@ -122,7 +122,10 @@ def compare(root):
             results.append(row)
             print(json.dumps(row), flush=True)
     (root / "comparison.json").write_text(json.dumps(results, indent=2) + "\n")
-    print("all_exact", all(row["different"] == 0 for row in results))
+    exact = all(row["different"] == 0 for row in results)
+    print("all_exact", exact)
+    if not exact:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

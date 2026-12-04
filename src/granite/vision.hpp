@@ -68,8 +68,11 @@ class VisionEncoder {
       const PreparedImage& image, hipStream_t stream,
       const VisionObserver& observer = {});
   [[nodiscard]] std::size_t ResidentBytes() const noexcept;
-  // Peak temporary device allocation for a single Encode, excluding results.
+  [[nodiscard]] std::size_t PatchWorkspaceBytes() const noexcept;
+  // Conservative temporary-device bound, excluding results. These queries are
+  // pure after construction and may run concurrently with Encode.
   [[nodiscard]] std::size_t ScratchBytes(const PreparedImage& image) const;
+  [[nodiscard]] std::size_t ScratchBytesForTiles(std::size_t tiles) const;
 
  private:
   struct Impl;

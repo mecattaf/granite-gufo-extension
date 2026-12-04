@@ -44,6 +44,11 @@ commit a prompt lookahead token beyond the captured prefix: a later prompt
 may share that prefix and change its next token. Carry the last verified
 hidden row until the next actual token becomes known instead.
 
+The runner's explicit state ABI also covers arithmetic choices, not only
+buffer shapes. Bump that contract when an execution change can alter saved
+KV/hidden values, so an updated module never resumes incompatible persistent
+state merely because its checkpoint and Gufo SDK are unchanged.
+
 ## Vision 5.0 projectors and prompts
 
 Vision uses 384-pixel tiles and a 24-by-24 patch grid. Its published `4/8`

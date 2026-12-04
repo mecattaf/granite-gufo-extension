@@ -12,6 +12,7 @@
 
 #include <gufo/ext/component_cache_resources.hpp>
 #include <gufo/ext/crypto.hpp>
+#include <gufo/ext/experimental/admission_query.hpp>
 #include <gufo/ext/families/qwen/vision/prompt.hpp>
 #include <gufo/ext/host_budget.hpp>
 #include <gufo/ext/sampling.hpp>
@@ -76,7 +77,10 @@ struct ImageContext final : e::TextPromptContext {
 
 struct RunnerState final : e::TextRunnerState {
   explicit RunnerState(GraniteSlot& value, GraniteAdapter& owner) : slot(value), adapter(owner) {}
-  void Invalidate() noexcept override { (void)adapter.Invalidate(slot); }
+  void Invalidate() noexcept override {
+    if (!adapter.Invalidate(slot))
+      std::fprintf(stderr, "Granite state invalidation failed: device work did not settle\n");
+  }
   std::shared_ptr<gufo::mem::StateAccount> state_account() const override { return slot.Account(); }
   void SetCancellationCheck(const CancellationCheck& check) override { cancelled = check; }
   e::TextRunnerMeasuredResources MeasuredResources() const noexcept override {
@@ -95,7 +99,7 @@ struct RunnerState final : e::TextRunnerState {
 RunnerState& State(e::TextRunnerState& state) { return dynamic_cast<RunnerState&>(state); }
 const RunnerState& State(const e::TextRunnerState& state) { return dynamic_cast<const RunnerState&>(state); }
 
-class Runner final : public e::TextModelRunner {
+class Runner final : public e::HipTextModelRunner {
 public:
   Runner(const e::TextRunnerOptions& options, ModelKind expected)
       : files_(std::make_shared<ModelFiles>(options.model_path)),
@@ -119,12 +123,16 @@ public:
     if (backend == e::TextSpeculativeBackend::kMtp) {
       if (files_->kind() != ModelKind::kDocling2B)
         throw std::invalid_argument("Granite Vision checkpoint has no trained MTP heads");
-      mtp_ = std::make_unique<MtpDecoder>(files_->Lookup(), text_, 3);
+      max_draft_ = std::min<std::size_t>(options.speculative.max_draft_tokens, 3);
+      min_draft_ = options.speculative.min_draft_tokens;
+      if (!max_draft_ || !min_draft_ || min_draft_ > max_draft_)
+        throw std::invalid_argument("Granite MTP requires a draft range within one to three tokens");
+      mtp_ = std::make_unique<MtpDecoder>(files_->Lookup(), text_, max_draft_);
     }
-    layout_ = std::make_shared<SessionLayout>(text_.config(), context_, mtp_ ? 3 : 0);
+    layout_ = std::make_shared<SessionLayout>(text_.config(), context_, mtp_ ? mtp_->heads() : 0);
     const auto material = std::string("granite-bf16-state-v1\n") + files_->Identity() +
                           "\ncontext=" + std::to_string(context_) +
-                          "\nmtp=" + (mtp_ ? "3" : "0") + "\npreprocess=torchvision-v1\n";
+                          "\nmtp=" + std::to_string(layout_->heads) + "\npreprocess=torchvision-v1\n";
     identity_.assign(material.begin(), material.end());
     image_token_ = tokenizer_.TokenId("<image>");
     device_tokens_.Resize((kPassTokens + 8) * sizeof(Token));
@@ -148,17 +156,22 @@ public:
                             ? layout_->declaration.ContextBytes(gufo::mem::StateBytes::kPages) : 0;
     // This bound includes request-owned image features for the documented
     // maximum tile count. Operator scratch is separate and shared serially.
-    const auto visual = std::size_t{55} * 256 * text_.config().hidden * 2 *
+    const auto visual = context_ * text_.config().hidden * 2 *
                         (files_->kind() == ModelKind::kDocling2B ? 4 : 8);
     const auto scratch = std::max<std::size_t>(
-        text_.ScratchBytes() + (mtp_ ? mtp_->ScratchBytes() : 0), 2ULL << 30U);
+        text_.ScratchBytes() + (mtp_ ? mtp_->ScratchBytes() : 0),
+        vision_.ScratchBytesForTiles(files_->kind() == ModelKind::kDocling2B ? 55 : 11));
+    const auto memory = gufo::hip::QueryAdmissionMemory();
+    const std::optional<std::size_t> capacity = memory
+        ? std::optional<std::size_t>(memory->free_bytes) : std::nullopt;
     return {.resident_weights_bytes = text_.ResidentBytes() + vision_.ResidentBytes() +
                                        (mtp_ ? mtp_->ResidentBytes() : 0),
-            .state_capacity_bytes = state,
+            .state_capacity_bytes = capacity,
             .per_request_state_bytes = state + visual,
             .temporary_scratch_bytes = scratch,
             .retained_snapshot_capacity_bytes = std::size_t{1} << 30U,
             .retained_snapshot_ceiling_bytes = std::size_t{8} << 30U,
+            .requires_device_runtime_lock = true,
             .prompt_state_bytes_per_token = layout_->RowBytes() * 2 *
                                              (text_.config().layers + layout_->heads),
             .demand_mapped_state_bytes = demand};
@@ -361,7 +374,7 @@ public:
 
   e::TextDecodeStep DecodeStep(e::TextRunnerState& value, std::size_t max_tokens,
                                 s::SamplerState& sampler) const override {
-    if (!mtp_ || max_tokens < 2)
+    if (!mtp_ || max_tokens <= min_draft_ || context_ - State(value).slot.position <= min_draft_)
       return e::TextModelRunner::DecodeStep(value, max_tokens, sampler);
     std::lock_guard lock(execution_mutex_);
     auto& state = State(value);
@@ -375,7 +388,7 @@ public:
       result.terminal_logprobs = std::move(first.logprobs);
       return result;
     }
-    const auto depth = std::min({std::size_t{3}, max_tokens - 1, context_ - slot.position - 1});
+    const auto depth = std::min({max_draft_, max_tokens - 1, context_ - slot.position - 1});
     const auto start = slot.position;
     slot.GuardExecution(start > 8 ? start - 8 : 0, start + depth + 4);
     const Token first_id = first.token;
@@ -581,6 +594,7 @@ private:
   mutable std::unique_ptr<MtpDecoder> mtp_;
   std::shared_ptr<const SessionLayout> layout_;
   std::size_t context_{};
+  std::size_t max_draft_{3}, min_draft_{1};
   std::int32_t image_token_{};
   gufo::cache::Identity identity_;
   mutable std::mutex execution_mutex_;

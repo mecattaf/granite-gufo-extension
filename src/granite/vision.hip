@@ -1,5 +1,6 @@
 #include "vision.hpp"
 #include "native_ops.hpp"
+#include "patch_convolution.hpp"
 
 #include <algorithm>
 #include <array>
@@ -53,6 +54,17 @@ __global__ void PositionKernel(Bf16* hidden, const Bf16* positions,
   const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
   if (i < count)
     hidden[i] = Round(Read(hidden[i]) + Read(positions[i % (tokens * kWidth)]));
+}
+
+__global__ void ConvolutionLayoutBiasKernel(const Bf16* source,
+                                            const Bf16* bias, Bf16* output,
+                                            std::size_t tokens,
+                                            std::size_t count) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i >= count) return;
+  const auto channel = i % kWidth, row = i / kWidth;
+  const auto tile = row / tokens, token = row % tokens;
+  output[i] = Round(Read(source[(tile * kWidth + channel) * tokens + token]) + Read(bias[channel]));
 }
 
 __global__ void ShuffleKernel(const Bf16* source, Bf16* shuffled,
@@ -179,7 +191,10 @@ struct VisionEncoder::Impl {
   std::size_t side, tokens, output_width;
   std::map<std::string, DeviceBuffer, std::less<>> weights;
   native::Blas blas;
+  std::unique_ptr<PatchConvolution> convolution;
   std::size_t resident{};
+  // Initialized under the provider load/runtime lock, never changed by Encode.
+  std::size_t convolution_workspace_bound{};
 
   Impl(const TensorLookup& lookup, VisionConfig config)
       : kind(config.kind),
@@ -251,6 +266,10 @@ struct VisionEncoder::Impl {
       resident += value.size();
       weights.emplace("fixed_position", std::move(value));
     } else {
+      convolution = std::make_unique<PatchConvolution>();
+      for (std::size_t tiles = 1; tiles <= 11; ++tiles)
+        convolution_workspace_bound = std::max(convolution_workspace_bound,
+            convolution->RequiredWorkspace(tiles,side));
       load("model.image_newline", {output_width});
       for (std::size_t i = 0; i < 8; ++i) {
         const auto p = std::string(i < 4 ? "model.layerwise_projectors." : "model.spatial_projectors.") + std::to_string(i % 4);
@@ -296,12 +315,22 @@ struct VisionEncoder::Impl {
     DeviceBuffer pixels;
     pixels.Upload(std::as_bytes(std::span(image.pixels)));
     DeviceBuffer patches(rows * 768 * 2);
-    GRANITE_VISION_LAUNCH(PatchKernel, rows * 768, stream, static_cast<const float*>(pixels.data()),
-           static_cast<Bf16*>(patches.data()), side, image.tile_count);
-    // MIOpen Conv2d rounds its convolution output to BF16, then PyTorch adds
-    // bias as a separately rounded tensor operation. F.linear/addmm fuses it.
-    Linear(patches.data(), b.hidden.data(), prefix + ".embeddings.patch_embedding", rows, kWidth, 768, stream, false);
-    native::Bias(b.hidden.data(), W(prefix + ".embeddings.patch_embedding.bias"), rows, kWidth, stream);
+    if (convolution) {
+      native::FloatToBf16(static_cast<const float*>(pixels.data()),patches.data(),image.pixels.size(),stream);
+      convolution->Forward(patches.data(),W(prefix + ".embeddings.patch_embedding.weight"),
+                             b.normalized.data(),image.tile_count,side,stream);
+      GRANITE_VISION_LAUNCH(ConvolutionLayoutBiasKernel, rows * kWidth, stream,
+          static_cast<const Bf16*>(b.normalized.data()),
+          static_cast<const Bf16*>(W(prefix + ".embeddings.patch_embedding.bias")),
+          static_cast<Bf16*>(b.hidden.data()),tokens,rows*kWidth);
+    } else {
+      GRANITE_VISION_LAUNCH(PatchKernel, rows * 768, stream, static_cast<const float*>(pixels.data()),
+             static_cast<Bf16*>(patches.data()), side, image.tile_count);
+      // Docling's measured MIOpen Conv2d result is reproduced by this qualified
+      // im2col GEMM, including the separately rounded BF16 bias operation.
+      Linear(patches.data(), b.hidden.data(), prefix + ".embeddings.patch_embedding", rows, kWidth, 768, stream, false);
+      native::Bias(b.hidden.data(), W(prefix + ".embeddings.patch_embedding.bias"), rows, kWidth, stream);
+    }
     if (observer) observer("vision.patch_conv", b.hidden.data(), rows, kWidth, stream);
     GRANITE_VISION_LAUNCH(PositionKernel, rows * kWidth, stream, static_cast<Bf16*>(b.hidden.data()),
            static_cast<const Bf16*>(W(prefix + ".embeddings.position_embedding.weight")), rows * kWidth, tokens);
@@ -507,15 +536,27 @@ std::shared_ptr<const VisionEmbeddings> VisionEncoder::Encode(
 }
 
 std::size_t VisionEncoder::ResidentBytes() const noexcept { return impl_->resident; }
+std::size_t VisionEncoder::PatchWorkspaceBytes() const noexcept {
+  return impl_->convolution ? impl_->convolution->WorkspaceBytes() : 0;
+}
 std::size_t VisionEncoder::ScratchBytes(const PreparedImage& image) const {
-  const auto rows = image.tile_count * impl_->tokens;
+  return ScratchBytesForTiles(image.tile_count);
+}
+std::size_t VisionEncoder::ScratchBytesForTiles(std::size_t tiles) const {
+  const std::size_t maximum = impl_->kind == VisionKind::kDocling ? 55 : 11;
+  if (!tiles || tiles > maximum)
+    throw std::invalid_argument("invalid Granite tile count for scratch claim");
+  const auto rows = tiles * impl_->tokens;
   constexpr std::size_t taps = 4;
   // Full tower workspace, retained taps and input staging dominate either
   // connector. Include a conservative per-handle attention/GEMM reserve before
   // the first invocation has populated Blas::ScratchBytes().
   return rows * (768 + (7 + taps) * kWidth + 4304) * 2 +
-      image.pixels.size() * sizeof(float) +
-      std::max<std::size_t>(impl_->blas.ScratchBytes(), 128 * 1024 * 1024);
+      tiles * 3 * impl_->side * impl_->side * sizeof(float) +
+      // The pinned Blas uses a fixed 80 MiB hipBLASLt workspace. Vision's
+      // noncausal AOTriton path allocates no mask/counter buffers. Keep 128 MiB
+      // as a conservative pure bound, without reading a live mutable handle.
+      128 * 1024 * 1024 + impl_->convolution_workspace_bound;
 }
 
 }  // namespace granite

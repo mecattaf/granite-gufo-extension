@@ -27,6 +27,9 @@ struct MtpState {
 };
 
 struct MtpOutput {
+  // Borrowed model scratch, valid until the next Commit on ANY sequence.
+  // Copy ready draft IDs (and sampled q distributions) into the owning
+  // sequence before another request runs or a checkpoint is captured.
   const std::uint32_t* tokens = nullptr;  // device [depth]
   const float* logits = nullptr;         // device [depth,vocabulary], raw draft logits
   std::size_t depth = 0;

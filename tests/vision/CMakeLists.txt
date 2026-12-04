@@ -7,7 +7,10 @@ add_subdirectory(../native native EXCLUDE_FROM_ALL)
 add_executable(vision_probe
   ../../tools/vision_probe.cpp
   ../../src/granite/vision.hip
+  ../../src/granite/patch_convolution.cpp
   ../../src/granite/image.cpp)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GRANITE_MIOPEN REQUIRED IMPORTED_TARGET granite-miopen)
 target_compile_features(vision_probe PRIVATE cxx_std_20)
 set_target_properties(vision_probe PROPERTIES HIP_STANDARD 20 HIP_STANDARD_REQUIRED YES)
-target_link_libraries(vision_probe PRIVATE granite_native)
+target_link_libraries(vision_probe PRIVATE granite_native PkgConfig::GRANITE_MIOPEN)

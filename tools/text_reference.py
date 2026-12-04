@@ -45,10 +45,32 @@ def dump(path, values):
 with torch.inference_mode():
     for layers in (1, 2, 24):
         model.config.text_config.num_hidden_layers = layers
+        stage_hooks = []
+        if layers == 24:
+            for index, layer in enumerate(model.model.text_model.layers):
+                stage_hooks.append(layer.register_forward_hook(
+                    lambda m, i, out, index=index: dump(root / f"expected-text.block.{index}.bin", out)))
+                if index == 2:
+                    modules = {"norm1": layer.input_layernorm,
+                               "query": layer.self_attn.q_proj, "key": layer.self_attn.k_proj,
+                               "value": layer.self_attn.v_proj, "attention.out": layer.self_attn.o_proj,
+                               "norm2": layer.post_attention_layernorm,
+                               "gate": layer.mlp.gate_proj, "up": layer.mlp.up_proj,
+                               "down": layer.mlp.down_proj}
+                    for stage, module in modules.items():
+                        stage_hooks.append(module.register_forward_hook(
+                            lambda m, i, out, stage=stage: dump(root / f"expected-text.block.2.{stage}.bin", out)))
+                    for stage, module in (("attention", layer.self_attn.o_proj),
+                                          ("mid", layer.post_attention_layernorm),
+                                          ("activation", layer.mlp.down_proj)):
+                        stage_hooks.append(module.register_forward_pre_hook(
+                            lambda m, args, stage=stage: dump(root / f"expected-text.block.2.{stage}.bin", args[0])))
         unnormalized = []
         hook = model.model.text_model.layers[layers - 1].register_forward_hook(lambda m, i, out: unnormalized.append(out.detach()))
         output = model(input_ids=ids, use_cache=False)
         hook.remove()
+        for stage_hook in stage_hooks:
+            stage_hook.remove()
         dump(root / f"expected-unnormalized-{layers}.bin", unnormalized[0])
         # The final norm is not part of a decoder block; compute it from the
         # teacher's saved final residual to expose the first divergent stage.

@@ -8,6 +8,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "tensor.hpp"
@@ -61,6 +62,10 @@ struct TextOutput {
   std::size_t rows = 0;
   std::size_t logit_rows = 0;
 };
+using TextObserver = std::function<void(std::string_view stage,
+                                        const void* bf16_values,
+                                        std::size_t rows,
+                                        std::size_t width)>;
 
 class TextDecoder {
 public:
@@ -80,7 +85,8 @@ public:
                      std::size_t start_position, KvView cache,
                      std::span<const LayerAddition> additions,
                      bool all_logits, hipStream_t stream,
-                     const std::function<void(std::size_t)>& after_layer = {});
+                     const std::function<void(std::size_t)>& after_layer = {},
+                     const TextObserver& observer = {});
   // Shared raw vocabulary projection, used by MTP without logits_divisor.
   const float* Project(const void* normalized_hidden, std::size_t rows,
                        bool target_scaling, hipStream_t stream);

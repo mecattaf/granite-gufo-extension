@@ -1,5 +1,9 @@
 #include "mtp.hpp"
 
+// Chained-head verified-prefix bookkeeping follows the native MLX-VLM
+// GraniteDoclingMTPDraftModel at bb224121e7f5a88ba727635a2f1ae7a4a9b0ccb1.
+// The corresponding MIT notice is retained in third_party/mlx-vlm-LICENSE.
+
 #include <algorithm>
 #include <stdexcept>
 #include <utility>

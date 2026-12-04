@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
         ++cases;
       }
       for (const auto& test : Get(root, "chat").items()) {
-        const auto rendered = tokenizer.RenderChatJson(Get(test, "context").dump());
+        const auto rendered = tokenizer.RenderChatJson(Get(test, "context").dump(Json::Numbers::kAsParsed));
         Require(rendered == Get(test, "rendered").str(), "template mismatch: " + Get(test, "name").str());
         if (const auto* ids = test.find("ids"))
           Require(tokenizer.Encode(rendered, false) == Ids(*ids), "chat encoding mismatch");

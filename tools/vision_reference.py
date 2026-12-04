@@ -43,6 +43,7 @@ def main():
     parser.add_argument("--image", type=Path)
     parser.add_argument("--inventory-only", action="store_true")
     parser.add_argument("--debug-conv", action="store_true")
+    parser.add_argument("--final-only", action="store_true")
     args = parser.parse_args()
     if transformers.__version__ != "5.23.0" or torch.__version__.split("+")[0] != "2.13.0":
         raise SystemExit(f"wrong reference versions: torch={torch.__version__}, transformers={transformers.__version__}")
@@ -78,6 +79,7 @@ def main():
     stages = (args.output / "stages.tsv").open("w")
 
     def save(label, value):
+        if args.final_only and label.startswith("vision."): return
         if isinstance(value, tuple): value = value[0]
         if value.ndim > 2: value = value.flatten(0,-2)
         if value.dtype != torch.bfloat16:
@@ -98,7 +100,9 @@ def main():
             weight = module.weight.flatten(1)
             fused = torch.nn.functional.linear(patches,weight,module.bias)
             separate = torch.nn.functional.linear(patches,weight) + module.bias
-            for name, result in (("linear-fused",fused),("linear-separate",separate)):
+            per_tile = torch.cat([torch.nn.functional.linear(part,weight) + module.bias
+                for part in patches.reshape(inputs[0].shape[0],-1,768)],dim=0)
+            for name, result in (("linear-fused",fused),("linear-separate",separate),("linear-tile",per_tile)):
                 result.contiguous().view(torch.uint16).cpu().numpy().tofile(args.output / f"patch-{name}.bf16")
                 print(json.dumps(dict(debug=name,conv_mismatches=int((result!=target).sum()),max_absolute_error=float((result-target).abs().max()))),flush=True)
     handles.append(actual_tower.embeddings.patch_embedding.register_forward_hook(patch_conv))

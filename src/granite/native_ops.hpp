@@ -94,7 +94,8 @@ public:
                  void* output, std::size_t queries, std::size_t keys,
                  std::size_t query_heads, std::size_t key_heads,
                  std::size_t head_dim, float scale, bool causal,
-                 std::size_t start_position, hipStream_t stream);
+                 std::size_t start_position, hipStream_t stream,
+                 bool transformer_causal_fastpath = false);
   std::size_t ScratchBytes() const noexcept;
 
 private:

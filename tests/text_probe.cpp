@@ -107,7 +107,12 @@ int main(int argc, char** argv) {
     tokens.Upload(std::as_bytes(std::span(ids)));
     Cache cache(config.layers, ids.size() + 64, config.key_heads * config.head_dim);
     auto output = decoder.Forward(decoder.Embed(static_cast<const std::uint32_t*>(tokens.data()), ids.size(), false, nullptr),
-                                  ids.size(), 0, cache.view(), {}, true, nullptr);
+                                  ids.size(), 0, cache.view(), {}, true, nullptr, {},
+                                  [&](std::string_view stage, const void* values, std::size_t rows, std::size_t width) {
+                                    if (config.layers == 24 &&
+                                        (stage.find('.', 11) == std::string_view::npos || stage.starts_with("text.block.2.")))
+                                      Save(root / ("actual-" + std::string(stage) + ".bin"), values, rows * width * 2);
+                                  });
     const std::string suffix = std::to_string(config.layers) + ".bin";
     Save(root / ("actual-unnormalized-" + suffix), output.unnormalized_hidden, ids.size() * config.hidden * 2);
     Save(root / ("actual-normalized-" + suffix), output.normalized_hidden, ids.size() * config.hidden * 2);

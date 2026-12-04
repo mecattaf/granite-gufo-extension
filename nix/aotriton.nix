@@ -2,6 +2,11 @@
 
 let
   runtime = [ hipRuntime rocmRuntime xz stdenv.cc.cc.lib ];
+  images = fetchurl {
+    name = "amd_torch_device_gfx115x-2.13.0+rocm10.1.0-cp313-cp313-linux_x86_64.whl";
+    url = "https://stable.repo.amd.com/rocm/pytorch/whl-next/amd-torch-device-gfx115x/amd_torch_device_gfx115x-2.13.0%2Brocm10.1.0-cp313-cp313-linux_x86_64.whl";
+    hash = "sha256-/sAfKmSZuKpjElRAVIn/2OG+5qMVc67VWOa2mIhQ7eA=";
+  };
 in
 stdenvNoCC.mkDerivation {
   pname = "granite-aotriton";
@@ -9,6 +14,7 @@ stdenvNoCC.mkDerivation {
   # This is the exact native AOTriton library used by the independent Torch
   # 2.13.0 / ROCm 10.1 reference. No Python or Torch code is installed.
   src = fetchurl {
+    name = "torch-2.13.0+rocm10.1.0-cp313-cp313-linux_x86_64.whl";
     url = "https://stable.repo.amd.com/rocm/pytorch/whl-next/torch/torch-2.13.0%2Brocm10.1.0-cp313-cp313-linux_x86_64.whl";
     hash = "sha256-m3Egqm1fvi+EkBEFvjYn023REc+mYCBPi2FJ7I+3AP8=";
   };
@@ -21,8 +27,12 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     unzip -q "$src" 'torch/include/aotriton/*' \
-      'torch/lib/libaotriton_v2.so*' 'torch/lib/aotriton.images/*' \
+      'torch/lib/libaotriton_v2.so*' \
       'torch-*.dist-info/licenses/*' -d extracted
+    unzip -q ${images} \
+      'torch/lib/aotriton.images/amd-gfx115x/__signature__' \
+      'torch/lib/aotriton.images/amd-gfx115x/flash/attn_fwd.zip' \
+      -d extracted
     mkdir -p "$out/include" "$out/lib/pkgconfig" "$out/share/licenses/granite-aotriton"
     cp -R extracted/torch/include/aotriton "$out/include/"
     cp extracted/torch/lib/libaotriton_v2.so.0.14.50 "$out/lib/"

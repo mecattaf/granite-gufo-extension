@@ -15,6 +15,16 @@
         hipRuntime = engine.rocmPackages.clr;
         rocmRuntime = engine.rocmRuntime;
       };
+      miopen = pkgs.callPackage ./nix/miopen.nix {
+        hipRuntime = engine.rocmPackages.clr;
+        rocmRuntime = engine.rocmRuntime;
+        comgr = engine.rocmPackages.rocm-comgr;
+        inherit (engine.rocmPackages) rocblas hipblaslt;
+      };
+      dependencies = pkgs.symlinkJoin {
+        name = "granite-native-build-dependencies";
+        paths = [ aotriton miopen ];
+      };
       # Use Gufo's own installer and exact release SDK. The extra setup supplies
       # declared native dependencies and Cargo's locked sources, all offline.
       modules = pkgs.runCommand "gufo-granite-modules-0.1.0" {
@@ -31,7 +41,7 @@
         [net]
         offline = true
         CARGO_CONFIG
-        export PKG_CONFIG_LIBDIR=${aotriton}/lib/pkgconfig
+        export PKG_CONFIG_LIBDIR=${dependencies}/lib/pkgconfig
         export GUFO_SDK_DIR=${engine.sdk}/lib/gufo/sdk
         export GUFO_EXTENSIONS_DIR=$out
         ${engine}/bin/gufo extension install ${self} --yes
@@ -40,7 +50,7 @@
       '';
       package = pkgs.runCommand "gufo-granite-0.39.0" {
         nativeBuildInputs = [ pkgs.makeWrapper ];
-        passthru = { inherit engine modules aotriton cargoDeps; };
+        passthru = { inherit engine modules aotriton miopen cargoDeps; };
         meta.mainProgram = "gufo";
       } ''
         mkdir -p "$out/bin"
@@ -50,17 +60,13 @@
     in {
       packages.${system} = {
         default = package;
-        inherit modules aotriton;
+        inherit modules aotriton miopen dependencies;
         cargo-deps = cargoDeps;
-        dependencies = pkgs.symlinkJoin {
-          name = "granite-native-build-dependencies";
-          paths = [ aotriton ];
-        };
       };
       devShells.${system}.default = pkgs.mkShell {
         inputsFrom = [ gufo.devShells.${system}.default ];
-        packages = [ aotriton ];
-        PKG_CONFIG_LIBDIR = "${aotriton}/lib/pkgconfig";
+        packages = [ aotriton miopen ];
+        PKG_CONFIG_LIBDIR = "${dependencies}/lib/pkgconfig";
       };
     };
 }

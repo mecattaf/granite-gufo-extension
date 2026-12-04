@@ -62,8 +62,9 @@ std::vector<std::string> Split(const std::string& text, char delimiter) {
 
 int main(int argc, char** argv) {
   try {
-    if (argc != 8)
-      throw std::invalid_argument("usage: vision-probe docling|vision TENSORS_TSV WIDTH HEIGHT RGB8 OUTPUT_DIR backend");
+    if (argc != 8 && argc != 9)
+      throw std::invalid_argument("usage: vision-probe docling|vision TENSORS_TSV WIDTH HEIGHT RGB8 OUTPUT_DIR backend [--final-only]");
+    const bool final_only = argc == 9 && std::string(argv[8]) == "--final-only";
     const std::string kind(argv[1]);
     if (kind != "docling" && kind != "vision") throw std::invalid_argument("unknown vision model");
     std::map<std::string,Tensor,std::less<>> tensors;
@@ -106,8 +107,10 @@ int main(int argc, char** argv) {
     granite::native::Check(hipStreamCreateWithFlags(&stream,hipStreamNonBlocking),"create vision oracle stream");
     const auto start = std::chrono::steady_clock::now();
     granite::VisionEncoder encoder(lookup, kind == "docling" ? granite::VisionConfig::Docling() : granite::VisionConfig::Vision());
+    const auto cold_scratch = encoder.ScratchBytes(image);
     const auto loaded = std::chrono::steady_clock::now();
     auto observer = [&](std::string_view label,const void* pointer,std::size_t rows,std::size_t width,hipStream_t stream) {
+      if (final_only && label.starts_with("vision.")) return;
       if (label.starts_with("vision.block.") && !label.starts_with("vision.block.0.") && label != "vision.block.0" && label != "vision.block.8" &&
           label != "vision.block.14" && label != "vision.block.16" && label != "vision.block.20" &&
           label != "vision.block.24" && label != "vision.block.26") return;
@@ -128,6 +131,8 @@ int main(int argc, char** argv) {
              << ",\"image_tokens\":" << embeddings->rows << ",\"width\":" << embeddings->width
              << ",\"weight_bytes\":" << encoder.ResidentBytes()
              << ",\"scratch_bytes\":" << encoder.ScratchBytes(image)
+             << ",\"cold_scratch_bound_bytes\":" << cold_scratch
+             << ",\"patch_workspace_bytes\":" << encoder.PatchWorkspaceBytes()
              << ",\"embedding_bytes\":" << embeddings->ResidentBytes()
              << ",\"load_seconds\":" << std::chrono::duration<double>(loaded-start).count()
              << ",\"encode_with_oracle_seconds\":" << std::chrono::duration<double>(finished-loaded).count() << "}\n";

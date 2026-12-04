@@ -184,7 +184,7 @@ std::string Tokenizer::RenderChatJson(std::string_view json) const {
   return Take(out);
 }
 std::string Tokenizer::RenderChat(const gufo::ext::ChatRequest& request, bool generation) const {
-  return RenderChatJson(Context(request, generation).dump());
+  return RenderChatJson(Context(request, generation).dump(Json::Numbers::kAsParsed));
 }
 std::string Tokenizer::RenderChat(const gufo::ext::ChatRequest& request,
                                  std::span<const std::string> expansions, bool generation) const {

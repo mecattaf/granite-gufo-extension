@@ -98,6 +98,78 @@ __global__ void NormKernel(const Bf16* input, const Bf16* weight,
     output[offset + i] = Round(bias ? value + Read(bias[i]) : value);
   }
 }
+
+// Match the teacher's vectorized Welford reduction, including its vector and
+// warp ordering. Adapted from PyTorch's layer_norm_kernel.cu at a8ec1f47;
+// its BSD license is retained under third_party/pytorch-LICENSE.
+struct Moments {
+  float mean = 0.F;
+  float variance_sum = 0.F;
+  float count = 0.F;
+};
+__device__ Moments Combine(Moments b, Moments a) {
+  const float delta = b.mean - a.mean;
+  const float count = a.count + b.count;
+  if (count == 0.F)
+    return {};
+  // The pinned ROCm teacher enables USE_LAYERNORM_FAST_RECIPROCAL; on
+  // gfx1151 that is the hardware reciprocal, not correctly rounded fdiv.
+  const float reciprocal = __builtin_amdgcn_rcpf(count);
+  const float na = a.count * reciprocal;
+  const float nb = b.count * reciprocal;
+  return {na * a.mean + nb * b.mean,
+          a.variance_sum + b.variance_sum + delta * delta * a.count * nb,
+          count};
+}
+__global__ void VectorNormKernel(const Bf16* input, const Bf16* weight,
+                                 const Bf16* bias, Bf16* output,
+                                 std::size_t width, float epsilon) {
+  __shared__ float shared[12];
+  const auto row = std::size_t(blockIdx.x) * width;
+  const unsigned thread = threadIdx.x + threadIdx.y * blockDim.x;
+  Moments statistics;
+  for (std::size_t vector = thread; vector < width / 4; vector += blockDim.x * blockDim.y) {
+    for (unsigned element = 0; element < 4; ++element) {
+      const float value = Read(input[row + vector * 4 + element]);
+      const float delta = value - statistics.mean;
+      const float count = statistics.count + 1.F;
+      const float mean = statistics.mean + delta * __builtin_amdgcn_rcpf(count);
+      statistics = {mean, statistics.variance_sum + delta * (value - mean), count};
+    }
+  }
+  for (unsigned offset = kWave / 2; offset; offset /= 2) {
+    const Moments other{__shfl_down(statistics.mean, offset, kWave),
+                        __shfl_down(statistics.variance_sum, offset, kWave),
+                        __shfl_down(statistics.count, offset, kWave)};
+    statistics = Combine(statistics, other);
+  }
+  for (unsigned offset = blockDim.y / 2; offset; offset /= 2) {
+    if (threadIdx.x == 0 && threadIdx.y >= offset && threadIdx.y < 2 * offset) {
+      const auto y = threadIdx.y - offset;
+      shared[2 * y] = statistics.mean;
+      shared[2 * y + 1] = statistics.variance_sum;
+      shared[blockDim.y + y] = statistics.count;
+    }
+    __syncthreads();
+    if (threadIdx.x == 0 && threadIdx.y < offset)
+      statistics = Combine(statistics, {shared[2 * threadIdx.y],
+                                       shared[2 * threadIdx.y + 1],
+                                       shared[blockDim.y + threadIdx.y]});
+    __syncthreads();
+  }
+  if (thread == 0) {
+    shared[0] = statistics.mean;
+    shared[1] = statistics.variance_sum / float(width);
+  }
+  __syncthreads();
+  const float inverse = rsqrtf(shared[1] + epsilon);
+  for (std::size_t vector = thread; vector < width / 4; vector += blockDim.x * blockDim.y)
+    for (unsigned element = 0; element < 4; ++element) {
+      const auto i = vector * 4 + element;
+      output[row + i] = Round(Read(weight[i]) * (inverse * (Read(input[row + i]) - shared[0])) +
+                              (bias ? Read(bias[i]) : 0.F));
+    }
+}
 __global__ void GeluKernel(const Bf16* input, Bf16* output,
                            std::size_t count, bool approximation) {
   const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
@@ -260,7 +332,11 @@ void Bias(void* values, const void* bias, std::size_t rows, std::size_t width, h
     BiasKernel<<<Blocks(rows * width), kThreads, 0, stream>>>(static_cast<Bf16*>(values), static_cast<const Bf16*>(bias), rows * width, width);
 }
 void LayerNorm(const void* input, const void* weight, const void* bias, void* output, std::size_t rows, std::size_t width, float epsilon, hipStream_t stream) {
-  if (rows)
+  if (!rows)
+    return;
+  if (width % 4 == 0)
+    VectorNormKernel<<<Int(rows), dim3(kWave, kThreads / kWave), 0, stream>>>(static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight), static_cast<const Bf16*>(bias), static_cast<Bf16*>(output), width, epsilon);
+  else
     NormKernel<<<Int(rows), kThreads, 0, stream>>>(static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight), static_cast<const Bf16*>(bias), static_cast<Bf16*>(output), width, epsilon, false);
 }
 void RmsNorm(const void* input, const void* weight, void* output, std::size_t rows, std::size_t width, float epsilon, hipStream_t stream) {
@@ -323,7 +399,7 @@ struct Blas::Impl {
   // Match the exact pinned Torch ROCm BLASLt preference, whose default is
   // 80 MiB (CublasHandlePool.cpp at its recorded a8ec1f47 revision).
   static constexpr std::size_t kWorkspace = 80ULL << 20;
-  DeviceBuffer workspace{kWorkspace}, bias;
+  DeviceBuffer workspace{kWorkspace}, bias, causal_counter;
   std::map<std::tuple<std::size_t, std::size_t, std::size_t, bool>,
            std::unique_ptr<Plan>> plans;
   Impl() { LtCheck(hipblasLtCreate(&handle), "create Granite hipBLASLt handle"); }
@@ -385,7 +461,7 @@ struct Blas::Impl {
 Blas::Blas() : impl_(std::make_unique<Impl>()) {}
 Blas::~Blas() = default;
 std::size_t Blas::ScratchBytes() const noexcept {
-  return impl_->workspace.size() + impl_->bias.size();
+  return impl_->workspace.size() + impl_->bias.size() + impl_->causal_counter.size();
 }
 void Blas::Linear(const void* input, const void* weight, void* output,
                    std::size_t rows, std::size_t out, std::size_t in,
@@ -400,7 +476,8 @@ void Blas::LinearBias(const void* input, const void* weight, const void* bias,
 void Blas::Attention(const void* query, const void* key, const void* value, void* output,
                      std::size_t queries, std::size_t keys, std::size_t heads,
                      std::size_t key_heads, std::size_t dimension, float scale,
-                     bool causal, std::size_t start, hipStream_t stream) {
+                     bool causal, std::size_t start, hipStream_t stream,
+                     bool transformer_causal_fastpath) {
   if (!queries || !keys || !key_heads || !heads || heads % key_heads || !dimension)
     throw std::invalid_argument("invalid Granite attention geometry");
   using namespace aotriton;
@@ -430,7 +507,16 @@ void Blas::Attention(const void* query, const void* key, const void* value, void
   parameters.encoded_softmax = T4::get_null_tensor(DType::kBFloat16);
   parameters.persistent_atomic_counter = T0::get_null_tensor(DType::kInt32);
   parameters.causal_type = CausalType::None;
-  if (causal) {
+  if (causal && transformer_causal_fastpath && start == 0 && queries == keys && queries > 1) {
+    // Transformers omits an inferable prefill mask and requests the native
+    // top-left causal kernel. Preserve that dispatch and its rounding.
+    parameters.causal_type = CausalType::WindowedAttention;
+    parameters.window_left = WindowValue::TopLeftAligned;
+    parameters.window_right = WindowValue::TopLeftAligned;
+    impl_->causal_counter.Resize(sizeof(std::uint32_t));
+    Check(hipMemsetAsync(impl_->causal_counter.data(), 0, sizeof(std::uint32_t), stream), "reset AOTriton causal counter");
+    parameters.persistent_atomic_counter = T0(reinterpret_cast<intptr_t>(impl_->causal_counter.data()), DType::kInt32);
+  } else if (causal && !(transformer_causal_fastpath && queries == 1 && start + 1 == keys)) {
     const std::size_t stride = ((keys + 7) / 8) * 8;
     impl_->bias.Resize(queries * stride * 2);
     CausalBiasKernel<<<Blocks(queries * stride), kThreads, 0, stream>>>(static_cast<Bf16*>(impl_->bias.data()), queries, keys, stride, start);

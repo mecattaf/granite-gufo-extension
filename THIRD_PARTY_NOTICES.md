@@ -21,12 +21,28 @@ vendored in this repository.
   Cargo vendor derivation retains each dependency's own license files.
 - **AOTriton 0.14.50:** MIT, copyright 2024-2025 Advanced Micro Devices, Inc.
   Git revision `7a6963a7265d2cf0fc48c6a63464386134d32483`. The standalone C++
-  library and gfx115x images come from the hash-pinned AMD Torch 2.13.0+ROCm10.1
-  wheel declared in `nix/aotriton.nix`. Its full license is in
+  library comes from the hash-pinned AMD Torch 2.13.0+ROCm10.1 wheel; forward
+  gfx115x images come from its separately pinned AMD device wheel. Both are
+  declared in `nix/aotriton.nix`. Its full license is in
   `licenses/aotriton-MIT.txt`. The Nix package also retains the wheel's supplied
   notices. Production links neither Torch nor Python.
 - **HIP / hipBLASLt:** supplied by the exact Gufo SDK's ROCm 10.1 toolchain and
   runtime. Native matrix execution uses the SDK's `roc::hipblaslt` target.
+- **MIOpen 3.6.1:** native C API for Vision's patch convolution, matching the
+  pinned Torch reference's MIOpen operation and solver selection. Source:
+  ROCm/rocm-libraries `39d8d60365d2272a5366f76ccb3bfba24b219eaf`.
+  `nix/miopen.nix` hash-pins the original ROCm 10.1 library, gfx1151 device,
+  core and devel wheels. It retains the matching C headers, convolution
+  kernels, databases, native support libraries and supplied license. The full
+  MIOpen license is also in `licenses/miopen-LICENSE.md`. No Torch or Python
+  runtime is linked.
+- **PyTorch numerical kernels:** the native LayerNorm follows the pinned
+  PyTorch vectorized Welford reduction tree to preserve BF16 rounding. Source
+  attribution is beside the kernel; `third_party/pytorch-LICENSE` retains the
+  supplied full license. This is native kernel code, with no Torch linkage.
+- **MLX-VLM:** MIT, copyright 2025 Prince Canuma. Verified-prefix MTP chain
+  bookkeeping follows revision `bb224121`; attribution is beside the native
+  implementation and `third_party/mlx-vlm-LICENSE` retains its license.
 
 Configure and build do not download dependencies. Cargo builds with `--frozen`;
 the Nix package declares all fetches by hash and provides an offline Cargo

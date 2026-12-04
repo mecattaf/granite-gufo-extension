@@ -31,13 +31,18 @@
   "options": [],
   "targets": {
     "gufo_granite": {"requires": []},
-    "gufo_granite_hip": {"requires": ["hip", "linux"]}
+    "gufo_granite_hip": {"requires": ["hip", "linux"]},
+    "granite_session_test": {"requires": ["hip", "linux", "testing"], "role": "test"},
+    "granite_runner_probe": {"requires": ["hip", "linux", "testing"], "role": "test"}
   },
+  "tests": [{"target": "granite_session_test", "ctest": "granite\\.session"}],
+  "test_labels": ["granite"],
   "packages": [
-    {"pkg_config": "granite-aotriton", "nix": "granite-aotriton"}
+    {"pkg_config": "granite-aotriton", "nix": "granite-aotriton"},
+    {"pkg_config": "granite-miopen", "nix": "granite-miopen"}
   ],
-  "runtime_libraries": ["libaotriton_v2.so.0.14.50"],
-  "install_data": ["aotriton.images"],
-  "licenses": ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/aotriton-MIT.txt"],
+  "runtime_libraries": ["libaotriton_v2.so.0.14.50", "libMIOpen.so.1", "libMIOpenCKGroupedConv_gfx1151.so"],
+  "install_data": ["aotriton.images", "share/miopen/db", ".kpack/miopen_lib_gfx1151.kpack"],
+  "licenses": ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/aotriton-MIT.txt", "licenses/miopen-LICENSE.md", "third_party/pytorch-LICENSE", "third_party/mlx-vlm-LICENSE"],
   "production_paths": {"include": ["src/"], "exclude": []}
 }

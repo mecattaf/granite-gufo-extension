@@ -72,7 +72,8 @@ TextOutput TextDecoder::Forward(const void* embeddings, std::size_t rows,
                                 std::size_t start, KvView cache,
                                 std::span<const LayerAddition> additions,
                                 bool all_logits, hipStream_t stream,
-                                const std::function<void(std::size_t)>& after_layer) {
+                                const std::function<void(std::size_t)>& after_layer,
+                                const TextObserver& observer) {
   auto& s = *impl_;
   const auto& c = s.config;
   if (!rows || cache.layers.size() != c.layers || rows > cache.capacity || start > cache.capacity - rows)
@@ -91,10 +92,12 @@ TextOutput TextDecoder::Forward(const void* embeddings, std::size_t rows,
     for (const auto& addition : additions)
       if (addition.layer == i && addition.position == AdditionPosition::kBeforeLayer && addition.values)
         native::Add(s.state.data(), addition.values, s.state.data(), rows * c.hidden, 1.F, stream);
-    detail::Layer(c, s.layers[i], s.state.data(), rows, start, cache.layers[i], s.blas, s.scratch, static_cast<const float*>(s.frequencies.data()), stream);
+    detail::Layer(c, s.layers[i], s.state.data(), rows, start, cache.layers[i], s.blas, s.scratch, static_cast<const float*>(s.frequencies.data()), stream, observer, "text.block." + std::to_string(i));
     for (const auto& addition : additions)
       if (addition.layer == i && addition.position == AdditionPosition::kAfterLayer && addition.values)
         native::Add(s.state.data(), addition.values, s.state.data(), rows * c.hidden, 1.F, stream);
+    if (observer)
+      observer("text.block." + std::to_string(i), s.state.data(), rows, c.hidden);
     if (after_layer)
       after_layer(i);
   }
