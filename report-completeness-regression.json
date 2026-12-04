@@ -1,0 +1,185 @@
+{
+  "schema": "granite.report-completeness-regression.v1",
+  "scope": "CPU parser-only synthetic regression; fixture data stays in memory; no inference, HTML or benchmark artifact",
+  "renderer_sha256": "1dfaf5e6765443af2eca129bf7c72b99225e34d2676ab4d026f441e15d9ebcfc",
+  "checks": [
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "complete independent input order",
+      "result": "pass"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "consistent partial cycle in every repetition",
+      "result": "rejected as required",
+      "error": "measured cycle differs from complete input order"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "partial declared-width group",
+      "result": "rejected as required",
+      "error": "round request count differs from declared width"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "complete but reversed cycle order",
+      "result": "rejected as required",
+      "error": "measured cycle differs from complete input order"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "missing independent input metadata",
+      "result": "rejected as required",
+      "error": "source requires independent ordered input metadata"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "nondivisible input count requiring implicit padding",
+      "result": "rejected as required",
+      "error": "inputs must explicitly fill every declared-width group"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "duplicate input ID used as implicit padding",
+      "result": "rejected as required",
+      "error": "input IDs must be unique; padding needs explicit IDs"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "explicitly unqualified top-level timing",
+      "result": "rejected as required",
+      "error": "measurement explicitly marks its timings unqualified"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "explicitly unqualified fingerprint timing",
+      "result": "rejected as required",
+      "error": "measurement explicitly marks its timings unqualified"
+    },
+    {
+      "schema": "granite.page-benchmark.v1",
+      "check": "precision label mismatch",
+      "result": "rejected as required",
+      "error": "precision label differs from measured artifact"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "complete independent input order",
+      "result": "pass"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "consistent partial cycle in every repetition",
+      "result": "rejected as required",
+      "error": "measured cycle differs from complete input order"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "partial declared-width group",
+      "result": "rejected as required",
+      "error": "round request count differs from declared width"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "complete but reversed cycle order",
+      "result": "rejected as required",
+      "error": "measured cycle differs from complete input order"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "missing independent input metadata",
+      "result": "rejected as required",
+      "error": "source requires independent ordered input metadata"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "nondivisible input count requiring implicit padding",
+      "result": "rejected as required",
+      "error": "inputs must explicitly fill every declared-width group"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "duplicate input ID used as implicit padding",
+      "result": "rejected as required",
+      "error": "input IDs must be unique; padding needs explicit IDs"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "explicitly unqualified top-level timing",
+      "result": "rejected as required",
+      "error": "measurement explicitly marks its timings unqualified"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "explicitly unqualified fingerprint timing",
+      "result": "rejected as required",
+      "error": "measurement explicitly marks its timings unqualified"
+    },
+    {
+      "schema": "granite.legacy-docling-benchmark.v1",
+      "check": "precision label mismatch",
+      "result": "rejected as required",
+      "error": "precision label differs from measured artifact"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "complete independent input order",
+      "result": "pass"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "consistent partial cycle in every repetition",
+      "result": "rejected as required",
+      "error": "measured cycle differs from complete input order"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "partial declared-width group",
+      "result": "rejected as required",
+      "error": "round request count differs from declared width"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "complete but reversed cycle order",
+      "result": "rejected as required",
+      "error": "measured cycle differs from complete input order"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "missing independent input metadata",
+      "result": "rejected as required",
+      "error": "source requires independent ordered input metadata"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "nondivisible input count requiring implicit padding",
+      "result": "rejected as required",
+      "error": "inputs must explicitly fill every declared-width group"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "duplicate input ID used as implicit padding",
+      "result": "rejected as required",
+      "error": "input IDs must be unique; padding needs explicit IDs"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "explicitly unqualified top-level timing",
+      "result": "rejected as required",
+      "error": "measurement explicitly marks its timings unqualified"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "explicitly unqualified fingerprint timing",
+      "result": "rejected as required",
+      "error": "measurement explicitly marks its timings unqualified"
+    },
+    {
+      "schema": "granite.measured-page-benchmark.v1",
+      "check": "precision label mismatch",
+      "result": "rejected as required",
+      "error": "precision label differs from measured artifact"
+    }
+  ],
+  "status": "pass"
+}

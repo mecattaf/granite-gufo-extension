@@ -82,6 +82,8 @@ def main():
                    'reference': str(args.quality_reference), 'reference_sha256': sha(args.quality_reference),
                    'completion_sha256': row['capture_sha256'], 'quality': {name: {'nonempty_gold_cells': value['nonempty_gold_cells'], 'error_count': value['error_count'], 'errors_on_nonempty_gold': sum(bool(e['expected_normalized']) for e in value['errors']), 'errors_on_gold_blanks': sum(not e['expected_normalized'] for e in value['errors'])} for name, value in row['quality'].items()}}
     fingerprint = json.loads(args.fingerprint.read_text())
+    if args.mode == 'memory':
+        fingerprint['timing_qualified'] = False
     fingerprint['loom_control'] = next(c for c in json.loads((ROOT / 'controls.json').read_text())['candidates'] if c['id'] == args.runtime)
     fingerprint['targeted_cell_evidence'] = quality or {'scope': 'no same-runtime C1 capture; no cell score transferred'}
     fp = args.out / 'fingerprint.json'
@@ -99,6 +101,8 @@ def main():
               'server_command': server.command, 'benchmark_command': command, 'helper_sha256': PINNED,
               'memory_scope': 'device-global HIP total-minus-free GiB; separate diagnostic only; no RSS/weight-byte sum',
               'targeted_cell_evidence': quality, 'timed_p3_hash_comparisons': [], 'conditional_c4_captures': []}
+    if args.mode == 'memory':
+        record['timing_qualified'] = False
     def save():
         (args.out / 'run.json').write_text(json.dumps(record, indent=2) + '\n')
     hip = None

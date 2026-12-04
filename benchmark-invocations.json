@@ -2,7 +2,7 @@
   "schema": "granite.native-loom-benchmark-invocations.v1",
   "status": "prepared; all three C1 image prerequisites pass; headline execution awaits GPU lease and quiescent builds",
   "driver": "/tmp/gufo-loom-comparison-evidence/run_loom_pages.py",
-  "driver_sha256": "fb25ff961d040d92116cfd75957fa72548d59f345d12c85bb75527f9c56e68d1",
+  "driver_sha256": "c9fa8697e9a5a6890aaf506fac1aa9c39112de2cd7552e7973d9ae49d2e97c18",
   "root_preflight": "Require explicit GPU lease, /running empty, no other test GPU processes; record host/power/context/cache/quiet-build state in supplied fingerprint before headline qualification",
   "manifest": "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
   "context_bound": "all input+output <=32768; fixed total pool131072; Gufo4x32768, standalone logical limit131072 not exercised",
@@ -163,5 +163,6 @@
   "canonical_precision": "Q4_K_M/F16",
   "quality_projection": "unchanged reviewed all-cell HTML-to-GFM path; raw representation discrepancy counts retained only as diagnostic",
   "readiness": "standaloneSDK0.2 /readyz plus exact inspected official wait_status helper and final explicit ready/no-error assertion; native Server unchanged; standard Linux startup deadline; process-health timing separate from registration readiness",
-  "token_accounting": "Raw API completion tokens: standalone includes EOS; Gufo excludes EOS. p3 identical text SHA9237ba34: standaloneSDK0.2/0.3 API1909 vs Gufo API1908; exact content retokenizes1908 with no EOS in text. Preserve raw counters/rates; completed-request throughput is unaffected. See TOKEN-ACCOUNTING.md and verified source manifest."
+  "token_accounting": "Raw API completion tokens: standalone includes EOS; Gufo excludes EOS. p3 identical text SHA9237ba34: standaloneSDK0.2/0.3 API1909 vs Gufo API1908; exact content retokenizes1908 with no EOS in text. Preserve raw counters/rates; completed-request throughput is unaffected. See TOKEN-ACCOUNTING.md and verified source manifest.",
+  "memory_timing_qualification": "Memory mode forcibly sets fingerprint.timing_qualified=false and run.timing_qualified=false; its diagnostic page report cannot enter headline rendering."
 }

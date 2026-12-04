@@ -17,3 +17,8 @@ The existing safeguards are sound for the requested comparisons:
 - Complete source statuses, positive finite observations, SHA256 references, precision, repetition consistency, cache policy, corpus hash/order and explicit comparison groups are checked. The CPU compile-load smokes and memory diagnostics explicitly marked timing_qualified:false are rejected. Headline data still needs the operator's fresh exclusive-GPU and quiescent-build evidence; absence of an unqualified flag is not an independent hardware-state proof.
 
 For same-precision Loom host/runtime controls, check every timed output hash before describing a rate difference as host overhead: source versions/builds, readiness contracts and output changes can still contribute. The published C4 steady decode overlap figure has different timer boundaries from the complete-page cycle and does not belong in these bars.
+
+
+Resolution: the root agent requested the completeness guard. The updated renderer now requires independent ordered input metadata, unique explicit IDs, full-width groups and exact coverage/order per repetition for all three completed schemas. The legacy adapter records input metadata before model loading/native timers. `report-completeness-regression.json` records 30 passing CPU parser checks, including rejection of the original truncation and unqualified timing paths. The original source SHA/probe remains preserved above. Root separately owns the C1 quality-evidence update.
+
+Private Loom memory-mode orchestration now forcibly sets `timing_qualified:false` in both the page fingerprint and run record. These diagnostic observations cannot enter headline rendering. The benchmark invocation manifest records the revised driver SHA256.
