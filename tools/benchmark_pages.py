@@ -2,7 +2,7 @@
 """Benchmark local page/crop requests with Gufo's own serving measurement code.
 
 Thin image-corpus adapter for Gufo's serving benchmark. Accepts the exact stock
-v0.39.0 harness or the separately pinned finish-reason reporting fix. The
+v0.39.0 harness or the released v0.40.0 harness. The
 upstream request/SSE/usage/timing implementation is reused directly.
 Run on the compute host. This tool starts no server and downloads no models.
 """
@@ -21,7 +21,7 @@ GUFO_REVISION = "ca42c1761cc900cd823961e58d9c02ee9bf86133"
 HARNESS_REVISIONS = {
     "afcb069b36fe7e55d06e6496db959c8d7618097389a728b0ef2501c6584cb6f4": GUFO_REVISION,
     "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623":
-        "5ce3ad36be9ed25a3048daf41086cf554790d6ed",
+        "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
 }
 
 
