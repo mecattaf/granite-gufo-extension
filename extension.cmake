@@ -116,6 +116,22 @@ gufo_extension_target(
   LINK_LIBRARIES gufo_ext_runtime gufo_ext_core
 )
 
+gufo_extension_target(
+  NAME granite_batch_runner_probe
+  SOURCES tools/batch_runner_probe.cpp
+  LINK_LIBRARIES
+    gufo_granite_hip
+    gufo_ext_runtime
+    gufo_ext_core
+    gufo_ext_cache
+    gufo_ext_hip
+    hip::host
+)
+if(TARGET granite_batch_runner_probe)
+  target_include_directories(granite_batch_runner_probe PRIVATE
+    "${GUFO_EXTENSION_BUILD_ROOT}/src")
+endif()
+
 install(FILES
   "${GUFO_EXTENSION_BUILD_ROOT}/LICENSE"
   "${GUFO_EXTENSION_BUILD_ROOT}/THIRD_PARTY_NOTICES.md"
