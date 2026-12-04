@@ -1,0 +1,27 @@
+{
+  "schema": "granite.aotriton-inventory.v1",
+  "pass": true,
+  "archive_sha256": "dbd50867c1cc14fda782a13817790854e918bccc3da63d7fcce9aa65fd33a63b",
+  "manifest_sha256": "fca7d88622bc1a048823aab13b6c32c3e54eae8028ee2daae310df9a361026eb",
+  "arch": "gfx1151",
+  "functionals": 108,
+  "allow_extra_functionals": false,
+  "expected_kernels": 1784,
+  "actual_kernels": 1784,
+  "key_set_sha256": "cff9be6195f94590599a30540b10add6884530f39f172cc60b99bcc0680c4ea5",
+  "missing_functionals": [],
+  "extra_functional_count": 0,
+  "missing_kernels": [],
+  "extra_kernels": [],
+  "empty_kernels": [],
+  "reference": {
+    "archive_sha256": "079e4b9dfbe6bd7a390f422d846ad13d611cdf9347ae8982c4005e655bfb526f",
+    "kernels": 1784,
+    "complete": true,
+    "keys_equal": true,
+    "key_set_sha256": "cff9be6195f94590599a30540b10add6884530f39f172cc60b99bcc0680c4ea5",
+    "identical_binary_count": 0,
+    "shared_memory_differences": 0,
+    "block_thread_differences": 0
+  }
+}

@@ -11,15 +11,12 @@
       cargoDeps = pkgs.rustPlatform.importCargoLock {
         lockFile = ./src/granite/tokenizer-rs/Cargo.lock;
       };
-      aotriton = pkgs.callPackage ./nix/aotriton.nix {
+      aotriton = pkgs.callPackage ./nix/aotriton-source.nix {
         hipRuntime = engine.rocmPackages.clr;
-        rocmRuntime = engine.rocmRuntime;
+        deviceLibs = engine.rocmPackages.rocm-device-libs;
       };
-      miopen = pkgs.callPackage ./nix/miopen.nix {
-        hipRuntime = engine.rocmPackages.clr;
-        rocmRuntime = engine.rocmRuntime;
-        comgr = engine.rocmPackages.rocm-comgr;
-        inherit (engine.rocmPackages) rocblas hipblaslt;
+      miopen = pkgs.callPackage ./nix/miopen-source.nix {
+        miopen = engine.rocmPackages.miopen;
       };
       dependencies = pkgs.symlinkJoin {
         name = "granite-native-build-dependencies";

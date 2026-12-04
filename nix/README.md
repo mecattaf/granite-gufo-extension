@@ -1,9 +1,13 @@
 # Native dependency source builds
 
-The `*-source.nix` recipes are being qualified against the frozen operator and
-vision fixtures. They are separate from the wheel-derived local controls;
-passing a source build alone is not numerical qualification. The flake must
-switch to source recipes only after the same zero-difference checks pass.
+The flake uses the qualified `*-source.nix` recipes. Against the unchanged
+operator and vision fixtures, both source libraries pass 32 operator checks
+and 81 encoder/connector stages, including 199,659,520 BF16 vision values with
+zero bit differences. Operator comparisons preserve their original NaN and
+signed-zero equivalence rules. The complete proof and dependency hashes are in
+`tests/fixtures/vision-qualification/source-dependencies.json`. Final-module
+generation and serving checks remain separate. Earlier wheel-derived controls
+are retained outside the release tree; their extraction recipes were removed.
 
 | Component | Immutable upstream source |
 | --- | --- |
@@ -52,8 +56,11 @@ source package's complete key set with that control archive and records
 binary and launch-resource differences. Numerical fixture checks remain
 required for source-library qualification.
 
-The target is `gfx1151_mod0`, with BF16/F16 image support and no FP32 image
-support. The pinned source predicates exclude FlyDSL kernels on this target
+The target is `gfx1151_mod0`, with BF16/F16 inputs used by these models and
+the native shim's FP32-input option disabled. The pinned image generator still
+retains FP32 entries in its signature axis; the complete 108-functional inventory
+and all corresponding variants are preserved. The pinned source predicates
+exclude FlyDSL kernels on this target
 (they serve gfx950/gfx1201) and AITER kernels (gfx942/gfx950). The packaging
 patch gates their otherwise unconditional compiler/download setup and asserts
 that the resulting image build has no rules for an omitted backend. It does not
@@ -68,8 +75,8 @@ The recipe removes it and supplies Gufo's declared source-built OCML/OCKL
 device libraries. Upstream's common GPU passes require both source dialect
 backends; native offline mode skips CUDA-tool downloads, and source-built LLVM
 generates the freestanding GSan IR. Kernel compilation targets gfx1151 without
-AddressSanitizer. These packaging changes still require numerical qualification;
-the existing goldens must not be changed to accommodate drift.
+AddressSanitizer. These packaging changes passed the unchanged numerical gates;
+the existing goldens were not changed to accommodate drift.
 
 The Python compiler distribution keeps upstream's actual name, `triton`, and
 the exact version `3.8.0+gitaa3cf1a1.aotriton0.14`. Native metadata, runtime

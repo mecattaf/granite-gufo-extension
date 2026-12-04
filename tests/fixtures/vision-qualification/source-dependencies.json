@@ -1,0 +1,223 @@
+{
+  "schema": "granite.final-source-dependency-qualification.v1",
+  "pass": true,
+  "scope": "Original unchanged operator goldens and native image encoders/connectors; full final-module generation and serving gates are separate.",
+  "frozen_production_source_commit": "f78da22b0fff8bdf3dcb92c9947a68c7f03c8ec9",
+  "gufo": {
+    "version": "0.39.0",
+    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
+    "api": "0.3.65",
+    "sdk": "/nix/store/vg6c4qn1x998fsi7hp372a2ji6g0gkg2-gufo-0.39.0-sdk/lib/gufo/sdk"
+  },
+  "oracle": {
+    "torch": "2.13.0+rocm10.1.0",
+    "transformers": "5.23.0",
+    "dtype": "bfloat16",
+    "attention": "unchanged default SDPA",
+    "preprocessing": "unchanged torchvision processor defaults"
+  },
+  "dependencies": {
+    "aotriton": {
+      "path": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+      "nar_hash": "sha256-73bBK04Bxg31vcwLqxQ/xpluVLHb7J6xgjHwpmdR6bE=",
+      "nar_bytes": 13459752,
+      "derivation": "/nix/store/0hijj6imi6c3a8arg74w4fa1d5mlprrn-granite-aotriton-source-0.14.50.drv"
+    },
+    "miopen": {
+      "path": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+      "nar_hash": "sha256-pXNqNBi9sBP9U6lfld4Lz9zrSueB4IKkMbHHtTBYORk=",
+      "nar_bytes": 1881615976,
+      "derivation": "/nix/store/wgs4rkbv74gi1qiz7zb1mv8phly0phaf-granite-miopen-source-3.6.1.drv"
+    }
+  },
+  "runtime_files": {
+    "lib/libaotriton_v2.so.0.14.50": "de7d0c22c8367786abf71267e3423fcb2f1b264f6ed8bd43511fb89840d83d21",
+    "lib/aotriton.images/amd-gfx115x/flash/attn_fwd.zip": "dbd50867c1cc14fda782a13817790854e918bccc3da63d7fcce9aa65fd33a63b",
+    "lib/libMIOpen.so.1.0.100100": "63a427183ee9e044893eddb7e0f6759e8d92b6ad1233766cbf63c639edceb92f",
+    "lib/libMIOpenCKGroupedConv_gfx1151.so": "fe4e9b523ef63ab2b14618edac2d50a02eb618ca043024bc375321f64ea04b27"
+  },
+  "probes": {
+    "vision_probe": {
+      "path": "/tmp/gufo-ibm-vision-source-deps-build/vision_probe",
+      "sha256": "b9b4a16c4ad3c06194a0e011c3c4ee379570e708603e5472e601800137b2b835"
+    },
+    "native/native_ops_probe": {
+      "path": "/tmp/gufo-ibm-vision-source-deps-build/native/native_ops_probe",
+      "sha256": "38751a697c178384a1f92f25a714bcb70132fce729fcf8f6a80ac8092969f545"
+    }
+  },
+  "production_source_sha256": {
+    "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+    "src/granite/image.hpp": "9e1687ae929320ae73b84077e8184f6d8ec2c1c9c615999dd7b08227f0814c5f",
+    "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
+    "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
+    "src/granite/mtp.hip": "90bcdb6c34fb380e231c39e19e7a9fbd8c26853eb8e61e91096d583147881073",
+    "src/granite/mtp.hpp": "166b43133b44226ec41b0056129af016557365c40cbd8207991124a03eb38d4e",
+    "src/granite/native_ops.hip": "c93a6336e2bccbb80a52675a1bf6a705f508a9cc40503b18dcdd75ccc3e443e8",
+    "src/granite/native_ops.hpp": "9402d3e2d93b46d3668623c180250ff936fed879c20771b2151731716399299e",
+    "src/granite/patch_convolution.cpp": "46981d67e805bf75984941e01a43230731300dede5f8114d0f0d7b6f6c2ef8ab",
+    "src/granite/patch_convolution.hpp": "1e1779801d1d0cf03186449e178cbddabfa452d9166d5181f2b6b82b1c888c15",
+    "src/granite/provider.cpp": "41a913a25a6740c85ee732cc6ff6166ca927ae3d98b61745f89bf4d79cfaf52b",
+    "src/granite/runner.cpp": "9fda4e94b60008d1699c6a6b242c547074fc59a610ab5cfb4dee347013bcd4ca",
+    "src/granite/runner.hpp": "07167ea7cffb00538af06f76c4fa4f2fd215f7d247527365ecba05150c3eced7",
+    "src/granite/session.cpp": "ba6c5b51a7bd4b62da5cdbcbbd663b9cfd725907fe39002ea8cba580d8bd6a8e",
+    "src/granite/session.hpp": "3c0bb6b479c212a51facba3b7db1566f66e9ef8d04b85ddcdf3691deade1ceac",
+    "src/granite/tensor.hpp": "5b497d9cd050c99f2957baa8ddd33744aba4dcfa48382b48012cafb18b6a6837",
+    "src/granite/text.hip": "395a57cea656f479531936375ab134be6d54773bbf126867bfa934a3bb955b62",
+    "src/granite/text.hpp": "c1356c2f23f2fcfe66d731b62a34bd8765b7c4b76d4ed17a249cfaefa8d7eb6c",
+    "src/granite/text_internal.hpp": "697fba796c7951178f49b6077a080d5b361a71e2f8036bfc14949151f97e83e9",
+    "src/granite/tokenizer.cpp": "2df7ccf1acd07e5669401de430b8c920a83bd53e91f267538bd61aea39d00e8b",
+    "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
+    "src/granite/tokenizer_bridge.h": "eff69ddd9f4ea653790fd147cc465cc17366a406a303863e86f64a10491cde39",
+    "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+    "src/granite/vision.hpp": "bd5bbb01b63e2cbfd83752c122d25a52a9533ff8bba7b43329399fd253635f10"
+  },
+  "compiled_archive_inventory": {
+    "schema": "granite.aotriton-inventory.v1",
+    "pass": true,
+    "archive_sha256": "dbd50867c1cc14fda782a13817790854e918bccc3da63d7fcce9aa65fd33a63b",
+    "manifest_sha256": "fca7d88622bc1a048823aab13b6c32c3e54eae8028ee2daae310df9a361026eb",
+    "arch": "gfx1151",
+    "functionals": 108,
+    "allow_extra_functionals": false,
+    "expected_kernels": 1784,
+    "actual_kernels": 1784,
+    "key_set_sha256": "cff9be6195f94590599a30540b10add6884530f39f172cc60b99bcc0680c4ea5",
+    "missing_functionals": [],
+    "extra_functional_count": 0,
+    "missing_kernels": [],
+    "extra_kernels": [],
+    "empty_kernels": [],
+    "reference": {
+      "archive_sha256": "079e4b9dfbe6bd7a390f422d846ad13d611cdf9347ae8982c4005e655bfb526f",
+      "kernels": 1784,
+      "complete": true,
+      "keys_equal": true,
+      "key_set_sha256": "cff9be6195f94590599a30540b10add6884530f39f172cc60b99bcc0680c4ea5",
+      "identical_binary_count": 0,
+      "shared_memory_differences": 0,
+      "block_thread_differences": 0
+    }
+  },
+  "operator": {
+    "comparisons": 32,
+    "elements": 1040848,
+    "mismatches": 0,
+    "comparison_sha256": "9328322552189cb12fc79909b170812fbd216af0b0da581c3b14b4f47af57096",
+    "retained_workspace_cold_bound_assertions": true
+  },
+  "fresh_empty_private_miopen_cache_and_db": true,
+  "vision": [
+    {
+      "case": "docling-three",
+      "stages": 25,
+      "elements": 99975168,
+      "mismatches": 0,
+      "comparison_sha256": "0f35be90134eefc97034438df918e07f10e7dd696c17f8e3309c1c0e5cd03b02",
+      "native": {
+        "model": "docling",
+        "tiles": 3,
+        "image_tokens": 768,
+        "width": 2048,
+        "weight_bytes": 937270240,
+        "scratch_bytes": 252674048,
+        "cold_scratch_bound_bytes": 252674048,
+        "patch_workspace_bytes": 0,
+        "embedding_bytes": 12582912
+      }
+    },
+    {
+      "case": "docling-p5",
+      "stages": 4,
+      "elements": 14680064,
+      "mismatches": 0,
+      "comparison_sha256": "fc0fc0ecf704f46de94b3ee81b031304530bfc0d9cbdab9a4fab8ac83e2d274e",
+      "native": {
+        "model": "docling",
+        "tiles": 7,
+        "image_tokens": 1792,
+        "width": 2048,
+        "weight_bytes": 937270240,
+        "scratch_bytes": 410615808,
+        "cold_scratch_bound_bytes": 410615808,
+        "patch_workspace_bytes": 0,
+        "embedding_bytes": 29360128
+      }
+    },
+    {
+      "case": "vision-square",
+      "stages": 28,
+      "elements": 39948288,
+      "mismatches": 0,
+      "comparison_sha256": "0b1ec954e71f7ab4e338eefbb00b97aafc27df772d681f35e444232795573d4f",
+      "native": {
+        "model": "vision",
+        "tiles": 2,
+        "image_tokens": 300,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 204738560,
+        "cold_scratch_bound_bytes": 204738560,
+        "patch_workspace_bytes": 6193152,
+        "embedding_bytes": 12288000
+      }
+    },
+    {
+      "case": "vision-odd",
+      "stages": 8,
+      "elements": 19169280,
+      "mismatches": 0,
+      "comparison_sha256": "d933ec0e4296d4587448c5389f047a0d44f26bcfea65c41230f541a8889f2247",
+      "native": {
+        "model": "vision",
+        "tiles": 7,
+        "image_tokens": 936,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 315791360,
+        "cold_scratch_bound_bytes": 315791360,
+        "patch_workspace_bytes": 17252352,
+        "embedding_bytes": 38338560
+      }
+    },
+    {
+      "case": "vision-wide",
+      "stages": 8,
+      "elements": 11878400,
+      "mismatches": 0,
+      "comparison_sha256": "35c84ba5a3a56c235345e79b0fb1062670687aa2cec267e4f2d96b059200d630",
+      "native": {
+        "model": "vision",
+        "tiles": 10,
+        "image_tokens": 580,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 382423040,
+        "cold_scratch_bound_bytes": 382423040,
+        "patch_workspace_bytes": 23887872,
+        "embedding_bytes": 23756800
+      }
+    },
+    {
+      "case": "vision-portrait",
+      "stages": 8,
+      "elements": 14008320,
+      "mismatches": 0,
+      "comparison_sha256": "9a31604c1de545d4f820b229199beeb7f27d22eb91e5f89ee2ff0fe63e4561f8",
+      "native": {
+        "model": "vision",
+        "tiles": 10,
+        "image_tokens": 684,
+        "width": 2560,
+        "weight_bytes": 1158258144,
+        "scratch_bytes": 382423040,
+        "cold_scratch_bound_bytes": 382423040,
+        "patch_workspace_bytes": 884736,
+        "embedding_bytes": 28016640
+      }
+    }
+  ],
+  "vision_stages": 81,
+  "vision_elements": 199659520,
+  "numerical_tolerance": "zero BF16 bit differences; original operator comparison also treats equivalent NaNs and signed zeros identically"
+}

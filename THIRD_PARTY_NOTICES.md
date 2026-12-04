@@ -20,22 +20,35 @@ vendored in this repository.
   checksum is pinned in the adjacent Cargo.lock. Explicit preparation or Nix's
   Cargo vendor derivation retains each dependency's own license files.
 - **AOTriton 0.14.50:** MIT, copyright 2024-2025 Advanced Micro Devices, Inc.
-  Git revision `7a6963a7265d2cf0fc48c6a63464386134d32483`. The standalone C++
-  library comes from the hash-pinned AMD Torch 2.13.0+ROCm10.1 wheel; forward
-  gfx115x images come from its separately pinned AMD device wheel. Both are
-  declared in `nix/aotriton.nix`. Its full license is in
-  `licenses/aotriton-MIT.txt`. The Nix package also retains the wheel's supplied
-  notices. Production links neither Torch nor Python.
+  The standalone C++ library is built from Git revision
+  `7a6963a7265d2cf0fc48c6a63464386134d32483`; its matching reference kernel
+  images and tuning tables are built from revision
+  `c11b5b886a10a00f925f74133d38b3505e67ccd9`. Both immutable sources and
+  content hashes are declared in `nix/aotriton-source.nix`. Its full license
+  is in `licenses/aotriton-MIT.txt` and the installed dependency package.
+  Production links neither Torch nor Python.
+- **AOTriton build compiler:** Triton revision
+  `aa3cf1a1601f19ac254946bf891a7c002803b30a` (MIT) and LLVM/MLIR/Clang/LLD
+  revision `4611156032e1ebac68b2b8f6107b1475a7c60800`
+  (Apache-2.0 with LLVM exceptions) are built from hash-pinned source.
+  Bundled opaque device bitcode is removed; declared source-built ROCm
+  OCML/OCKL device libraries supply the AMD math/runtime routines. The
+  common compiler's NVIDIA dialect headers are a source build dependency;
+  no NVIDIA inference runtime is introduced. Python, Triton and this LLVM
+  compiler are build tools, with no inference calls into them.
 - **HIP / hipBLASLt:** supplied by the exact Gufo SDK's ROCm 10.1 toolchain and
   runtime. Native matrix execution uses the SDK's `roc::hipblaslt` target.
 - **MIOpen 3.6.1:** native C API for Vision's patch convolution, matching the
   pinned Torch reference's MIOpen operation and solver selection. Source:
   ROCm/rocm-libraries `39d8d60365d2272a5366f76ccb3bfba24b219eaf`.
-  `nix/miopen.nix` hash-pins the original ROCm 10.1 library, gfx1151 device,
-  core and devel wheels. It retains the matching C headers, convolution
-  kernels, databases, native support libraries and supplied license. The full
-  MIOpen license is also in `licenses/miopen-LICENSE.md`. No Torch or Python
-  runtime is linked.
+  `nix/miopen-source.nix` reuses Gufo's exact native ROCm 10.1 recipe and
+  toolchain with the source commit and content hash pinned. It builds the C
+  API library and gfx1151 CK convolution library from source and retains the
+  matching headers and readable system performance databases. No precompiled
+  KDB or kpack is installed. Runtime compilation uses the declared native
+  HIPRTC/COMGR libraries and readable kernel sources. The full MIOpen license
+  is in `licenses/miopen-LICENSE.md` and the installed dependency package.
+  No Torch or Python runtime is linked.
 - **PyTorch numerical kernels:** the native LayerNorm follows the pinned
   PyTorch vectorized Welford reduction tree to preserve BF16 rounding. Source
   attribution is beside the kernel; `third_party/pytorch-LICENSE` retains the

@@ -116,6 +116,11 @@ def observation(row, seconds, tokens, quality_status, finish, verified=False):
 
 def extract(source, candidate):
     """Use raw observations, exclude warmup, and recompute aggregate metrics."""
+    fingerprint = source.get("fingerprint") or {}
+    require(isinstance(fingerprint, dict), "measurement fingerprint must be an object")
+    require(source.get("timing_qualified") is not False and
+            fingerprint.get("timing_qualified") is not False,
+            "measurement explicitly marks its timings unqualified")
     schema = source.get("schema")
     settings = source.get("settings", {})
     requested_width = count(candidate.get("width"), "candidate.width")

@@ -3,15 +3,16 @@
 This is an implementation in progress. Docling now passes complete generated
 token parity on five original pages, with MTP both enabled and disabled.
 Vision also passes all seven complete table/chart generation cases.
-Serving, persistent-cache and performance qualification remain open. No speed
-claim is made for the new engines.
+Final source-backed generation, serving, persistent-cache and performance
+qualification remain open. No speed claim is made for the new engines.
 
-Community-release blocker: the first local-control Nix dependencies extract
-native AMD wheel binaries. The registry's
+The first local-control dependencies extracted native AMD wheel binaries. The registry's
 [review policy](https://github.com/gufo-org/gufo-extension/blob/main/REVIEW.md)
 requires reviewable source and prohibits prebuilt libraries and opaque
-generated blobs. Source-built dependency replacements are being prepared and
-must be qualified before proposing this extension to the registry.
+generated blobs. The release flake now uses pinned source-built replacements;
+the wheel-extraction recipes have been removed from the release tree. Both
+source libraries pass the unchanged operator and encoder gates. Their fresh
+module builds still need complete generation and HTTP checks before release.
 
 ## Fixed targets
 
@@ -36,7 +37,8 @@ must be qualified before proposing this extension to the registry.
   cases, including odd dimensions, extreme aspect ratios and dense 55-tile
   Docling images. Normalized float32 bits, image markers and token counts
   match. These are CPU preprocessing results, not vision-encoder parity.
-- Native operators: all 32 independent cases match byte for byte with the
+- Native operators: all 32 independent cases pass their unchanged exact
+  numerical comparisons, with equivalent NaNs and signed zeros treated alike, under the
   deployed SDK's default compiler flags. These include native hipBLASLt and
   AOTriton, norms, all 65,536 BF16 activation inputs and RoPE at position
   131,000. Full-decoder attention dispatch is still being qualified.
@@ -69,8 +71,16 @@ must be qualified before proposing this extension to the registry.
   generated IDs, including seven actual EOS tokens, exactly match the pinned
   BF16 SDPA batch-1 teacher. The retained proof is
   `tests/fixtures/vision-qualification/generation.json`. These captures use the
-  declared native control dependencies; the source-built replacements remain
-  a separate open gate.
+  declared native control dependencies; complete generation on the final
+  source-backed modules remains a separate gate.
+- Source-built dependencies: AOTriton retains all 108 required functionals and
+  1,784 gfx1151 images with the exact reference key set and launch resources.
+  Together with source MIOpen, it passes 32 unchanged operator checks and all
+  81 encoder/connector stages across six cases. All 199,659,520 BF16 vision
+  values match bit for bit in fresh private MIOpen cache/DB directories.
+  Original operator NaN/signed-zero equivalence rules remain unchanged.
+  `tests/fixtures/vision-qualification/source-dependencies.json` records pins,
+  source/library/probe hashes, cold scratch bounds and comparison hashes.
 - Production runner and correctness probe compile against Gufo 0.39.0. Native
   module installation and discovery pass. The Nix wrapper closure builds;
   its final rebuild after integration remains required.
@@ -118,19 +128,17 @@ The final evidence must include the exact tested source revision and settings.
 Measurements above were made on 2026-12-04; they are correctness results, not
 end-to-end speed claims.
 
-## Gates still required
+## Remaining release gates
 
-1. Independent vision/projector/decoder and MTP checks on original weights.
-2. Greedy generated token IDs, including EOS, equal the pinned batch-1
-   Transformers reference on a fixed paper page/crop set, MTP on and off.
-3. MTP rejection/rollback, sampled distribution correction and seeded replay.
-4. Gufo HTTP streaming, structured output, cancellation, interleaving and
-   isolation, plus MTP combined with RAM/disk checkpoint restore.
-5. Installed module/closure and metadata checks, required formatting and
-   focused upstream contract checks.
-6. Matched speed/memory tests against the retained Transformers Docling BF16
+1. Complete generated IDs/EOS and MTP checks on the fresh final modules using
+   both qualified source libraries, including real independent batching.
+2. Final-source Gufo HTTP streaming, structured output, cancellation, seeded
+   interleaving and isolation, plus MTP with RAM/disk checkpoint restore.
+3. Clean installed module/closure and native model-install verification,
+   metadata, formatting and focused upstream contract checks.
+4. Matched speed/memory tests against the retained Transformers Docling BF16
    and Loom Vision Q4_K_M runners, with precision and task differences stated.
-7. Optimization experiments accepted only with retained correctness and
+5. Optimization experiments accepted only with retained correctness and
    end-to-end improvements. Publish measured limitations as well as successes.
-8. Reviewable source release, source/model licensing, clean tree digest and
+6. Reviewable source release, source/model licensing, clean tree digest and
    registry validation before requesting public contribution review.

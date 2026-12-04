@@ -135,6 +135,9 @@ Every artifact must have `status: complete`, no errors, matching precision and
 at least one measured observation. Nonfinite, zero/negative duration, invalid
 counts and inconsistent reference/verified flags are rejected. Warmup-only,
 unrun, source-reported and kernel-only results are not rendered.
+Measurements explicitly marked `timing_qualified: false`, either at the top
+level or in their fingerprint, are rejected too. This excludes the adapter
+smoke runs performed during background compilation and separate memory probes.
 
 For other retained runners, an explicitly curated artifact may use
 `granite.measured-page-benchmark.v1` with these required fields:
