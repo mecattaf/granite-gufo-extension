@@ -91,6 +91,14 @@ int main() {
     Guard guard;
     auto owned = adapter.CreateSlot(guard);
     auto& slot = dynamic_cast<granite::GraniteSlot&>(*owned);
+    Guard peer_guard;
+    auto peer_owned = adapter.CreateSlot(peer_guard);
+    auto& peer = dynamic_cast<granite::GraniteSlot&>(*peer_owned);
+    Check(peer.stream == slot.stream,
+          "peer execution stream does not track the batch");
+    Check(peer.TargetKv().layers.front().key !=
+              slot.TargetKv().layers.front().key,
+          "peer KV storage aliases the first slot");
     gufo::hip::TransferPool pool(1);
     auto stream = pool.TryAcquire();
     Check(stream != nullptr, "no transfer stream");
@@ -168,7 +176,19 @@ int main() {
           "repeated restore differs");
     Check(guard.writes > 0 && guard.releases > 0 && guard.resets >= 2,
           "cache mutation guards were bypassed");
-    std::cout << "{\"status\":\"pass\",\"checks\":[\"target_kv\",\"mtp_kv\","
+    Guard detached_guard;
+    std::unique_ptr<c::Slot> detached;
+    {
+      auto owner =
+          std::make_unique<granite::GraniteAdapter>(layout, c::Identity{5});
+      detached = owner->CreateSlot(detached_guard);
+    }
+    auto& detached_slot = dynamic_cast<granite::GraniteSlot&>(*detached);
+    granite::native::Check(hipStreamSynchronize(detached_slot.stream),
+                           "stream owner did not outlive adapter");
+    detached.reset();
+    std::cout << "{\"status\":\"pass\",\"checks\":[\"shared_execution_stream\","
+                 "\"stream_owner_outlives_adapter\",\"target_kv\",\"mtp_kv\","
                  "\"pending_hidden\",\"pending_metadata\",\"piece_order\","
                  "\"incomplete_restore_negative_control\",\"failure_latch\","
                  "\"repeated_restore\",\"mutation_guards\"]}\n";

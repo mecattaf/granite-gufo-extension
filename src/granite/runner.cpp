@@ -29,6 +29,7 @@ namespace s = gufo::sampling;
 namespace {
 
 constexpr std::size_t kMtpPrefillRows = 256;
+constexpr std::size_t kMaxBatchWidth = 4;
 using Token = e::TextRunnerToken;
 
 TextConfig Config(const ModelFiles& files) {
@@ -216,11 +217,12 @@ public:
     const auto visual = context_ * (hidden * 2 * streams + pixels_per_token);
     const auto verification_rows =
         std::min(context_, mtp_ ? max_draft_ + 1 : 1);
+    const auto logit_rows = mtp_ ? verification_rows : kMaxBatchWidth;
     // These are independently owned, retained allocations. Serial execution
     // does not permit taking their maximum as though they shared an arena.
     const auto scratch =
-        text_.ScratchBytesForRows(context_, context_ + 8, verification_rows,
-                                  verification_rows) +
+        text_.ScratchBytesForRows(std::max(context_, logit_rows), context_ + 8,
+                                  logit_rows, verification_rows) +
         (mtp_ ? mtp_->ScratchBytesForRows(std::min(context_, kMtpPrefillRows),
                                           context_ + 8)
               : 0) +
@@ -245,7 +247,12 @@ public:
         .demand_mapped_state_bytes = demand};
   }
   std::vector<e::TextExecutionPlan> SupportedPlans() const override {
-    return {{e::TextExecutionPlanKind::kSerial, 1}};
+    std::vector<e::TextExecutionPlan> plans{
+        {e::TextExecutionPlanKind::kSerial, 1}};
+    if (!mtp_)
+      for (std::size_t width = 2; width <= kMaxBatchWidth; ++width)
+        plans.push_back({e::TextExecutionPlanKind::kBatched, width});
+    return plans;
   }
   std::shared_ptr<const s::ConstraintVocabulary> BuildConstraintVocabulary()
       const override {
@@ -489,6 +496,59 @@ public:
     slot.logits_ready = true;
   }
 
+  void AdvanceBatch(
+      std::span<const e::TextRunnerAdvance> advances) const override {
+    if (mtp_ || advances.size() < 2 || advances.size() > kMaxBatchWidth ||
+        !ShareExecutionStream(advances)) {
+      e::TextModelRunner::AdvanceBatch(advances);
+      return;
+    }
+    (void)AdvanceIndependentRows(advances);
+  }
+
+  std::vector<e::TextDecodeStep> DecodeBatch(
+      std::span<const e::TextRunnerDecode> decodes) const override {
+    if (mtp_ || decodes.size() < 2 || decodes.size() > kMaxBatchWidth ||
+        !ShareExecutionStream(decodes))
+      return e::TextModelRunner::DecodeBatch(decodes);
+    std::vector<e::TextDecodeStep> steps(decodes.size());
+    std::vector<e::TextRunnerAdvance> advances;
+    std::vector<std::size_t> indices;
+    advances.reserve(decodes.size());
+    indices.reserve(decodes.size());
+    for (std::size_t i = 0; i < decodes.size(); ++i) {
+      try {
+        if (!decodes[i].max_tokens)
+          continue;
+        auto& state = State(decodes[i].state.get());
+        if (state.cancelled && state.cancelled())
+          throw std::runtime_error("generation cancelled");
+        auto selection = SelectNext(state, decodes[i].sampler.get());
+        if (selection.stop) {
+          steps[i].stop = true;
+          steps[i].terminal_logprobs = std::move(selection.logprobs);
+          continue;
+        }
+        const auto token = selection.token;
+        steps[i].selections.push_back(std::move(selection));
+        advances.push_back({state, token, &steps[i].failure});
+        indices.push_back(i);
+      } catch (...) {
+        steps[i].failure = std::current_exception();
+      }
+    }
+    const auto widths = AdvanceIndependentRows(advances);
+    for (std::size_t row = 0; row < advances.size(); ++row) {
+      auto& step = steps[indices[row]];
+      if (step.failure) {
+        step.selections.clear();
+      } else if (widths[row] > 1) {
+        step.execution_plan = {e::TextExecutionPlanKind::kBatched, widths[row]};
+      }
+    }
+    return steps;
+  }
+
   e::TextDecodeStep DecodeStep(e::TextRunnerState& value,
                                std::size_t max_tokens,
                                s::SamplerState& sampler) const override {
@@ -614,6 +674,100 @@ public:
   }
 
 private:
+  template<typename Row>
+  bool ShareExecutionStream(std::span<const Row> rows) const {
+    hipStream_t stream = nullptr;
+    for (const auto& row : rows) {
+      const auto* state = dynamic_cast<const RunnerState*>(&row.state.get());
+      if (!state || (stream && state->slot.stream != stream))
+        return false;
+      stream = state->slot.stream;
+    }
+    return true;
+  }
+
+  std::vector<std::size_t> AdvanceIndependentRows(
+      std::span<const e::TextRunnerAdvance> advances) const {
+    std::vector<std::size_t> widths(advances.size());
+    if (advances.empty())
+      return widths;
+    std::lock_guard lock(execution_mutex_);
+    std::exception_ptr unreported;
+    const auto fail = [&](std::size_t index, std::exception_ptr failure) {
+      if (advances[index].failure)
+        *advances[index].failure = failure;
+      else if (!unreported)
+        unreported = failure;
+    };
+    std::map<const e::TextRunnerState*, std::size_t> references;
+    for (const auto& advance : advances)
+      ++references[&advance.state.get()];
+    std::vector<std::size_t> active;
+    std::vector<Token> tokens;
+    std::vector<DecodeRow> requests;
+    active.reserve(advances.size());
+    tokens.reserve(advances.size());
+    requests.reserve(advances.size());
+    for (std::size_t i = 0; i < advances.size(); ++i) {
+      try {
+        auto& state = State(advances[i].state.get());
+        auto& slot = state.slot;
+        if (references[&state] != 1)
+          throw std::invalid_argument(
+              "Granite batch contains a duplicate request");
+        if (state.cancelled && state.cancelled())
+          throw std::runtime_error("generation cancelled");
+        if (!slot.logits_ready || slot.position >= context_)
+          throw std::invalid_argument(
+              "Granite batch decode has no valid frontier");
+        if (advances[i].token >= tokenizer_.VocabularySize())
+          throw std::invalid_argument("Granite batch token exceeds vocabulary");
+        slot.GuardExecution(slot.position > 8 ? slot.position - 8 : 0,
+                            slot.position + 1);
+        active.push_back(i);
+        tokens.push_back(advances[i].token);
+        requests.push_back({slot.position, slot.TargetKv()});
+      } catch (...) {
+        fail(i, std::current_exception());
+      }
+    }
+    if (!active.empty()) {
+      const auto stream =
+          State(advances[active.front()].state.get()).slot.stream;
+      for (const auto index : active)
+        State(advances[index].state.get()).slot.logits_ready = false;
+      try {
+        UploadTokens(tokens, stream);
+        const auto* embeddings =
+            text_.Embed(static_cast<const Token*>(device_tokens_.data()),
+                        active.size(), false, stream);
+        const auto output = text_.ForwardBatch(embeddings, requests, stream);
+        for (std::size_t row = 0; row < active.size(); ++row)
+          SaveFrontier(State(advances[active[row]].state.get()).slot, output,
+                       row);
+        native::Check(hipStreamSynchronize(stream),
+                      "finish Granite batch decode");
+        for (const auto index : active) {
+          auto& slot = State(advances[index].state.get()).slot;
+          ++slot.position;
+          slot.logits_ready = true;
+          widths[index] = active.size();
+        }
+      } catch (...) {
+        const auto failure = std::current_exception();
+        const auto settled = hipStreamSynchronize(stream);
+        if (settled != hipSuccess)
+          std::fprintf(stderr, "Granite failed batch did not settle: %s\n",
+                       hipGetErrorString(settled));
+        for (const auto index : active)
+          fail(index, failure);
+      }
+    }
+    if (unreported)
+      std::rethrow_exception(unreported);
+    return widths;
+  }
+
   std::unique_ptr<e::ComponentCacheResources> Resources(
       gufo::cache::ResourceLedger& ledger, std::size_t sessions) const {
     gufo::hip::ComponentCacheHooks hooks;

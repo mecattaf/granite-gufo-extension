@@ -97,13 +97,13 @@ struct LayerScratch {
     return ScratchMultiply(ScratchMultiply(rows, widths), 4);
   }
 };
-inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
-                  std::size_t rows, std::size_t start, LayerKv cache,
-                  native::Blas& blas, LayerScratch& s, const float* frequencies,
-                  hipStream_t stream, const TextObserver& observer = {},
-                  std::string_view prefix = {},
-                  bool target_verification = false) {
-  const bool canonical_norm = target_verification && start > 0 && rows <= 4;
+template<typename Attention>
+inline void LayerBody(const TextConfig& c, const LayerWeights& w, void* state,
+                      std::size_t rows, native::Blas& blas, LayerScratch& s,
+                      hipStream_t stream, Attention&& attention,
+                      const TextObserver& observer = {},
+                      std::string_view prefix = {},
+                      bool single_query_norms = false) {
   const auto observe = [&](std::string_view stage, const void* values,
                            std::size_t width) {
     if (observer)
@@ -111,7 +111,7 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
                width);
   };
   native::RmsNorm(state, w.input_norm.data(), s.norm.data(), rows, c.hidden,
-                  c.epsilon, stream, canonical_norm);
+                  c.epsilon, stream, single_query_norms);
   observe("norm1", s.norm.data(), c.hidden);
   blas.Linear(s.norm.data(), w.query.data(), s.query.data(), rows,
               c.query_heads * c.head_dim, c.hidden, stream);
@@ -122,16 +122,7 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
   blas.Linear(s.norm.data(), w.value.data(), s.value.data(), rows,
               c.key_heads * c.head_dim, c.hidden, stream);
   observe("value", s.value.data(), c.key_heads * c.head_dim);
-  native::Rope(s.query.data(), s.key.data(), rows, c.query_heads, c.key_heads,
-               c.head_dim, start, frequencies, stream);
-  observe("query.rope", s.query.data(), c.query_heads * c.head_dim);
-  observe("key.rope", s.key.data(), c.key_heads * c.head_dim);
-  native::WriteKv(s.key.data(), s.value.data(), cache.key, cache.value, rows,
-                  c.key_heads * c.head_dim, start, stream);
-  blas.Attention(s.query.data(), cache.key, cache.value, s.attention.data(),
-                 rows, start + rows, c.query_heads, c.key_heads, c.head_dim,
-                 c.attention_scale, true, start, stream, true,
-                 target_verification);
+  attention();
   observe("attention", s.attention.data(), c.query_heads * c.head_dim);
   blas.Linear(s.attention.data(), w.attention_output.data(), s.branch.data(),
               rows, c.hidden, c.query_heads * c.head_dim, stream);
@@ -140,7 +131,7 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
               stream);
   observe("mid", state, c.hidden);
   native::RmsNorm(state, w.post_norm.data(), s.norm.data(), rows, c.hidden,
-                  c.epsilon, stream, canonical_norm);
+                  c.epsilon, stream, single_query_norms);
   observe("norm2", s.norm.data(), c.hidden);
   blas.Linear(s.norm.data(), w.gate.data(), s.gate.data(), rows, c.intermediate,
               c.hidden, stream);
@@ -156,5 +147,68 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
   observe("down", s.branch.data(), c.hidden);
   native::Add(state, s.branch.data(), state, rows * c.hidden, c.residual_scale,
               stream);
+}
+
+inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
+                  std::size_t rows, std::size_t start, LayerKv cache,
+                  native::Blas& blas, LayerScratch& s, const float* frequencies,
+                  hipStream_t stream, const TextObserver& observer = {},
+                  std::string_view prefix = {},
+                  bool target_verification = false) {
+  LayerBody(
+      c, w, state, rows, blas, s, stream,
+      [&] {
+        native::Rope(s.query.data(), s.key.data(), rows, c.query_heads,
+                     c.key_heads, c.head_dim, start, frequencies, stream);
+        if (observer) {
+          observer(std::string(prefix) + ".query.rope", s.query.data(), rows,
+                   c.query_heads * c.head_dim);
+          observer(std::string(prefix) + ".key.rope", s.key.data(), rows,
+                   c.key_heads * c.head_dim);
+        }
+        native::WriteKv(s.key.data(), s.value.data(), cache.key, cache.value,
+                        rows, c.key_heads * c.head_dim, start, stream);
+        blas.Attention(s.query.data(), cache.key, cache.value,
+                       s.attention.data(), rows, start + rows, c.query_heads,
+                       c.key_heads, c.head_dim, c.attention_scale, true, start,
+                       stream, true, target_verification);
+      },
+      observer, prefix, target_verification && start > 0 && rows <= 4);
+}
+
+inline void BatchLayer(const TextConfig& c, const LayerWeights& w, void* state,
+                       std::span<const DecodeRow> requests, std::size_t layer,
+                       native::Blas& blas, LayerScratch& s,
+                       const float* frequencies, hipStream_t stream,
+                       const TextObserver& observer = {},
+                       std::string_view prefix = {}) {
+  LayerBody(
+      c, w, state, requests.size(), blas, s, stream,
+      [&] {
+        const auto query_bytes = c.query_heads * c.head_dim * 2;
+        const auto key_bytes = c.key_heads * c.head_dim * 2;
+        for (std::size_t i = 0; i < requests.size(); ++i) {
+          const auto& request = requests[i];
+          const auto& cache = request.cache.layers[layer];
+          auto* query =
+              static_cast<std::byte*>(s.query.data()) + i * query_bytes;
+          auto* key = static_cast<std::byte*>(s.key.data()) + i * key_bytes;
+          const auto* value =
+              static_cast<const std::byte*>(s.value.data()) + i * key_bytes;
+          auto* output =
+              static_cast<std::byte*>(s.attention.data()) + i * query_bytes;
+          native::Rope(query, key, 1, c.query_heads, c.key_heads, c.head_dim,
+                       request.position, frequencies, stream);
+          native::WriteKv(key, value, cache.key, cache.value, 1,
+                          c.key_heads * c.head_dim, request.position, stream);
+          // Q1 uses the same no-bias AOTriton specialization as ordinary AR.
+          // No request can see a peer's KV or a speculative future key.
+          blas.Attention(query, cache.key, cache.value, output, 1,
+                         request.position + 1, c.query_heads, c.key_heads,
+                         c.head_dim, c.attention_scale, true, request.position,
+                         stream, true);
+        }
+      },
+      observer, prefix, true);
 }
 }  // namespace granite::detail

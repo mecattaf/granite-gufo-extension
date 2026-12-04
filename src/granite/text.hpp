@@ -46,6 +46,13 @@ struct KvView {
   std::size_t capacity = 0;
 };
 
+// One independently owned request advances one token. KV storage must not
+// alias another row's storage; positions may differ across requests.
+struct DecodeRow {
+  std::size_t position = 0;
+  KvView cache;
+};
+
 enum class AdditionPosition { kBeforeLayer, kAfterLayer };
 struct LayerAddition {
   std::size_t layer = 0;
@@ -95,6 +102,13 @@ public:
                      hipStream_t stream,
                      const std::function<void(std::size_t)>& after_layer = {},
                      const TextObserver& observer = {});
+  // Independent single-token decodes share dense projections, but each row
+  // retains its own RoPE position, KV writes and ordinary Q1 attention.
+  // Returns one normalized hidden and vocabulary-logit row per request.
+  TextOutput ForwardBatch(const void* input_embeddings,
+                          std::span<const DecodeRow> requests,
+                          hipStream_t stream,
+                          const TextObserver& observer = {});
   // Shared raw vocabulary projection, used by MTP without logits_divisor.
   const float* Project(const void* normalized_hidden, std::size_t rows,
                        bool target_scaling, hipStream_t stream);

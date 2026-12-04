@@ -35,7 +35,8 @@
     "granite_model_contract_test": {"requires": ["linux", "testing"], "role": "test"},
     "granite_decode_probe": {"requires": ["linux", "testing"], "role": "test"},
     "granite_session_test": {"requires": ["hip", "linux", "testing"], "role": "test"},
-    "granite_runner_probe": {"requires": ["hip", "linux", "testing"], "role": "test"}
+    "granite_runner_probe": {"requires": ["hip", "linux", "testing"], "role": "test"},
+    "granite_batch_runner_probe": {"requires": ["hip", "linux", "testing"], "role": "test"}
   },
   "tests": [
     {"target": "granite_model_contract_test", "ctest": "granite\\.model_contract"},

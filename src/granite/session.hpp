@@ -37,11 +37,13 @@ struct SessionLayout {
 };
 
 class GraniteAdapter;
+struct ExecutionStream;
 
 class GraniteSlot final : public gufo::cache::Slot {
 public:
   GraniteSlot(std::shared_ptr<const SessionLayout> layout,
-              gufo::cache::MutationGuard& guard);
+              gufo::cache::MutationGuard& guard,
+              std::shared_ptr<ExecutionStream> execution);
   ~GraniteSlot() override;
   bool IsValid() const noexcept override { return !restoring && !failed; }
   bool ExecutionComplete() const noexcept override;
@@ -55,6 +57,9 @@ public:
   void RestoreMetadata(std::span<const std::byte> bytes);
 
   std::shared_ptr<const SessionLayout> layout;
+  // Declared before memory so its stream outlives region teardown as well as
+  // the slot's explicit synchronization and mutation-guard release calls.
+  const std::shared_ptr<ExecutionStream> execution;
   std::unique_ptr<gufo::mem::SessionState> memory;
   std::vector<LayerKv> target_kv;
   std::vector<LayerKv> draft_kv;
@@ -63,7 +68,7 @@ public:
   std::size_t prompt_tokens{};
   std::size_t mtp_feed_position{};
   bool logits_ready{};
-  hipStream_t stream{};
+  const hipStream_t stream;
 
 private:
   friend class GraniteAdapter;
@@ -128,6 +133,9 @@ public:
 private:
   std::shared_ptr<const SessionLayout> layout_;
   gufo::cache::Identity identity_;
+  // Every slot in these cache resources observes the same actual execution
+  // stream, including when a dense projection advances several slots.
+  std::shared_ptr<ExecutionStream> execution_;
 };
 
 }  // namespace granite
