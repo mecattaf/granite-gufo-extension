@@ -121,16 +121,16 @@
             "location": "/tmp/gufo-loom-residual-rms-final",
             "revision": ""
           },
-          "digest": "f2262807b4cabea93e82ca6e7801b26d35809d1a5ed6c4c0c8afb9643fc32893",
+          "digest": "88526438a817a5b101b2d87415b60f919f4b118f5f28188750b6dc9fcbc0c820",
           "replace_builtin": false
         }
       ]
     },
     "module": "/tmp/gufo-loom-residual-rms-final-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
-    "module_sha256": "d910a9462ee5e421bc46f4b095e29e708075ba42125fdbabe699702fd4f22607",
+    "module_sha256": "40657d1de007699a5dac2cf04b759b18073793076413dc79997e826fc9ac9f2e",
     "production_source_sha256": {
       "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
-      "src/granite/text_internal.hpp": "e0a36d9e6b3ffb80e2c177dbae467bb527d35635fd20c22062a870c4a6b47e54",
+      "src/granite/text_internal.hpp": "2325ae4f1c1b856d113768d06f2890dbcf90f1b575b68b68a3a74050eb665813",
       "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
       "src/granite/runner.cpp": "9fda4e94b60008d1699c6a6b242c547074fc59a610ab5cfb4dee347013bcd4ca",
       "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
@@ -162,6 +162,6 @@
       "extension.cmake": "c042424efffc795a26036414cd66bd97ad5a7cb8d26a8098c323852159bdb52d",
       "extension.json": "f9aeb88f6a8caca859438afc696005bfa0e3636ea3883daba49cff477939785e"
     },
-    "status": "compiled with final formatted numerical source, cache info hook and framing_suffix; GPU correctness and timing unrun"
+    "status": "compiled with decode-only fusion;24 primitive cases exact bytes; full-model fusion parity pending"
   }
 }

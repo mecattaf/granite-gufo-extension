@@ -1,0 +1,417 @@
+{
+  "scope": "primitive only; CPU source build load active; first tool-streamed run also passed24cases; repeat retained to a standalone artifact",
+  "byte_equal_cases": 24,
+  "raw_file": "/tmp/gufo-loom-rms-primitive-validation.jsonl",
+  "prefill_regression_retained": true,
+  "production_gate": "rows == 1 || canonical_norm",
+  "observations": [
+    {
+      "rows": 1,
+      "width": 2048,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        5.86522,
+        6.30354,
+        6.24843
+      ],
+      "fused_us": [
+        4.56099,
+        4.5646,
+        4.56546
+      ]
+    },
+    {
+      "rows": 1,
+      "width": 2048,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        5.7824,
+        5.79353,
+        5.82849
+      ],
+      "fused_us": [
+        4.58547,
+        4.57317,
+        4.54685
+      ]
+    },
+    {
+      "rows": 2,
+      "width": 2048,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.77749,
+        6.74532,
+        6.76594
+      ],
+      "fused_us": [
+        6.28542,
+        6.26758,
+        6.24274
+      ]
+    },
+    {
+      "rows": 2,
+      "width": 2048,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        5.82558,
+        5.83821,
+        5.81054
+      ],
+      "fused_us": [
+        4.57494,
+        4.57219,
+        4.61267
+      ]
+    },
+    {
+      "rows": 3,
+      "width": 2048,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.77031,
+        6.78535,
+        6.78979
+      ],
+      "fused_us": [
+        6.16891,
+        6.18407,
+        6.32985
+      ]
+    },
+    {
+      "rows": 3,
+      "width": 2048,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        5.99181,
+        5.96556,
+        5.93599
+      ],
+      "fused_us": [
+        4.7889,
+        4.82544,
+        4.81699
+      ]
+    },
+    {
+      "rows": 4,
+      "width": 2048,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        9.36064,
+        8.78078,
+        8.80256
+      ],
+      "fused_us": [
+        9.63766,
+        9.48296,
+        9.7582
+      ]
+    },
+    {
+      "rows": 4,
+      "width": 2048,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.13824,
+        5.83698,
+        5.83111
+      ],
+      "fused_us": [
+        4.91892,
+        4.80642,
+        4.60211
+      ]
+    },
+    {
+      "rows": 17,
+      "width": 2048,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        17.7335,
+        18.2452,
+        18.1978
+      ],
+      "fused_us": [
+        25.1203,
+        24.78,
+        24.5262
+      ]
+    },
+    {
+      "rows": 17,
+      "width": 2048,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.21019,
+        6.48158,
+        6.64027
+      ],
+      "fused_us": [
+        5.03271,
+        5.05824,
+        5.23629
+      ]
+    },
+    {
+      "rows": 1819,
+      "width": 2048,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        148.282,
+        154.109,
+        153.341
+      ],
+      "fused_us": [
+        175.643,
+        175.438,
+        175.178
+      ]
+    },
+    {
+      "rows": 1819,
+      "width": 2048,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        152.207,
+        151.269,
+        149.642
+      ],
+      "fused_us": [
+        139.675,
+        139.351,
+        137.333
+      ]
+    },
+    {
+      "rows": 1,
+      "width": 2560,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.74403,
+        6.66422,
+        6.67853
+      ],
+      "fused_us": [
+        5.57923,
+        5.55979,
+        5.61323
+      ]
+    },
+    {
+      "rows": 1,
+      "width": 2560,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.69066,
+        6.77857,
+        6.93433
+      ],
+      "fused_us": [
+        5.56488,
+        5.46078,
+        5.81574
+      ]
+    },
+    {
+      "rows": 2,
+      "width": 2560,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        8.26075,
+        8.28796,
+        8.30905
+      ],
+      "fused_us": [
+        7.87453,
+        7.91801,
+        8.1827
+      ]
+    },
+    {
+      "rows": 2,
+      "width": 2560,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.95636,
+        6.79767,
+        6.79974
+      ],
+      "fused_us": [
+        5.83995,
+        5.68238,
+        5.6955
+      ]
+    },
+    {
+      "rows": 3,
+      "width": 2560,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        8.13217,
+        7.67318,
+        7.83551
+      ],
+      "fused_us": [
+        7.76826,
+        7.50729,
+        7.60002
+      ]
+    },
+    {
+      "rows": 3,
+      "width": 2560,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.40548,
+        6.23027,
+        6.33457
+      ],
+      "fused_us": [
+        5.23104,
+        5.20383,
+        5.34226
+      ]
+    },
+    {
+      "rows": 4,
+      "width": 2560,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        9.9464,
+        10.2671,
+        10.3201
+      ],
+      "fused_us": [
+        11.6694,
+        11.9245,
+        11.9303
+      ]
+    },
+    {
+      "rows": 4,
+      "width": 2560,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.28832,
+        6.32477,
+        6.314
+      ],
+      "fused_us": [
+        5.26067,
+        5.25164,
+        5.30143
+      ]
+    },
+    {
+      "rows": 17,
+      "width": 2560,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        22.3846,
+        23.142,
+        23.5465
+      ],
+      "fused_us": [
+        30.2811,
+        30.8216,
+        32.1085
+      ]
+    },
+    {
+      "rows": 17,
+      "width": 2560,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        6.92261,
+        7.14666,
+        7.3304
+      ],
+      "fused_us": [
+        5.34688,
+        5.51923,
+        5.74942
+      ]
+    },
+    {
+      "rows": 1819,
+      "width": 2560,
+      "canonical": false,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        211.638,
+        211.226,
+        210.018
+      ],
+      "fused_us": [
+        241.488,
+        237.642,
+        237.813
+      ]
+    },
+    {
+      "rows": 1819,
+      "width": 2560,
+      "canonical": true,
+      "byte_equal": true,
+      "timing_scope": "host launches plus completion; primitive only",
+      "control_us": [
+        209.731,
+        210.422,
+        211.097
+      ],
+      "fused_us": [
+        210.785,
+        208.678,
+        213.433
+      ]
+    }
+  ]
+}

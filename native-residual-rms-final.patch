@@ -119,10 +119,10 @@ index a578d1e..f8995ce 100644
            bool tanh_approximation, hipStream_t stream);
  void SwiGlu(const void* gate, const void* up, void* output, std::size_t count,
 diff --git a/src/granite/text_internal.hpp b/src/granite/text_internal.hpp
-index de46728..2971200 100644
+index de46728..9d34e02 100644
 --- a/src/granite/text_internal.hpp
 +++ b/src/granite/text_internal.hpp
-@@ -136,11 +136,18 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
+@@ -136,11 +136,19 @@ inline void Layer(const TextConfig& c, const LayerWeights& w, void* state,
    blas.Linear(s.attention.data(), w.attention_output.data(), s.branch.data(),
                rows, c.hidden, c.query_heads * c.head_dim, stream);
    observe("attention.out", s.branch.data(), c.hidden);
@@ -131,8 +131,9 @@ index de46728..2971200 100644
 -  observe("mid", state, c.hidden);
 -  native::RmsNorm(state, w.post_norm.data(), s.norm.data(), rows, c.hidden,
 -                  c.epsilon, stream, canonical_norm);
-+  if (observer) {
-+    // Keep the original observation boundary for differential tracing.
++  if (observer || (rows > 1 && !canonical_norm)) {
++    // Wider prefill geometry is faster unfused; preserve the observation
++    // boundary too. Canonical decode rows share the faster fused path.
 +    native::Add(state, s.branch.data(), state, rows * c.hidden,
 +                c.residual_scale, stream);
 +    observe("mid", state, c.hidden);

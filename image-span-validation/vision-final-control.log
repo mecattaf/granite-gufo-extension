@@ -1,0 +1,15 @@
+2026-12-04 10:46:37 [INFO] [gpu] event=queue_budget kind=llm observed=0 budget=8 expected_max=3 cap=2
+2026-12-04 10:46:37 [INFO] [loader] event=load_started kind=text artifact=/var/lib/local-models/granite-vision-5.0-4b-bf16 rss_mib=228 host_available_mib=115533
+2026-12-04 10:46:42 [INFO] [loader] event=load_phase phase=sessions rss_mib=8653 host_available_mib=104686
+[granite cache] schema=component-cache-v1 event=transfer_resources native_streams=2 event_leases=19 allocation=eager restore_engine=sdma
+[granite cache] schema=component-cache-v1 event=row_storage mode=shared_pages
+2026-12-04 10:46:42 [INFO] [cache] schema=component-cache-v1 event=configured sessions=1 snapshot_entries=128 capacity_bytes=0 staging_capacity_bytes=0 automatic_bytes=0 max_bytes=0 disk_capacity_bytes=0 disk_metadata_allowance_bytes=0 slot_pinned_bytes=0 owned_manifest_bytes=0 ram_cache=off disk_backing_bytes=0 borrowable_bytes=0 own_grant_bytes=0
+2026-12-04 10:46:42 [INFO] [loader] event=structured_output_prepared vocabulary_tokens=100352 prepare_ms=63.3 rss_delta_kib=8592 rss_mib=8662 host_available_mib=103807
+2026-12-04 10:46:42 [INFO] [sampling] event=defaults thinking=off temperature=0 top_k=0 top_p=1 min_p=0 min_keep=0 seed=-1 repeat_penalty=1 repeat_last_n=64 frequency_penalty=0 presence_penalty=0
+2026-12-04 10:46:42 [INFO] [loader] event=load_completed kind=text elapsed_ms=5730 monotonic_us=739782405913 model=granite-vision-5.0-4b sessions=1 context_tokens=8192 speculative=off draft_limit=7 disk_cache=off rss_mib=8662 host_available_mib=103807 gpu_device_used_mib=23635 gpu_device_total_mib=131072 state_reserved_mib=800 state_mapped_mib=0 state_pooled_mib=800 state_outstanding_mib=0
+2026-12-04 10:46:42 [INFO] [server] event=listening monotonic_us=739782406294 address=http://127.0.0.1:58425 max_connections=16 max_body_bytes=8388608
+2026-12-04 10:46:42 [INFO] [http] request=r2 event=received method=POST path=/v1/chat/completions body_bytes=136143
+2026-12-04 10:46:42 [INFO] [cache] schema=component-cache-v1 event=acquire reuse=none selected_tokens=0 restored_bytes=0 remapped_bytes=0
+2026-12-04 10:47:01 [INFO] [http] request=r2 event=completed method=POST path=/v1/chat/completions status=200 duration_ms=18858.8 outcome=completed prompt_tokens=848 prefill_tokens=848 generated_tokens=434 finish=stop cache=miss cached_tokens=0 cache_restore_ms=0.0 queue_depth=1 resident_at_admission=1 queue_ms=33.5 shared_prefix_wait_ms=0.0 ttft_ms=1093.6 prefill_tps=800.1 decode_tps=24.4 batch_width=1 plan=serial-c1 draft_accepted=0 draft_proposed=0 draft_rounds=0 cache_schema=component-cache-v1 cache_reuse=none cache_captures=0 cache_captured_capacity_bytes=0 cache_global_ledger_bytes=46561 cache_miss_reason=disabled common_prefix_tokens=0 nearest_checkpoint_tokens=0 rss_mib=8794 host_available_mib=107570
+2026-12-04 10:47:01 [INFO] [server] event=shutdown_requested signal=15
+2026-12-04 10:47:01 [INFO] [cache] schema=component-cache-v1 event=state_lending sheds=0

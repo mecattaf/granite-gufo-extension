@@ -74,7 +74,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-ibm-release",
+        "/tmp/gufo-serving-finish-reason",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -84,7 +84,7 @@
         "--precision",
         "BF16",
         "--manifest",
-        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest.json",
+        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
         "/tmp/gufo-loom-comparison-evidence/controls.json",
         "--endpoint-profile",
@@ -145,7 +145,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-ibm-release",
+        "/tmp/gufo-serving-finish-reason",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -155,7 +155,7 @@
         "--precision",
         "BF16",
         "--manifest",
-        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest.json",
+        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
         "/tmp/gufo-loom-comparison-evidence/controls.json",
         "--endpoint-profile",
@@ -216,7 +216,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-ibm-release",
+        "/tmp/gufo-serving-finish-reason",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -226,7 +226,7 @@
         "--precision",
         "BF16",
         "--manifest",
-        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest.json",
+        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
         "/tmp/gufo-loom-comparison-evidence/controls.json",
         "--endpoint-profile",
@@ -284,7 +284,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-ibm-release",
+        "/tmp/gufo-serving-finish-reason",
         "--base-url",
         "http://127.0.0.1:18991",
         "--model",
@@ -294,7 +294,7 @@
         "--precision",
         "Q4_K_M language + F16 projector",
         "--manifest",
-        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest.json",
+        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
         "/tmp/gufo-loom-comparison-evidence/controls.json",
         "--endpoint-profile",
@@ -336,7 +336,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-ibm-release",
+        "/tmp/gufo-serving-finish-reason",
         "--base-url",
         "http://127.0.0.1:18990",
         "--model",
@@ -346,7 +346,7 @@
         "--precision",
         "Q4_K_M language + F16 projector",
         "--manifest",
-        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest.json",
+        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
         "/tmp/gufo-loom-comparison-evidence/controls.json",
         "--endpoint-profile",
@@ -388,7 +388,7 @@
         "python3",
         "/tmp/gufo-ibm-extensions/tools/benchmark_pages.py",
         "--gufo-checkout",
-        "/tmp/gufo-ibm-release",
+        "/tmp/gufo-serving-finish-reason",
         "--base-url",
         "http://127.0.0.1:18990",
         "--model",
@@ -398,7 +398,7 @@
         "--precision",
         "Q4_K_M language + F16 projector",
         "--manifest",
-        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest.json",
+        "/tmp/gufo-ibm-benchmark-corpus-vision/manifest-matched-eight.json",
         "--fingerprint",
         "/tmp/gufo-loom-comparison-evidence/controls.json",
         "--endpoint-profile",
@@ -426,13 +426,13 @@
       "--",
       "/tmp/gufo-loom-rms-probe-final-build/rms_fusion_probe"
     ],
-    "status": "compiled on final reducer; GPU unrun",
+    "status": "all24cases exact residual/normalized bytes including in-place; primitive-only timing under CPU build load; production fusion now gated to rows1 or canonical decode",
     "binary_sha256": "8c11f85ab7f85b1bde9f36e367fab3f230845585c7beb9074b5c8dcbd0410a99"
   },
   "docling_override": {
     "model_path": "/var/lib/local-models/granite-docling-v2-2b-bf16",
     "request_model": "granite-docling-v2-2b",
-    "manifest": "/tmp/gufo-ibm-benchmark-corpus-docling/manifest.json",
+    "manifest": "/tmp/gufo-ibm-benchmark-corpus-docling/manifest-matched-eight.json",
     "max_tokens": 16384,
     "speculative_modes": [
       "off",
@@ -441,9 +441,13 @@
     "note": "Separate candidates per mode; preserve actual draft/acceptance metadata. Do not mix its full-page rates with Vision crop rates."
   },
   "benchmark_checkout": {
-    "path": "/tmp/gufo-ibm-release",
-    "revision": "ca42c1761cc900cd823961e58d9c02ee9bf86133",
-    "status": "updated shared client validates the exact imported release source SHA256; .git unnecessary"
+    "path": "/tmp/gufo-serving-finish-reason",
+    "base_revision": "a23fa6357d44cdeb99dbb614217fc79e06810fee",
+    "patched_harness_commit": "5ce3ad36be9ed25a3048daf41086cf554790d6ed",
+    "stock_harness_sha256": "afcb069b36fe7e55d06e6496db959c8d7618097389a728b0ef2501c6584cb6f4",
+    "forked_harness_sha256": "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623",
+    "scope": "explicit reviewed finish_reason observation enhancement; never labelled stock",
+    "status": "public source staged on compute; no credentials copied"
   },
   "native_source_integration_fix": "all three controls retain hooks.info=hooks.warn and final tokenizer framing_suffix",
   "native_compiled": {
@@ -569,16 +573,16 @@
               "location": "/tmp/gufo-loom-residual-rms-final",
               "revision": ""
             },
-            "digest": "f2262807b4cabea93e82ca6e7801b26d35809d1a5ed6c4c0c8afb9643fc32893",
+            "digest": "88526438a817a5b101b2d87415b60f919f4b118f5f28188750b6dc9fcbc0c820",
             "replace_builtin": false
           }
         ]
       },
       "module": "/tmp/gufo-loom-residual-rms-final-modules/granite/modules/45b3e8bc829333bec6245c82fd62f2a30278d60684b29daed7d9f60fe35400d9.so",
-      "module_sha256": "d910a9462ee5e421bc46f4b095e29e708075ba42125fdbabe699702fd4f22607",
+      "module_sha256": "40657d1de007699a5dac2cf04b759b18073793076413dc79997e826fc9ac9f2e",
       "production_source_sha256": {
         "src/granite/model_files.hpp": "dc70352be6624586b9e5d48c4f12a179a2f18af44b392cb5a5a31c5c755ebdaf",
-        "src/granite/text_internal.hpp": "e0a36d9e6b3ffb80e2c177dbae467bb527d35635fd20c22062a870c4a6b47e54",
+        "src/granite/text_internal.hpp": "2325ae4f1c1b856d113768d06f2890dbcf90f1b575b68b68a3a74050eb665813",
         "src/granite/model_files.cpp": "83972cc62cea3b616130f585d2b0787b1fb128347beee91689b2953ab8d19dfa",
         "src/granite/runner.cpp": "9fda4e94b60008d1699c6a6b242c547074fc59a610ab5cfb4dee347013bcd4ca",
         "src/granite/tokenizer.hpp": "6913fbd4fe2bc7885e1694661415f73bf63b7b92cb10fbbc41a0afb30db8a9a9",
@@ -610,7 +614,7 @@
         "extension.cmake": "c042424efffc795a26036414cd66bd97ad5a7cb8d26a8098c323852159bdb52d",
         "extension.json": "f9aeb88f6a8caca859438afc696005bfa0e3636ea3883daba49cff477939785e"
       },
-      "status": "compiled with final formatted numerical source, cache info hook and framing_suffix; GPU correctness and timing unrun"
+      "status": "compiled with decode-only fusion;24 primitive cases exact bytes; full-model fusion parity pending"
     }
   },
   "host_memlock_bytes_soft_hard": [
@@ -620,5 +624,24 @@
   "gufo_loom_parameter_mode": "preload selected by native embed because hard memlock 8MiB is below64MiB",
   "vision_max_tokens": 16384,
   "smoke_max_tokens": 4096,
-  "loom_card_max_tokens_semantics": "4096 is the default; explicit request max_tokens/max_completion_tokens replaces it subject to context/pool admission in both SDK0.2 and0.3"
+  "loom_card_max_tokens_semantics": "4096 is the default; explicit request max_tokens/max_completion_tokens replaces it subject to context/pool admission in both SDK0.2 and0.3",
+  "validation": {
+    "image_spans": {
+      "status": "two complete-EOS pairs pass",
+      "cases": [
+        "Docling p5",
+        "Vision chart summary"
+      ],
+      "report": "/tmp/gufo-loom-gpu-validation/report.json",
+      "actual_finish_reason": "stop",
+      "timing_qualified": false
+    },
+    "residual_rms": {
+      "status": "24 exact primitive byte-parity cases pass; full-model gate pending",
+      "production_scope": "rows == 1 || canonical_norm",
+      "prefill_regression_retained": true,
+      "report": "/tmp/gufo-loom-comparison-evidence/rms-primitive-validation.json",
+      "timing_qualified": false
+    }
+  }
 }
