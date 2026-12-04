@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "name": "granite",
+  "version": "0.1.0",
+  "api_version": ">= 0.3.65",
+  "entry": "granite_register",
+  "registration_target": "gufo_granite",
+  "depends": [],
+  "platforms": ["linux"],
+  "providers": [
+    {
+      "id": "granite-docling-v2-2b",
+      "capability": "text_generation",
+      "keys": ["safetensors:granite_docling"],
+      "model_ids": ["granite-docling-v2-2b"],
+      "speculative": ["mtp"],
+      "target": "gufo_granite_hip",
+      "entry": "granite_docling_provider_register",
+      "serving": {"hip": true}
+    },
+    {
+      "id": "granite-vision-5-0-4b",
+      "capability": "text_generation",
+      "keys": ["safetensors:granite4_vision"],
+      "model_ids": ["granite-vision-5.0-4b"],
+      "target": "gufo_granite_hip",
+      "entry": "granite_vision_provider_register",
+      "serving": {"hip": true}
+    }
+  ],
+  "options": [],
+  "targets": {
+    "gufo_granite": {"requires": []},
+    "gufo_granite_hip": {"requires": ["hip", "linux"]}
+  },
+  "packages": [
+    {"pkg_config": "granite-aotriton", "nix": "granite-aotriton"}
+  ],
+  "runtime_libraries": ["libaotriton_v2.so.0.14.50"],
+  "install_data": ["aotriton.images"],
+  "licenses": ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/aotriton-MIT.txt"],
+  "production_paths": {"include": ["src/"], "exclude": []}
+}

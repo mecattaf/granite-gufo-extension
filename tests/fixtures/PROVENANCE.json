@@ -1,0 +1,11 @@
+{
+  "docling_chat_template.jinja": {
+    "source": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/chat_template.jinja",
+    "license": "Apache-2.0"
+  },
+  "vision_chat_template.jinja": {
+    "source": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/chat_template.jinja",
+    "license": "Apache-2.0"
+  },
+  "oracle": "tools/tokenizer_reference.py uses official tokenizers 0.23.1 and Python Jinja2 3.1.6; it does not import the native implementation. JSON fixtures record source file SHA-256. Template-only fixtures contain no claimed token IDs."
+}

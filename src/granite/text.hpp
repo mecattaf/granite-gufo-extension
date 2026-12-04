@@ -1,0 +1,94 @@
+#pragma once
+
+#include <hip/hip_runtime.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "tensor.hpp"
+
+namespace granite {
+
+struct TextConfig {
+  std::size_t hidden = 2048;
+  std::size_t intermediate = 8192;
+  std::size_t layers = 24;
+  std::size_t query_heads = 16;
+  std::size_t key_heads = 4;
+  std::size_t head_dim = 128;
+  std::size_t vocabulary = 133800;
+  float epsilon = 1e-5F;
+  float rope_theta = 10000000.F;
+  float embedding_scale = 12.F;
+  float residual_scale = .22F;
+  float attention_scale = 1.F / 128.F;
+  float logits_divisor = 8.F;
+  std::string tensor_prefix = "model.text_model";
+  // Vision checkpoints omit the tied head; set this to their embedding key.
+  std::string output_head_key = "lm_head.weight";
+};
+
+// Layer cache payloads are BF16 [capacity,key_heads,head_dim], token-major.
+// The caller accounts and owns them, including positions after rollback.
+struct LayerKv {
+  void* key = nullptr;
+  void* value = nullptr;
+};
+struct KvView {
+  std::span<const LayerKv> layers;
+  std::size_t capacity = 0;
+};
+
+enum class AdditionPosition { kBeforeLayer, kAfterLayer };
+struct LayerAddition {
+  std::size_t layer = 0;
+  AdditionPosition position = AdditionPosition::kAfterLayer;
+  // BF16 [rows,hidden]; null means no addition. Parent scatters image rows
+  // into zero-filled text-aligned arrays before invoking Forward.
+  const void* values = nullptr;
+};
+
+struct TextOutput {
+  // Borrowed device spans, valid until the decoder's next operation.
+  const void* unnormalized_hidden = nullptr;  // [rows,hidden], BF16
+  const void* normalized_hidden = nullptr;    // [rows,hidden], BF16
+  const float* logits = nullptr;             // [logit_rows,vocabulary]
+  std::size_t rows = 0;
+  std::size_t logit_rows = 0;
+};
+
+class TextDecoder {
+public:
+  TextDecoder(TensorLookup tensors, TextConfig config);
+  ~TextDecoder();
+  TextDecoder(const TextDecoder&) = delete;
+  TextDecoder& operator=(const TextDecoder&) = delete;
+  const TextConfig& config() const noexcept;
+  std::size_t ResidentBytes() const noexcept;
+  std::size_t ScratchBytes() const noexcept;
+  // Raw embedding gather used by MTP; scale=false omits embedding_scale.
+  const void* Embed(const std::uint32_t* device_tokens, std::size_t rows,
+                    bool scale, hipStream_t stream);
+  // inputs are unscaled BF16 embeddings (vision replacements already made).
+  // Every row's logits is optional; the usual prefill requests only the last.
+  TextOutput Forward(const void* input_embeddings, std::size_t rows,
+                     std::size_t start_position, KvView cache,
+                     std::span<const LayerAddition> additions,
+                     bool all_logits, hipStream_t stream,
+                     const std::function<void(std::size_t)>& after_layer = {});
+  // Shared raw vocabulary projection, used by MTP without logits_divisor.
+  const float* Project(const void* normalized_hidden, std::size_t rows,
+                       bool target_scaling, hipStream_t stream);
+
+private:
+  friend class MtpDecoder;
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+}  // namespace granite

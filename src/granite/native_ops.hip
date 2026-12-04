@@ -1,0 +1,442 @@
+#include "native_ops.hpp"
+
+#include <aotriton/flash.h>
+#include <hipblaslt/hipblaslt.h>
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <map>
+#include <tuple>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace granite::native {
+namespace {
+constexpr unsigned kThreads = 256;
+constexpr unsigned kWave = 32;
+using Bf16 = std::uint16_t;
+
+__device__ float Read(Bf16 value) {
+  return __uint_as_float(static_cast<unsigned>(value) << 16);
+}
+__device__ Bf16 Round(float value) {
+  const unsigned bits = __float_as_uint(value);
+  if ((bits & 0x7fffffffU) > 0x7f800000U)
+    return static_cast<Bf16>((bits >> 16) | 0x40U);
+  return static_cast<Bf16>((bits + 0x7fffU + ((bits >> 16) & 1U)) >> 16);
+}
+__device__ float Rounded(float value) { return Read(Round(value)); }
+
+__device__ float Reduce(float value, float* shared, bool maximum = false) {
+  for (unsigned offset = kWave / 2; offset; offset /= 2) {
+    const float other = __shfl_xor(value, offset, kWave);
+    value = maximum ? fmaxf(value, other) : value + other;
+  }
+  __syncthreads();
+  if (threadIdx.x % kWave == 0)
+    shared[threadIdx.x / kWave] = value;
+  __syncthreads();
+  float result = maximum ? -INFINITY : 0.F;
+  for (unsigned i = 0; i < blockDim.x / kWave; ++i)
+    result = maximum ? fmaxf(result, shared[i]) : result + shared[i];
+  return result;
+}
+
+__global__ void ConvertKernel(const float* input, Bf16* output,
+                              std::size_t count) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < count)
+    output[i] = Round(input[i]);
+}
+__global__ void ConvertKernel(const Bf16* input, float* output,
+                              std::size_t count) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < count)
+    output[i] = Read(input[i]);
+}
+__global__ void ScaleKernel(const Bf16* input, Bf16* output,
+                            std::size_t count, float scale) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < count)
+    output[i] = Round(Read(input[i]) * scale);
+}
+__global__ void AddKernel(const Bf16* left, const Bf16* right, Bf16* output,
+                          std::size_t count, float scale) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < count)
+    output[i] = Round(Read(left[i]) + Rounded(Read(right[i]) * scale));
+}
+__global__ void BiasKernel(Bf16* values, const Bf16* bias,
+                           std::size_t count, std::size_t width) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < count)
+    values[i] = Round(Read(values[i]) + Read(bias[i % width]));
+}
+__global__ void NormKernel(const Bf16* input, const Bf16* weight,
+                           const Bf16* bias, Bf16* output, std::size_t width,
+                           float epsilon, bool rms) {
+  __shared__ float shared[kThreads / kWave];
+  const std::size_t offset = std::size_t(blockIdx.x) * width;
+  float sum = 0.F;
+  for (std::size_t i = threadIdx.x; i < width; i += blockDim.x)
+    sum += Read(input[offset + i]);
+  const float mean = rms ? 0.F : Reduce(sum, shared) / float(width);
+  float squares = 0.F;
+  for (std::size_t i = threadIdx.x; i < width; i += blockDim.x) {
+    const float centered = Read(input[offset + i]) - mean;
+    squares = fmaf(centered, centered, squares);
+  }
+  const float inverse = rsqrtf(Reduce(squares, shared) / float(width) + epsilon);
+  for (std::size_t i = threadIdx.x; i < width; i += blockDim.x) {
+    float normalized = (Read(input[offset + i]) - mean) * inverse;
+    if (rms)
+      normalized = Rounded(normalized);
+    const float value = normalized * Read(weight[i]);
+    output[offset + i] = Round(bias ? value + Read(bias[i]) : value);
+  }
+}
+__global__ void GeluKernel(const Bf16* input, Bf16* output,
+                           std::size_t count, bool approximation) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i >= count)
+    return;
+  const float x = Read(input[i]);
+  const float value = approximation
+                          ? .5F * x *
+                                (1.F + tanhf(.7978845608028654F *
+                                              (x + .044715F * x * x * x)))
+                          : .5F * x * (1.F + erff(x * .7071067811865475F));
+  output[i] = Round(value);
+}
+__global__ void SwiGluKernel(const Bf16* gate, const Bf16* up, Bf16* output,
+                             std::size_t count) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < count) {
+    const float x = Read(gate[i]);
+    output[i] = Round(Rounded(x / (1.F + expf(-x))) * Read(up[i]));
+  }
+}
+__global__ void EmbeddingKernel(const Bf16* table, const std::uint32_t* tokens,
+                                Bf16* output, std::size_t width, float scale) {
+  const std::size_t row = blockIdx.x;
+  for (std::size_t i = threadIdx.x; i < width; i += blockDim.x)
+    output[row * width + i] =
+        Round(Read(table[std::size_t(tokens[row]) * width + i]) * scale);
+}
+__global__ void RopeKernel(Bf16* query, Bf16* key, std::size_t query_heads,
+                           std::size_t key_heads, std::size_t dimension,
+                           std::size_t start, const float* inverse_frequencies) {
+  const std::size_t row = blockIdx.x;
+  const std::size_t head = blockIdx.y;
+  const std::size_t i = threadIdx.x;
+  if (i >= dimension / 2)
+    return;
+  const float angle = float(start + row) * inverse_frequencies[i];
+  const float cosine = Rounded(cosf(angle));
+  const float sine = Rounded(sinf(angle));
+  Bf16* values = head < query_heads
+                     ? query + (row * query_heads + head) * dimension
+                     : key + (row * key_heads + head - query_heads) * dimension;
+  const float x = Read(values[i]);
+  const float y = Read(values[i + dimension / 2]);
+  values[i] = Round(Rounded(x * cosine) + Rounded(-y * sine));
+  values[i + dimension / 2] = Round(Rounded(y * cosine) + Rounded(x * sine));
+}
+__global__ void ArgmaxKernel(const float* logits, std::uint32_t* output,
+                             std::size_t vocabulary) {
+  __shared__ float maxima[kThreads];
+  __shared__ std::uint32_t indices[kThreads];
+  const float* row = logits + std::size_t(blockIdx.x) * vocabulary;
+  float best = -INFINITY;
+  std::uint32_t index = UINT32_MAX;
+  for (std::size_t i = threadIdx.x; i < vocabulary; i += blockDim.x) {
+    const float value = row[i];
+    if (isfinite(value) && (value > best || (value == best && i < index))) {
+      best = value;
+      index = static_cast<std::uint32_t>(i);
+    }
+  }
+  maxima[threadIdx.x] = best;
+  indices[threadIdx.x] = index;
+  __syncthreads();
+  for (unsigned width = blockDim.x / 2; width; width /= 2) {
+    if (threadIdx.x < width) {
+      const auto other = threadIdx.x + width;
+      if (maxima[other] > maxima[threadIdx.x] ||
+          (maxima[other] == maxima[threadIdx.x] && indices[other] < indices[threadIdx.x])) {
+        maxima[threadIdx.x] = maxima[other];
+        indices[threadIdx.x] = indices[other];
+      }
+    }
+    __syncthreads();
+  }
+  if (threadIdx.x == 0)
+    output[blockIdx.x] = indices[0];
+}
+
+__global__ void CausalBiasKernel(Bf16* bias, std::size_t rows,
+                                 std::size_t keys, std::size_t stride,
+                                 std::size_t start) {
+  const auto i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < rows * stride) {
+    const auto row = i / stride;
+    const auto column = i % stride;
+    bias[i] = column < keys && column <= start + row ? Round(0.F) : Round(-INFINITY);
+  }
+}
+
+unsigned Blocks(std::size_t count) {
+  if (count > std::size_t(std::numeric_limits<unsigned>::max()) * kThreads)
+    throw std::overflow_error("HIP operation exceeds launch grid");
+  return static_cast<unsigned>((count + kThreads - 1) / kThreads);
+}
+int Int(std::size_t size) {
+  if (size > std::size_t(std::numeric_limits<int>::max()))
+    throw std::overflow_error("rocBLAS dimension exceeds int");
+  return static_cast<int>(size);
+}
+void LtCheck(hipblasStatus_t status, const char* operation) {
+  if (status != HIPBLAS_STATUS_SUCCESS)
+    throw std::runtime_error(std::string(operation) + ": hipBLASLt status " +
+                             std::to_string(int(status)));
+}
+}  // namespace
+
+void Check(hipError_t result, const char* operation) {
+  if (result != hipSuccess)
+    throw std::runtime_error(std::string(operation) + ": " + hipGetErrorString(result));
+}
+DeviceBuffer::DeviceBuffer(std::size_t bytes) { Resize(bytes); }
+DeviceBuffer::~DeviceBuffer() {
+  if (data_)
+    (void)hipFree(data_);
+}
+DeviceBuffer::DeviceBuffer(DeviceBuffer&& other) noexcept
+    : data_(std::exchange(other.data_, nullptr)), bytes_(std::exchange(other.bytes_, 0)) {}
+DeviceBuffer& DeviceBuffer::operator=(DeviceBuffer&& other) noexcept {
+  if (this != &other) {
+    if (data_)
+      (void)hipFree(data_);
+    data_ = std::exchange(other.data_, nullptr);
+    bytes_ = std::exchange(other.bytes_, 0);
+  }
+  return *this;
+}
+void DeviceBuffer::Resize(std::size_t bytes) {
+  if (bytes <= bytes_)
+    return;
+  void* replacement = nullptr;
+  Check(hipMalloc(&replacement, bytes), "allocate Granite device buffer");
+  if (data_)
+    Check(hipFree(data_), "release Granite device buffer");
+  data_ = replacement;
+  bytes_ = bytes;
+}
+void DeviceBuffer::Upload(std::span<const std::byte> bytes) {
+  Resize(bytes.size());
+  Check(hipMemcpy(data_, bytes.data(), bytes.size(), hipMemcpyHostToDevice), "upload Granite tensor");
+}
+void FloatToBf16(const float* input, void* output, std::size_t count, hipStream_t stream) {
+  if (count)
+    ConvertKernel<<<Blocks(count), kThreads, 0, stream>>>(input, static_cast<Bf16*>(output), count);
+}
+void Bf16ToFloat(const void* input, float* output, std::size_t count, hipStream_t stream) {
+  if (count)
+    ConvertKernel<<<Blocks(count), kThreads, 0, stream>>>(static_cast<const Bf16*>(input), output, count);
+}
+void Scale(const void* input, void* output, std::size_t count, float scale, hipStream_t stream) {
+  if (count)
+    ScaleKernel<<<Blocks(count), kThreads, 0, stream>>>(static_cast<const Bf16*>(input), static_cast<Bf16*>(output), count, scale);
+}
+void Add(const void* left, const void* right, void* output, std::size_t count, float scale, hipStream_t stream) {
+  if (count)
+    AddKernel<<<Blocks(count), kThreads, 0, stream>>>(static_cast<const Bf16*>(left), static_cast<const Bf16*>(right), static_cast<Bf16*>(output), count, scale);
+}
+void Bias(void* values, const void* bias, std::size_t rows, std::size_t width, hipStream_t stream) {
+  if (rows && width)
+    BiasKernel<<<Blocks(rows * width), kThreads, 0, stream>>>(static_cast<Bf16*>(values), static_cast<const Bf16*>(bias), rows * width, width);
+}
+void LayerNorm(const void* input, const void* weight, const void* bias, void* output, std::size_t rows, std::size_t width, float epsilon, hipStream_t stream) {
+  if (rows)
+    NormKernel<<<Int(rows), kThreads, 0, stream>>>(static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight), static_cast<const Bf16*>(bias), static_cast<Bf16*>(output), width, epsilon, false);
+}
+void RmsNorm(const void* input, const void* weight, void* output, std::size_t rows, std::size_t width, float epsilon, hipStream_t stream) {
+  if (rows)
+    NormKernel<<<Int(rows), kThreads, 0, stream>>>(static_cast<const Bf16*>(input), static_cast<const Bf16*>(weight), nullptr, static_cast<Bf16*>(output), width, epsilon, true);
+}
+void Gelu(const void* input, void* output, std::size_t count, bool approximation, hipStream_t stream) {
+  if (count)
+    GeluKernel<<<Blocks(count), kThreads, 0, stream>>>(static_cast<const Bf16*>(input), static_cast<Bf16*>(output), count, approximation);
+}
+void SwiGlu(const void* gate, const void* up, void* output, std::size_t count, hipStream_t stream) {
+  if (count)
+    SwiGluKernel<<<Blocks(count), kThreads, 0, stream>>>(static_cast<const Bf16*>(gate), static_cast<const Bf16*>(up), static_cast<Bf16*>(output), count);
+}
+void Embedding(const void* table, const std::uint32_t* tokens, void* output, std::size_t rows, std::size_t width, float scale, hipStream_t stream) {
+  if (rows)
+    EmbeddingKernel<<<Int(rows), kThreads, 0, stream>>>(static_cast<const Bf16*>(table), tokens, static_cast<Bf16*>(output), width, scale);
+}
+DeviceBuffer RopeFrequencies(std::size_t dimension, float theta) {
+  if (!dimension || dimension % 2 || !std::isfinite(theta) || theta <= 0.F)
+    throw std::invalid_argument("invalid Granite rotary frequency configuration");
+  // The pinned teacher constructs inv_freq on the CPU before transferring
+  // its nonpersistent buffer. GPU powf has a different approximation. Keep
+  // the float positive-power and reciprocal boundaries of that CPU formula.
+  std::vector<float> frequencies(dimension / 2);
+  for (std::size_t i = 0; i < frequencies.size(); ++i)
+    frequencies[i] = 1.F / std::pow(theta, 2.F * float(i) / float(dimension));
+  DeviceBuffer result;
+  result.Upload(std::as_bytes(std::span(frequencies)));
+  return result;
+}
+void Rope(void* query, void* key, std::size_t rows, std::size_t query_heads, std::size_t key_heads, std::size_t dimension, std::size_t start, const float* frequencies, hipStream_t stream) {
+  if (dimension > 512 || dimension % 2)
+    throw std::invalid_argument("Granite RoPE requires even head width <=512");
+  if (rows)
+    RopeKernel<<<dim3(Int(rows), Int(query_heads + key_heads)), kThreads, 0, stream>>>(static_cast<Bf16*>(query), static_cast<Bf16*>(key), query_heads, key_heads, dimension, start, frequencies);
+}
+void WriteKv(const void* keys, const void* values, void* cache_keys, void* cache_values, std::size_t rows, std::size_t width, std::size_t start, hipStream_t stream) {
+  Check(hipMemcpyAsync(static_cast<Bf16*>(cache_keys) + start * width, keys, rows * width * 2, hipMemcpyDeviceToDevice, stream), "append Granite keys");
+  Check(hipMemcpyAsync(static_cast<Bf16*>(cache_values) + start * width, values, rows * width * 2, hipMemcpyDeviceToDevice, stream), "append Granite values");
+}
+void Argmax(const float* logits, std::uint32_t* tokens, std::size_t rows, std::size_t vocabulary, hipStream_t stream) {
+  if (rows)
+    ArgmaxKernel<<<Int(rows), kThreads, 0, stream>>>(logits, tokens, vocabulary);
+}
+
+struct Blas::Impl {
+  struct Plan {
+    hipblasLtMatmulDesc_t operation = nullptr;
+    hipblasLtMatrixLayout_t weight = nullptr, input = nullptr, output = nullptr;
+    hipblasLtMatmulAlgo_t algorithm{};
+    ~Plan() {
+      if (operation) (void)hipblasLtMatmulDescDestroy(operation);
+      if (weight) (void)hipblasLtMatrixLayoutDestroy(weight);
+      if (input) (void)hipblasLtMatrixLayoutDestroy(input);
+      if (output) (void)hipblasLtMatrixLayoutDestroy(output);
+    }
+  };
+  hipblasLtHandle_t handle = nullptr;
+  // Match the exact pinned Torch ROCm BLASLt preference, whose default is
+  // 80 MiB (CublasHandlePool.cpp at its recorded a8ec1f47 revision).
+  static constexpr std::size_t kWorkspace = 80ULL << 20;
+  DeviceBuffer workspace{kWorkspace}, bias;
+  std::map<std::tuple<std::size_t, std::size_t, std::size_t, bool>,
+           std::unique_ptr<Plan>> plans;
+  Impl() { LtCheck(hipblasLtCreate(&handle), "create Granite hipBLASLt handle"); }
+  ~Impl() {
+    plans.clear();
+    if (handle) (void)hipblasLtDestroy(handle);
+  }
+  Plan& Resolve(std::size_t rows, std::size_t out, std::size_t in, bool with_bias) {
+    const auto key = std::make_tuple(rows, out, in, with_bias);
+    if (auto found = plans.find(key); found != plans.end())
+      return *found->second;
+    auto plan = std::make_unique<Plan>();
+    LtCheck(hipblasLtMatmulDescCreate(&plan->operation, HIPBLAS_COMPUTE_32F, HIP_R_32F), "create Granite matmul descriptor");
+    const hipblasOperation_t transposed = HIPBLAS_OP_T, ordinary = HIPBLAS_OP_N;
+    LtCheck(hipblasLtMatmulDescSetAttribute(plan->operation, HIPBLASLT_MATMUL_DESC_TRANSA, &transposed, sizeof(transposed)), "set Granite weight transpose");
+    LtCheck(hipblasLtMatmulDescSetAttribute(plan->operation, HIPBLASLT_MATMUL_DESC_TRANSB, &ordinary, sizeof(ordinary)), "set Granite input layout");
+    if (with_bias) {
+      const hipblasLtEpilogue_t epilogue = HIPBLASLT_EPILOGUE_BIAS;
+      LtCheck(hipblasLtMatmulDescSetAttribute(plan->operation, HIPBLASLT_MATMUL_DESC_EPILOGUE, &epilogue, sizeof(epilogue)), "set Granite fused bias");
+    }
+    LtCheck(hipblasLtMatrixLayoutCreate(&plan->weight, HIP_R_16BF, in, out, Int(in)), "create Granite weight layout");
+    LtCheck(hipblasLtMatrixLayoutCreate(&plan->input, HIP_R_16BF, in, rows, Int(in)), "create Granite input layout");
+    LtCheck(hipblasLtMatrixLayoutCreate(&plan->output, HIP_R_16BF, out, rows, Int(out)), "create Granite output layout");
+    hipblasLtMatmulPreference_t preference = nullptr;
+    LtCheck(hipblasLtMatmulPreferenceCreate(&preference), "create Granite matmul preference");
+    const auto status = hipblasLtMatmulPreferenceSetAttribute(preference, HIPBLASLT_MATMUL_PREF_MAX_WORKSPACE_BYTES, &kWorkspace, sizeof(kWorkspace));
+    if (status != HIPBLAS_STATUS_SUCCESS) {
+      (void)hipblasLtMatmulPreferenceDestroy(preference);
+      LtCheck(status, "set Granite matmul workspace");
+    }
+    hipblasLtMatmulHeuristicResult_t result{};
+    int returned = 0;
+    const auto heuristic = hipblasLtMatmulAlgoGetHeuristic(handle, plan->operation, plan->weight, plan->input,
+                                                          plan->output, plan->output, preference, 1, &result, &returned);
+    (void)hipblasLtMatmulPreferenceDestroy(preference);
+    LtCheck(heuristic, "select Granite matmul algorithm");
+    if (returned != 1 || result.state != HIPBLAS_STATUS_SUCCESS)
+      throw std::runtime_error("hipBLASLt has no released Granite BF16 algorithm for this shape");
+    plan->algorithm = result.algo;
+    auto [iterator, inserted] = plans.emplace(key, std::move(plan));
+    (void)inserted;
+    return *iterator->second;
+  }
+  void Linear(const void* input, const void* weight, const void* bias_pointer,
+               void* output, std::size_t rows, std::size_t out,
+               std::size_t in, hipStream_t stream) {
+    if (!rows || !out || !in)
+      throw std::invalid_argument("Granite Linear received empty matrix");
+    auto& plan = Resolve(rows, out, in, bias_pointer != nullptr);
+    if (bias_pointer)
+      LtCheck(hipblasLtMatmulDescSetAttribute(plan.operation, HIPBLASLT_MATMUL_DESC_BIAS_POINTER, &bias_pointer, sizeof(bias_pointer)), "bind Granite affine bias");
+    constexpr float alpha = 1.F, beta = 0.F;
+    LtCheck(hipblasLtMatmul(handle, plan.operation, &alpha, weight, plan.weight,
+                           input, plan.input, &beta, output, plan.output,
+                           output, plan.output, &plan.algorithm,
+                           workspace.data(), workspace.size(), stream), "Granite native BF16 affine");
+  }
+};
+Blas::Blas() : impl_(std::make_unique<Impl>()) {}
+Blas::~Blas() = default;
+std::size_t Blas::ScratchBytes() const noexcept {
+  return impl_->workspace.size() + impl_->bias.size();
+}
+void Blas::Linear(const void* input, const void* weight, void* output,
+                   std::size_t rows, std::size_t out, std::size_t in,
+                   hipStream_t stream) {
+  impl_->Linear(input, weight, nullptr, output, rows, out, in, stream);
+}
+void Blas::LinearBias(const void* input, const void* weight, const void* bias,
+                       void* output, std::size_t rows, std::size_t out,
+                       std::size_t in, hipStream_t stream) {
+  impl_->Linear(input, weight, bias, output, rows, out, in, stream);
+}
+void Blas::Attention(const void* query, const void* key, const void* value, void* output,
+                     std::size_t queries, std::size_t keys, std::size_t heads,
+                     std::size_t key_heads, std::size_t dimension, float scale,
+                     bool causal, std::size_t start, hipStream_t stream) {
+  if (!queries || !keys || !key_heads || !heads || heads % key_heads || !dimension)
+    throw std::invalid_argument("invalid Granite attention geometry");
+  using namespace aotriton;
+  using namespace aotriton::v3::flash;
+  const auto view = [](const void* data, std::size_t rows, std::size_t count, std::size_t width) {
+    return T4(reinterpret_cast<intptr_t>(data), {1, count, rows, width},
+              {rows * count * width, width, count * width, 1}, DType::kBFloat16);
+  };
+  attn_fwd_params parameters;
+  parameters.Q = view(query, queries, heads, dimension);
+  parameters.K = view(key, keys, key_heads, dimension);
+  parameters.V = view(value, keys, key_heads, dimension);
+  parameters.Out = view(output, queries, heads, dimension);
+  parameters.Sm_scale = scale;
+  parameters.L = T2::get_null_tensor(DType::kFloat32);
+  parameters.Max_seqlen_q = Int(queries);
+  parameters.Max_seqlen_k = Int(keys);
+  parameters.dropout_p = 0.F;
+  // The no-dropout API uses CPU scalar placeholders, as the pinned teacher
+  // does. It never advances an RNG or allocates per-sequence RNG state.
+  static const std::int64_t zero = 0;
+  parameters.philox_seed_ptr = T0(reinterpret_cast<intptr_t>(&zero), DType::kInt64);
+  parameters.philox_offset1 = T0(reinterpret_cast<intptr_t>(&zero), DType::kInt64);
+  parameters.philox_offset2 = 0;
+  parameters.philox_seed_output = T0::get_null_tensor(DType::kUInt64);
+  parameters.philox_offset_output = T0::get_null_tensor(DType::kUInt64);
+  parameters.encoded_softmax = T4::get_null_tensor(DType::kBFloat16);
+  parameters.persistent_atomic_counter = T0::get_null_tensor(DType::kInt32);
+  parameters.causal_type = CausalType::None;
+  if (causal) {
+    const std::size_t stride = ((keys + 7) / 8) * 8;
+    impl_->bias.Resize(queries * stride * 2);
+    CausalBiasKernel<<<Blocks(queries * stride), kThreads, 0, stream>>>(static_cast<Bf16*>(impl_->bias.data()), queries, keys, stride, start);
+    parameters.B = T4(reinterpret_cast<intptr_t>(impl_->bias.data()), {1, heads, queries, keys},
+                       {0, 0, stride, 1}, DType::kBFloat16);
+  }
+  Check(attn_fwd(parameters, attn_fwd_params::kVersion, Stream(stream)), "Granite native AOTriton attention");
+}
+}  // namespace granite::native

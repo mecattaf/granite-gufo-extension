@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.27)
+set(GRANITE_SDK "/nix/store/vg6c4qn1x998fsi7hp372a2ji6g0gkg2-gufo-0.39.0-sdk/lib/gufo/sdk" CACHE PATH "Exact installed Gufo SDK")
+include("${GRANITE_SDK}/profile.cmake")
+set(CMAKE_HIP_FLAGS "${CMAKE_HIP_FLAGS} --rocm-path=${CMAKE_HIP_COMPILER_ROCM_ROOT} --rocm-device-lib-path=${GUFO_SDK_HIP_DEVICE_LIB_PATH}")
+project(granite_native_probe LANGUAGES CXX HIP)
+find_package(hip REQUIRED CONFIG)
+find_package(rocblas REQUIRED CONFIG)
+find_package(hipblaslt REQUIRED CONFIG)
+set(GRANITE_AOTRITON_ROOT "/nix/store/za46jcbbjib4n8mcjq0bxqfjvhwlv1xw-python3.13-therock-python-wheels-gfx1151-10.1.0/lib/python3.13/site-packages/torch" CACHE PATH "Pinned native AOTriton package")
+find_library(GRANITE_AOTRITON_LIBRARY aotriton_v2 REQUIRED PATHS "${GRANITE_AOTRITON_ROOT}/lib" NO_DEFAULT_PATH)
+add_library(granite_native STATIC
+  ../../src/granite/native_ops.hip
+  ../../src/granite/text.hip
+  ../../src/granite/mtp.hip)
+target_compile_features(granite_native PUBLIC cxx_std_20)
+set_target_properties(granite_native PROPERTIES HIP_STANDARD 20 HIP_STANDARD_REQUIRED YES)
+target_include_directories(granite_native PUBLIC ../../src "${GRANITE_SDK}/include" PRIVATE "${GRANITE_AOTRITON_ROOT}/include")
+target_link_libraries(granite_native PUBLIC hip::host roc::hipblaslt "${GRANITE_AOTRITON_LIBRARY}")
+add_executable(native_ops_probe ../native_ops_probe.cpp)
+target_link_libraries(native_ops_probe PRIVATE granite_native)
+add_executable(text_probe ../text_probe.cpp)
+target_link_libraries(text_probe PRIVATE granite_native)
