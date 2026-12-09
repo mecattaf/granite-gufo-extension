@@ -83,6 +83,9 @@ environment and default arithmetic flags, then build the explicit
 Set `PKG_CONFIG_LIBDIR` to the `lib/pkgconfig` directory of the flake's
 `dependencies` output: configure requires all three declared modules,
 including `granite-rust-toolchain`, which alone supplies Cargo and rustc.
+Prepare the locked crates first, as in the
+[README](../README.md#install-into-an-existing-gufo); configure checks for
+them unless a Cargo source replacement is configured.
 Stage the source on `strix-coordinator` first. Do not build on the NAS. Before
 a Nix build,
 check that `/nix` on the build host has at least 25 GB free. The plan uses one
