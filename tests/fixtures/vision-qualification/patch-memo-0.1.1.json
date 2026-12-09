@@ -1,0 +1,290 @@
+{
+ "schema": "granite.patch-convolution-memo.v1",
+ "pass": true,
+ "granite_revision": "215e968824219f94880fd04fde0e5efbab00e03b",
+ "release": "0.1.1",
+ "date": "2026-12-09",
+ "host": "strix-coordinator gfx1151",
+ "gufo": {
+  "version": "0.40.0",
+  "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+ },
+ "granite_miopen": "/nix/store/j53k3myg0s3kx5lql5vv54hpwhg0rznc-granite-miopen-source-3.6.1",
+ "granite_aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "test_binaries": "Gufo 0.40.0 in-tree BUILD_TESTING=ON build (gpu-test preset) of 215e968, run in Gufo's devShell",
+ "scope": "One process, one Vision runner and PatchConvolution: whole-prompt preparation of 2, 11, 2 and 7 tiles (serial group), then 2, 11, 2, 7 again (batched group, physical width 4), complete greedy generation; MIOPEN_ENABLE_LOGGING=1 MIOPEN_LOG_LEVEL=5 to count Find calls",
+ "checks": {
+  "probe_status_pass": true,
+  "find_once_per_tile_count": true,
+  "forward_sequence_2_11_2_7_2_11_2_7": true,
+  "two_tile_runs_identical_serial": true,
+  "two_tile_runs_identical_batched": true,
+  "two_tile_inputs_identical": true,
+  "all_cases_teacher_match": true,
+  "all_cases_serial_equals_batched": true,
+  "chart_2t_equals_single_image_process": true,
+  "chart_11t_equals_single_image_process": true,
+  "ibm_chart_csv_teacher_bound_by_generation_json": true,
+  "no_invoker_error_in_log": true,
+  "no_miopen_path_under_home": true
+ },
+ "probe_sha256": "846eec2bdb99821e17e5906a1bbe1c69ea2dd636a4e7cc30109881c58259f32f",
+ "find_calls_by_tiles": [
+  2,
+  11,
+  7
+ ],
+ "forward_calls_by_tiles": [
+  2,
+  11,
+  2,
+  7,
+  2,
+  11,
+  2,
+  7
+ ],
+ "miopen_log_counts": {
+  "Find-db regenerating": 3,
+  "KernDb] database not present": 12,
+  "Perf Db: record not found": 3
+ },
+ "new_inputs": {
+  "chart-2t": {
+   "sha256": "19bb19acf9699f4b202b67a95a9d17e2caa4640cc0ff6e49c1afb50272f120bf",
+   "size": [
+    384,
+    203
+   ],
+   "tiles": 2
+  },
+  "chart-11t": {
+   "sha256": "13df97987f291f36f1ecf95fd7d3dd768f19d8b80489b89d23d92f6915970043",
+   "size": [
+    1920,
+    768
+   ],
+   "tiles": 11
+  }
+ },
+ "new_inputs_derivation": "ibm-example-chart-csv.png (sha256 7be3d669...) resized with Pillow LANCZOS to 384x203 (2 tiles) and to 1456x768 centred on a white 1920x768 canvas (11 tiles)",
+ "new_teacher_captures": {
+  "chart-2t": {
+   "input_count": 323,
+   "generated_count": 63,
+   "generated_ids_sha256_le_u32": "c6964104e823da622652b9da257928f2b710847ff16d586f285d2d7f6cf02291",
+   "finish": "eos",
+   "pixel_values_shape": [
+    1,
+    2,
+    3,
+    384,
+    384
+   ],
+   "versions": {
+    "python": "3.13.14",
+    "transformers": "5.23.0",
+    "tokenizers": "0.23.1",
+    "torch": "2.13.0+rocm10.1.0",
+    "hip": "7.16.26385",
+    "pillow": "12.3.0",
+    "numpy": "2.5.1"
+   },
+   "settings": {
+    "batch": 1,
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "attention": "sdpa",
+    "greedy": true,
+    "use_mtp": false,
+    "max_new_tokens": 16384
+   },
+   "reference_sha256": "ce7ccb2a8ea1c9c8105d5658452afdc0d34c4adc40fd633aac9f88463e6112d8"
+  },
+  "chart-11t": {
+   "input_count": 1709,
+   "generated_count": 63,
+   "generated_ids_sha256_le_u32": "c6964104e823da622652b9da257928f2b710847ff16d586f285d2d7f6cf02291",
+   "finish": "eos",
+   "pixel_values_shape": [
+    1,
+    11,
+    3,
+    384,
+    384
+   ],
+   "versions": {
+    "python": "3.13.14",
+    "transformers": "5.23.0",
+    "tokenizers": "0.23.1",
+    "torch": "2.13.0+rocm10.1.0",
+    "hip": "7.16.26385",
+    "pillow": "12.3.0",
+    "numpy": "2.5.1"
+   },
+   "settings": {
+    "batch": 1,
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "attention": "sdpa",
+    "greedy": true,
+    "use_mtp": false,
+    "max_new_tokens": 16384
+   },
+   "reference_sha256": "34133be551e53342b8144fdf1c1947260467932eed862fff1fca0cdca83d4f1c"
+  }
+ },
+ "cases": [
+  {
+   "id": "chart-2t-first",
+   "serial_finish": "eos",
+   "batched_finish": "eos",
+   "serial_match": true,
+   "batched_steps": 62,
+   "physical_width_steps": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 62,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "serial_width_steps": {
+    "1": 62,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "teacher_match": true,
+   "teacher_prefix_match": true,
+   "generated_count": 63,
+   "input_count": 323,
+   "generated_ids_sha256_le_u32": "c6964104e823da622652b9da257928f2b710847ff16d586f285d2d7f6cf02291"
+  },
+  {
+   "id": "chart-11t",
+   "serial_finish": "eos",
+   "batched_finish": "eos",
+   "serial_match": true,
+   "batched_steps": 62,
+   "physical_width_steps": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 62,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "serial_width_steps": {
+    "1": 62,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "teacher_match": true,
+   "teacher_prefix_match": true,
+   "generated_count": 63,
+   "input_count": 1709,
+   "generated_ids_sha256_le_u32": "c6964104e823da622652b9da257928f2b710847ff16d586f285d2d7f6cf02291"
+  },
+  {
+   "id": "chart-2t-second",
+   "serial_finish": "eos",
+   "batched_finish": "eos",
+   "serial_match": true,
+   "batched_steps": 62,
+   "physical_width_steps": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 62,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "serial_width_steps": {
+    "1": 62,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "teacher_match": true,
+   "teacher_prefix_match": true,
+   "generated_count": 63,
+   "input_count": 323,
+   "generated_ids_sha256_le_u32": "c6964104e823da622652b9da257928f2b710847ff16d586f285d2d7f6cf02291"
+  },
+  {
+   "id": "ibm-example-chart-csv",
+   "serial_finish": "eos",
+   "batched_finish": "eos",
+   "serial_match": true,
+   "batched_steps": 62,
+   "physical_width_steps": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 62,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "serial_width_steps": {
+    "1": 62,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0
+   },
+   "teacher_match": true,
+   "teacher_prefix_match": true,
+   "generated_count": 63,
+   "input_count": 911,
+   "generated_ids_sha256_le_u32": "c6964104e823da622652b9da257928f2b710847ff16d586f285d2d7f6cf02291"
+  }
+ ],
+ "isolation": {
+  "shared_stream": true,
+  "cancelled_row_untouched": true,
+  "invalid_token_isolation": true,
+  "duplicate_request_rejection": true,
+  "duplicate_decode_preserves_rng_and_pending": true,
+  "duplicate_fallback_preserves_rng_and_pending": true,
+  "eos_peer_isolation": true
+ },
+ "single_image_processes": "granite_runner_probe, one process per image, chart-2t and chart-11t: equal input and generated IDs",
+ "home_audit": {
+  "home_paths_matching_miopen": 0,
+  "home_files": 524,
+  "home_files_outside_comgr_cache": 0,
+  "home_comgr_cache_bytes": 582802396,
+  "private_tmpdir_miopen_lockfiles": [
+   "2054d39db1130c1e748bbda3508107b8_gfx115128.HIP.3_6_1_.udb.txt.lock",
+   "d41d8cd98f00b204e9800998ecf8427e_.lock",
+   "d41d8cd98f00b204e9800998ecf8427e_:memory:gfx1151.lock"
+  ]
+ },
+ "privacy": "No image, prompt, complete model output or recoverable token sequence included."
+}

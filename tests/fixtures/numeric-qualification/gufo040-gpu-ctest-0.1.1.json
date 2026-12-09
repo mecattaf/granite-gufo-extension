@@ -1,0 +1,47 @@
+{
+ "schema": "granite.gpu-ctest.v1",
+ "pass": true,
+ "granite_revision": "215e968824219f94880fd04fde0e5efbab00e03b",
+ "release": "0.1.1",
+ "date": "2026-12-09",
+ "host": "strix-coordinator gfx1151",
+ "gufo": {
+  "version": "0.40.0",
+  "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+ },
+ "granite_miopen": "/nix/store/j53k3myg0s3kx5lql5vv54hpwhg0rznc-granite-miopen-source-3.6.1",
+ "granite_aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "test_binaries": "Gufo 0.40.0 in-tree BUILD_TESTING=ON build (gpu-test preset) of 215e968, run in Gufo's devShell",
+ "command": "ctest --preset gpu-full -R '^granite\\.' --output-on-failure -V (runtime-test --allow-gpu /dev/dri/renderD128, Gufo 0.40.0 devShell, fresh private HOME and TMPDIR)",
+ "tests": [
+  {
+   "name": "granite.tokenizer.docling",
+   "result": "Passed"
+  },
+  {
+   "name": "granite.tokenizer.vision",
+   "result": "Passed"
+  },
+  {
+   "name": "granite.model_contract",
+   "result": "Passed"
+  },
+  {
+   "name": "granite.session",
+   "result": "Passed"
+  }
+ ],
+ "binaries_sha256": {
+  "granite_session_test": "84123494e3395bdf42db6aad03b8c50cbb878b1f0b7697943331d54f7b1983fa",
+  "granite_tokenizer_test": "6a63ccc23c299b4f5c03ff80c0c90fa61422cc9a63c097d9868b7f1b0495180b",
+  "granite_model_contract_test": "36a6a5e588b9e15010abd96dd2acf737dfbbb61f8c3da6cb2eaf263bdfdd3fbc",
+  "granite_runner_probe": "6890ec6fdbe3e78d5cb5053078c5f5e3cac19ffa5673842677cccc6c6fc09d4d",
+  "granite_batch_runner_probe": "846eec2bdb99821e17e5906a1bbe1c69ea2dd636a4e7cc30109881c58259f32f",
+  "granite_decode_probe": "e3a3a9a5a1e563a233a4f24ab4315071155be895140dd5bbecec54be5b6401e1"
+ },
+ "home_audit": {
+  "home_paths_matching_miopen": 0,
+  "note": "HOME received only ROCm comgr cache files (4)"
+ }
+}
