@@ -1,0 +1,239 @@
+{
+ "schema": "granite.source-miopen-qualification.v1",
+ "pass": true,
+ "granite_revision": "01c99193f0c9cfa942efc4f3c36c8313aad830ac",
+ "release": "0.1.2",
+ "date": "2026-12-09",
+ "host": "strix-coordinator gfx1151",
+ "gufo": {
+  "version": "0.40.0",
+  "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+ },
+ "granite_miopen": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+ "granite_aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "test_binaries": "Gufo 0.40.0 in-tree BUILD_TESTING=ON build (gpu-test preset) of 01c99193f, run in Gufo's devShell",
+ "miopen_user_databases": "granite 0.1.2 uses the 0.1.0 MIOpen store path (user databases enabled, config.h MIOPEN_DISABLE_USERDB 0). Unless a step sets MIOPEN_USER_DB_PATH/MIOPEN_CUSTOM_CACHE_DIR, MIOpen writes its user Find-db under $HOME/.config/miopen and its kernel cache under $HOME/.cache/miopen; ROCm comgr writes $HOME/.cache/comgr. Every run used a fresh private HOME and TMPDIR (memo-warm and latency-012-b reuse the HOME of their cold run); home_audit records what was written there, and real_home_unchanged that the host user's own ~/.config/miopen, ~/.cache/miopen and ~/.cache/comgr had the same file count, bytes and newest mtime before and after the step.",
+ "scope": "granite 0.1.2 (01c99193f) Vision encoder with the 0.1.0 granite-miopen (user databases enabled) and the source AOTriton, against the unchanged teacher stage captures of the 0.1.0 source-MIOpen qualification",
+ "package": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+ "aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "config_h_disable_userdb": false,
+ "probe_sha256": "fa42aef62bccf3df3878a329e63d0a70279c2fb0be2d0555f8337bdae18667f5",
+ "probe_build": "tests/vision/CMakeLists.txt, GRANITE_SDK=0.40.0 SDK, RelWithDebInfo, PKG_CONFIG_LIBDIR=<.#dependencies>/lib/pkgconfig",
+ "source_sha256": {
+  "src/granite/patch_convolution.cpp": "b2bc9ccfe8da93885682cf375ed97988a12792e3109c950a327a6905cdd1f115",
+  "src/granite/runner.cpp": "f908935d562a00cfbc51f938e69d85ae26189aead1e4410ef50c3796290cbf62",
+  "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+  "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+  "tools/runner_probe.cpp": "9af18e265fa68f13b254131629424a5835d0908ab6229cdde42f706eaa85d21c",
+  "tools/batch_runner_probe.cpp": "b2a5eabae45bbc8e97321312ea088d958a1b23b99469c39b43d431d0f80f96e8",
+  "tools/vision_probe.cpp": "088e8e665c7e912f83b2effdf8f5da9c559459c13fcb78268ea13dca14a97de0",
+  "nix/miopen-source.nix": "d2d7e8d6af6054554f8a9ce50cfc6f4f8091c07d671de04feb4d56de6ffda361",
+  "nix/miopen-disable-userdb.patch": null
+ },
+ "teacher": "unchanged 0.1.0 stage captures (/tmp/gufo-ibm-evidence/vision-granite-{2,odd,wide,portrait}/reference)",
+ "cache_environment": {
+  "MIOPEN_USER_DB_PATH": "fresh empty directory (gpu-evidence-0.1.2/vsource-db)",
+  "MIOPEN_CUSTOM_CACHE_DIR": "fresh empty directory (gpu-evidence-0.1.2/vsource-cache)",
+  "note": "As the 0.1.0 qualification (source-miopen.json cache_environment): both variables point at fresh empty directories shared by the four cases, run in the order square2, odd, wide, portrait; plus a fresh private HOME and TMPDIR."
+ },
+ "user_db_after_run": {
+  "files": {
+   "vsource-db/gfx115128.HIP.3_6_1_.ufdb.txt": 605,
+   "vsource-db/gfx115128.HIP.3_6_1_.ufdb.txt.time": 16,
+   "vsource-cache/3.6.1./gfx1151_20.ukdb": 118784
+  },
+  "find_db_problems": [
+   "3-384-384-16x16-1152-24-24-10-0x0-16x16-1x1-0-NCHW-BF16-F",
+   "3-384-384-16x16-1152-24-24-2-0x0-16x16-1x1-0-NCHW-BF16-F",
+   "3-384-384-16x16-1152-24-24-7-0x0-16x16-1x1-0-NCHW-BF16-F"
+  ],
+  "find_db_solvers_and_workspaces_equal_0_1_0": true,
+  "kernel_db_bytes_equal_0_1_0": true,
+  "find_db_unchanged_by_portrait": true
+ },
+ "totals": {
+  "cases": 4,
+  "stages": 52,
+  "bf16_elements": 85004288,
+  "mismatches": 0
+ },
+ "cases": [
+  {
+   "case": "square2",
+   "pass": true,
+   "stages": 28,
+   "bf16_elements": 39948288,
+   "mismatches": 0,
+   "comparison_sha256": "0b1ec954e71f7ab4e338eefbb00b97aafc27df772d681f35e444232795573d4f",
+   "comparison_sha256_equal_0_1_0": true,
+   "stage_names_equal_0_1_0": true,
+   "native": {
+    "model": "vision",
+    "tiles": 2,
+    "image_tokens": 300,
+    "width": 2560,
+    "weight_bytes": 1158258144,
+    "scratch_bytes": 204738560,
+    "cold_scratch_bound_bytes": 204738560,
+    "patch_workspace_bytes": 6193152,
+    "embedding_bytes": 12288000
+   },
+   "native_differences_from_0_1_0": {},
+   "patch_workspace_bytes": {
+    "0.1.0": 6193152,
+    "0.1.1": 6193152,
+    "0.1.2": 6193152
+   },
+   "user_db_files_after_case": {
+    "gfx115128.HIP.3_6_1_.ufdb.txt": 199,
+    "gfx115128.HIP.3_6_1_.ufdb.txt.time": 16,
+    "3.6.1./gfx1151_20.ukdb": 118784
+   }
+  },
+  {
+   "case": "odd",
+   "pass": true,
+   "stages": 8,
+   "bf16_elements": 19169280,
+   "mismatches": 0,
+   "comparison_sha256": "d933ec0e4296d4587448c5389f047a0d44f26bcfea65c41230f541a8889f2247",
+   "comparison_sha256_equal_0_1_0": true,
+   "stage_names_equal_0_1_0": true,
+   "native": {
+    "model": "vision",
+    "tiles": 7,
+    "image_tokens": 936,
+    "width": 2560,
+    "weight_bytes": 1158258144,
+    "scratch_bytes": 315791360,
+    "cold_scratch_bound_bytes": 315791360,
+    "patch_workspace_bytes": 17252352,
+    "embedding_bytes": 38338560
+   },
+   "native_differences_from_0_1_0": {},
+   "patch_workspace_bytes": {
+    "0.1.0": 17252352,
+    "0.1.1": 17252352,
+    "0.1.2": 17252352
+   },
+   "user_db_files_after_case": {
+    "gfx115128.HIP.3_6_1_.ufdb.txt": 401,
+    "gfx115128.HIP.3_6_1_.ufdb.txt.time": 16,
+    "3.6.1./gfx1151_20.ukdb": 118784
+   }
+  },
+  {
+   "case": "wide",
+   "pass": true,
+   "stages": 8,
+   "bf16_elements": 11878400,
+   "mismatches": 0,
+   "comparison_sha256": "35c84ba5a3a56c235345e79b0fb1062670687aa2cec267e4f2d96b059200d630",
+   "comparison_sha256_equal_0_1_0": true,
+   "stage_names_equal_0_1_0": true,
+   "native": {
+    "model": "vision",
+    "tiles": 10,
+    "image_tokens": 580,
+    "width": 2560,
+    "weight_bytes": 1158258144,
+    "scratch_bytes": 382423040,
+    "cold_scratch_bound_bytes": 382423040,
+    "patch_workspace_bytes": 23887872,
+    "embedding_bytes": 23756800
+   },
+   "native_differences_from_0_1_0": {},
+   "patch_workspace_bytes": {
+    "0.1.0": 23887872,
+    "0.1.1": 23887872,
+    "0.1.2": 23887872
+   },
+   "user_db_files_after_case": {
+    "gfx115128.HIP.3_6_1_.ufdb.txt": 605,
+    "gfx115128.HIP.3_6_1_.ufdb.txt.time": 16,
+    "3.6.1./gfx1151_20.ukdb": 118784
+   }
+  },
+  {
+   "case": "portrait",
+   "pass": true,
+   "stages": 8,
+   "bf16_elements": 14008320,
+   "mismatches": 0,
+   "comparison_sha256": "9a31604c1de545d4f820b229199beeb7f27d22eb91e5f89ee2ff0fe63e4561f8",
+   "comparison_sha256_equal_0_1_0": true,
+   "stage_names_equal_0_1_0": true,
+   "native": {
+    "model": "vision",
+    "tiles": 10,
+    "image_tokens": 684,
+    "width": 2560,
+    "weight_bytes": 1158258144,
+    "scratch_bytes": 382423040,
+    "cold_scratch_bound_bytes": 382423040,
+    "patch_workspace_bytes": 884736,
+    "embedding_bytes": 28016640
+   },
+   "native_differences_from_0_1_0": {},
+   "patch_workspace_bytes": {
+    "0.1.0": 884736,
+    "0.1.1": 23887872,
+    "0.1.2": 884736
+   },
+   "user_db_files_after_case": {
+    "gfx115128.HIP.3_6_1_.ufdb.txt": 605,
+    "gfx115128.HIP.3_6_1_.ufdb.txt.time": 16,
+    "3.6.1./gfx1151_20.ukdb": 118784
+   }
+  }
+ ],
+ "note_patch_workspace": "portrait patch_workspace_bytes is 884736 again, as in 0.1.0 (0.1.1, without user databases: 23887872). patch_workspace_bytes is MIOpen's miopenConvolutionForwardGetWorkSpaceSize answer. Portrait ran after wide (also 10 tiles) against the shared user Find-db. The warm patch-memo run (patch-memo-0.1.2.json) shows the same effect directly: with Find-db records present, MIOpen reported 884736 bytes (the recorded GemmFwdRest workspace) before Find for 2, 11 and 7 tiles, against 6193152 and 26099712 in the cold run. Outputs are bit-identical either way.",
+ "home_audit": {
+  "home_paths_matching_miopen": 0,
+  "home_files": 524,
+  "home_files_outside_comgr_cache": 0,
+  "home_files_outside_miopen_and_comgr": 0,
+  "home_comgr_cache_bytes": 582802404,
+  "home_by_dir": {
+   ".config/miopen": {
+    "files": 0,
+    "bytes": 0
+   },
+   ".cache/miopen": {
+    "files": 0,
+    "bytes": 0
+   },
+   ".cache/comgr": {
+    "files": 524,
+    "bytes": 582802404
+   }
+  },
+  "home_miopen_files": [],
+  "private_tmpdir_miopen_lockfiles": [
+   "b62c89a1e34b483ce50da7fbd4976810_gfx115128.HIP.3_6_1_.udb.txt.lock",
+   "b62c89a1e34b483ce50da7fbd4976810_gfx115128.HIP.3_6_1_.ufdb.txt.lock",
+   "d41d8cd98f00b204e9800998ecf8427e_:memory:gfx1151.lock"
+  ],
+  "step_log": {
+   ".config/miopen": "absent",
+   ".cache/miopen": "absent",
+   ".cache/comgr": {
+    "files": 524,
+    "bytes": 582802404
+   },
+   "other_home_files": 0,
+   "tmpdir_miopen_lockfiles": [
+    "b62c89a1e34b483ce50da7fbd4976810_gfx115128.HIP.3_6_1_.udb.txt.lock",
+    "b62c89a1e34b483ce50da7fbd4976810_gfx115128.HIP.3_6_1_.ufdb.txt.lock",
+    "d41d8cd98f00b204e9800998ecf8427e_:memory:gfx1151.lock"
+   ],
+   "miopen_files": [],
+   "real_home_unchanged": true,
+   "shared_tmp_miopen_lockfiles": [
+    "drwxrwxrwx 2 tom users 4096 2026-12-09 12:55:58.593300202 +0100 /tmp/miopen-lockfiles"
+   ]
+  }
+ },
+ "privacy": "No image, prompt, complete model output or recoverable token sequence included."
+}

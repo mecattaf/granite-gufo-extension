@@ -1,0 +1,330 @@
+{
+ "schema": "granite.vision-full-generation-recheck.v1",
+ "pass": true,
+ "granite_revision": "01c99193f0c9cfa942efc4f3c36c8313aad830ac",
+ "release": "0.1.2",
+ "date": "2026-12-09",
+ "host": "strix-coordinator gfx1151",
+ "gufo": {
+  "version": "0.40.0",
+  "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+ },
+ "granite_miopen": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+ "granite_aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "test_binaries": "Gufo 0.40.0 in-tree BUILD_TESTING=ON build (gpu-test preset) of 01c99193f, run in Gufo's devShell",
+ "miopen_user_databases": "granite 0.1.2 uses the 0.1.0 MIOpen store path (user databases enabled, config.h MIOPEN_DISABLE_USERDB 0). Unless a step sets MIOPEN_USER_DB_PATH/MIOPEN_CUSTOM_CACHE_DIR, MIOpen writes its user Find-db under $HOME/.config/miopen and its kernel cache under $HOME/.cache/miopen; ROCm comgr writes $HOME/.cache/comgr. Every run used a fresh private HOME and TMPDIR (memo-warm and latency-012-b reuse the HOME of their cold run); home_audit records what was written there, and real_home_unchanged that the host user's own ~/.config/miopen, ~/.cache/miopen and ~/.cache/comgr had the same file count, bytes and newest mtime before and after the step.",
+ "scope": "granite 0.1.2 (01c99193f) production runner, B1 greedy, max_new_tokens 16384, against the unchanged teacher captures bound by tests/fixtures/vision-qualification/generation.json",
+ "settings": {
+  "batch": 1,
+  "dtype": "bfloat16",
+  "greedy": true,
+  "max_new_tokens": 16384,
+  "max_context": 32768,
+  "mtp": false
+ },
+ "probe_sha256": "9d7ce9b29a5889072df9a32f04aab16f02ed14c9cba3c3ff373045619839df20",
+ "source_sha256": {
+  "src/granite/patch_convolution.cpp": "b2bc9ccfe8da93885682cf375ed97988a12792e3109c950a327a6905cdd1f115",
+  "src/granite/runner.cpp": "f908935d562a00cfbc51f938e69d85ae26189aead1e4410ef50c3796290cbf62",
+  "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+  "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+  "tools/runner_probe.cpp": "9af18e265fa68f13b254131629424a5835d0908ab6229cdde42f706eaa85d21c",
+  "tools/batch_runner_probe.cpp": "b2a5eabae45bbc8e97321312ea088d958a1b23b99469c39b43d431d0f80f96e8",
+  "tools/vision_probe.cpp": "088e8e665c7e912f83b2effdf8f5da9c559459c13fcb78268ea13dca14a97de0",
+  "nix/miopen-source.nix": "d2d7e8d6af6054554f8a9ce50cfc6f4f8091c07d671de04feb4d56de6ffda361",
+  "nix/miopen-disable-userdb.patch": null
+ },
+ "totals": {
+  "cases": 7,
+  "input_ids_compared": 8303,
+  "generated_ids_compared": 8966,
+  "eos_compared": 7
+ },
+ "cases": [
+  {
+   "case": "p1-regression-table",
+   "reference_sha256": "7fc8bbdbfcef6b3a20f3002c714ed130236922349287000819ccdb24f0f10fe1",
+   "reference_sha256_matches_0_1_0_fixture": true,
+   "native_status": "complete",
+   "finish": {
+    "native": "eos",
+    "reference": "eos"
+   },
+   "input_count": 1320,
+   "generated_count": 1149,
+   "input_first_difference": null,
+   "generated_first_difference": null,
+   "generated_ids_sha256_le_u32": "e480ec54e24f1ec7e0c65f5b771ec627bac123a166b44860070656ae05a2d6a8",
+   "counts_match_0_1_0_fixture": true,
+   "terminal_id": 100257,
+   "native_seconds": {
+    "seconds_load": 4.712228294,
+    "seconds_prepare": 0.031891287,
+    "seconds_prefill": 3.669508396,
+    "seconds_decode": 43.876431359
+   },
+   "pass": true
+  },
+  {
+   "case": "p2-factor-table",
+   "reference_sha256": "eba17326d79129b584bf0846221531dacab67c52b953915959a98c7c0fa5686b",
+   "reference_sha256_matches_0_1_0_fixture": true,
+   "native_status": "complete",
+   "finish": {
+    "native": "eos",
+    "reference": "eos"
+   },
+   "input_count": 950,
+   "generated_count": 2158,
+   "input_first_difference": null,
+   "generated_first_difference": null,
+   "generated_ids_sha256_le_u32": "6796b4cad8ff0d725a5ce4179ce8bc10dc980fc51871c046fe2a6d1ba38c759e",
+   "counts_match_0_1_0_fixture": true,
+   "terminal_id": 100257,
+   "native_seconds": {
+    "seconds_load": 4.478862514,
+    "seconds_prepare": 0.022617007,
+    "seconds_prefill": 0.63512771,
+    "seconds_decode": 82.968719891
+   },
+   "pass": true
+  },
+  {
+   "case": "p3-triangular-table",
+   "reference_sha256": "756053d5725e557607b045095406efeeb55e8aaedce87b70c541fd6c709482c9",
+   "reference_sha256_matches_0_1_0_fixture": true,
+   "native_status": "complete",
+   "finish": {
+    "native": "eos",
+    "reference": "eos"
+   },
+   "input_count": 1410,
+   "generated_count": 1757,
+   "input_first_difference": null,
+   "generated_first_difference": null,
+   "generated_ids_sha256_le_u32": "075c18cbc1d781c347c91b867f71e5048b1f40ed89eeeea2bfaec11829fa2962",
+   "counts_match_0_1_0_fixture": true,
+   "terminal_id": 100257,
+   "native_seconds": {
+    "seconds_load": 4.4756163,
+    "seconds_prepare": 0.034322087,
+    "seconds_prefill": 0.787405797,
+    "seconds_decode": 68.731540268
+   },
+   "pass": true
+  },
+  {
+   "case": "p4-ranking-table",
+   "reference_sha256": "c45ed22efbd4112503a387e34324de023f1d5ec45ac0056fb778bf4bbc96f834",
+   "reference_sha256_matches_0_1_0_fixture": true,
+   "native_status": "complete",
+   "finish": {
+    "native": "eos",
+    "reference": "eos"
+   },
+   "input_count": 1470,
+   "generated_count": 1746,
+   "input_first_difference": null,
+   "generated_first_difference": null,
+   "generated_ids_sha256_le_u32": "7c09a6a5d300789034e4adb8c13cb936eb02d1574866accba830c7300a9729f2",
+   "counts_match_0_1_0_fixture": true,
+   "terminal_id": 100257,
+   "native_seconds": {
+    "seconds_load": 4.48530254,
+    "seconds_prepare": 0.041562593,
+    "seconds_prefill": 0.764343689,
+    "seconds_decode": 68.671581713
+   },
+   "pass": true
+  },
+  {
+   "case": "p5-panels-table",
+   "reference_sha256": "e08a65d511a18b0b2b863f09da7d5bc18cdea74d5fd32bce9ff6dc229d275450",
+   "reference_sha256_matches_0_1_0_fixture": true,
+   "native_status": "complete",
+   "finish": {
+    "native": "eos",
+    "reference": "eos"
+   },
+   "input_count": 1394,
+   "generated_count": 1658,
+   "input_first_difference": null,
+   "generated_first_difference": null,
+   "generated_ids_sha256_le_u32": "60a6b29cfd37979106223f6baeba97c55849a1158c72608594626ac2422066c0",
+   "counts_match_0_1_0_fixture": true,
+   "terminal_id": 100257,
+   "native_seconds": {
+    "seconds_load": 4.488836295,
+    "seconds_prepare": 0.035416679,
+    "seconds_prefill": 0.751172043,
+    "seconds_decode": 64.609649773
+   },
+   "pass": true
+  },
+  {
+   "case": "ibm-example-chart-csv",
+   "reference_sha256": "010cc83ead4695b08cadf56bce8606b4c7d908f94edb989abd758d7e13e22fff",
+   "reference_sha256_matches_0_1_0_fixture": true,
+   "native_status": "complete",
+   "finish": {
+    "native": "eos",
+    "reference": "eos"
+   },
+   "input_count": 911,
+   "generated_count": 63,
+   "input_first_difference": null,
+   "generated_first_difference": null,
+   "generated_ids_sha256_le_u32": "c6964104e823da622652b9da257928f2b710847ff16d586f285d2d7f6cf02291",
+   "counts_match_0_1_0_fixture": true,
+   "terminal_id": 100257,
+   "native_seconds": {
+    "seconds_load": 4.474529026,
+    "seconds_prepare": 0.020435625,
+    "seconds_prefill": 0.571988571,
+    "seconds_decode": 2.239027404
+   },
+   "pass": true
+  },
+  {
+   "case": "ibm-example-chart-summary",
+   "reference_sha256": "7bd50e1eae0402a2424118a3d7bc6e267494413b60d39377c93798715f6f8f31",
+   "reference_sha256_matches_0_1_0_fixture": true,
+   "native_status": "complete",
+   "finish": {
+    "native": "eos",
+    "reference": "eos"
+   },
+   "input_count": 848,
+   "generated_count": 435,
+   "input_first_difference": null,
+   "generated_first_difference": null,
+   "generated_ids_sha256_le_u32": "8f62acfe6fe5d76a4b660d57d0668443d5b4a092e8109fcb99d7ce3545c49385",
+   "counts_match_0_1_0_fixture": true,
+   "terminal_id": 100257,
+   "native_seconds": {
+    "seconds_load": 4.442477425,
+    "seconds_prepare": 0.020450382,
+    "seconds_prefill": 0.551911822,
+    "seconds_decode": 15.692587129
+   },
+   "pass": true
+  }
+ ],
+ "runs": [
+  {
+   "id": "p1-regression-table",
+   "exit": 0,
+   "wall_seconds": 52.663
+  },
+  {
+   "id": "p2-factor-table",
+   "exit": 0,
+   "wall_seconds": 88.478
+  },
+  {
+   "id": "p3-triangular-table",
+   "exit": 0,
+   "wall_seconds": 74.393
+  },
+  {
+   "id": "p4-ranking-table",
+   "exit": 0,
+   "wall_seconds": 74.338
+  },
+  {
+   "id": "p5-panels-table",
+   "exit": 0,
+   "wall_seconds": 70.253
+  },
+  {
+   "id": "ibm-example-chart-csv",
+   "exit": 0,
+   "wall_seconds": 7.666
+  },
+  {
+   "id": "ibm-example-chart-summary",
+   "exit": 0,
+   "wall_seconds": 21.069
+  }
+ ],
+ "home_audit": {
+  "home_paths_matching_miopen": 6,
+  "home_files": 527,
+  "home_files_outside_comgr_cache": 3,
+  "home_files_outside_miopen_and_comgr": 0,
+  "home_comgr_cache_bytes": 582802412,
+  "home_by_dir": {
+   ".config/miopen": {
+    "files": 2,
+    "bytes": 626
+   },
+   ".cache/miopen": {
+    "files": 1,
+    "bytes": 118784
+   },
+   ".cache/comgr": {
+    "files": 524,
+    "bytes": 582802412
+   }
+  },
+  "home_miopen_files": [
+   {
+    "path": ".config/miopen/gfx115128.HIP.3_6_1_.ufdb.txt",
+    "bytes": 610
+   },
+   {
+    "path": ".config/miopen/gfx115128.HIP.3_6_1_.ufdb.txt.time",
+    "bytes": 16
+   },
+   {
+    "path": ".cache/miopen/3.6.1./gfx1151_20.ukdb",
+    "bytes": 118784
+   }
+  ],
+  "private_tmpdir_miopen_lockfiles": [
+   "9e8e105da5b3b92fc173d08418bb31a1_gfx115128.HIP.3_6_1_.udb.txt.lock",
+   "9e8e105da5b3b92fc173d08418bb31a1_gfx115128.HIP.3_6_1_.ufdb.txt.lock",
+   "d41d8cd98f00b204e9800998ecf8427e_:memory:gfx1151.lock"
+  ],
+  "step_log": {
+   ".config/miopen": {
+    "files": 2,
+    "bytes": 626
+   },
+   ".cache/miopen": {
+    "files": 1,
+    "bytes": 118784
+   },
+   ".cache/comgr": {
+    "files": 524,
+    "bytes": 582802412
+   },
+   "other_home_files": 0,
+   "tmpdir_miopen_lockfiles": [
+    "9e8e105da5b3b92fc173d08418bb31a1_gfx115128.HIP.3_6_1_.udb.txt.lock",
+    "9e8e105da5b3b92fc173d08418bb31a1_gfx115128.HIP.3_6_1_.ufdb.txt.lock",
+    "d41d8cd98f00b204e9800998ecf8427e_:memory:gfx1151.lock"
+   ],
+   "miopen_files": [
+    {
+     "path": "gfx115128.HIP.3_6_1_.ufdb.txt",
+     "bytes": 610
+    },
+    {
+     "path": "gfx115128.HIP.3_6_1_.ufdb.txt.time",
+     "bytes": 16
+    },
+    {
+     "path": "3.6.1./gfx1151_20.ukdb",
+     "bytes": 118784
+    }
+   ],
+   "real_home_unchanged": true,
+   "shared_tmp_miopen_lockfiles": [
+    "drwxrwxrwx 2 tom users 4096 2026-12-09 12:55:58.593300202 +0100 /tmp/miopen-lockfiles"
+   ]
+  }
+ },
+ "privacy": "No image, prompt, complete model output or recoverable token sequence included."
+}

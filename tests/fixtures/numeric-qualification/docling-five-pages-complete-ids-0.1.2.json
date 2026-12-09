@@ -1,0 +1,343 @@
+{
+ "schema": "granite.docling-complete-ids-recheck.v1",
+ "pass": true,
+ "granite_revision": "01c99193f0c9cfa942efc4f3c36c8313aad830ac",
+ "release": "0.1.2",
+ "date": "2026-12-09",
+ "host": "strix-coordinator gfx1151",
+ "gufo": {
+  "version": "0.40.0",
+  "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+ },
+ "granite_miopen": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+ "granite_aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "test_binaries": "Gufo 0.40.0 in-tree BUILD_TESTING=ON build (gpu-test preset) of 01c99193f, run in Gufo's devShell",
+ "miopen_user_databases": "granite 0.1.2 uses the 0.1.0 MIOpen store path (user databases enabled, config.h MIOPEN_DISABLE_USERDB 0). Unless a step sets MIOPEN_USER_DB_PATH/MIOPEN_CUSTOM_CACHE_DIR, MIOpen writes its user Find-db under $HOME/.config/miopen and its kernel cache under $HOME/.cache/miopen; ROCm comgr writes $HOME/.cache/comgr. Every run used a fresh private HOME and TMPDIR (memo-warm and latency-012-b reuse the HOME of their cold run); home_audit records what was written there, and real_home_unchanged that the host user's own ~/.config/miopen, ~/.cache/miopen and ~/.cache/comgr had the same file count, bytes and newest mtime before and after the step.",
+ "scope": "granite 0.1.2 (01c99193f) production runner, B1 greedy AR and MTP, max_new_tokens 16384, against the unchanged teacher captures bound by tests/fixtures/numeric-qualification/docling-five-pages-complete-ids.json",
+ "probe_sha256": "9d7ce9b29a5889072df9a32f04aab16f02ed14c9cba3c3ff373045619839df20",
+ "source_sha256": {
+  "src/granite/patch_convolution.cpp": "b2bc9ccfe8da93885682cf375ed97988a12792e3109c950a327a6905cdd1f115",
+  "src/granite/runner.cpp": "f908935d562a00cfbc51f938e69d85ae26189aead1e4410ef50c3796290cbf62",
+  "src/granite/vision.hip": "5710057be88397fb35a39736d6fe9be86efc45c3ff5ba4e9be5797b01c58fd9b",
+  "src/granite/image.cpp": "f75209d38ad4f268979d12e9165ce033def2a96fb4f47a39adfdda2c14224232",
+  "tools/runner_probe.cpp": "9af18e265fa68f13b254131629424a5835d0908ab6229cdde42f706eaa85d21c",
+  "tools/batch_runner_probe.cpp": "b2a5eabae45bbc8e97321312ea088d958a1b23b99469c39b43d431d0f80f96e8",
+  "tools/vision_probe.cpp": "088e8e665c7e912f83b2effdf8f5da9c559459c13fcb78268ea13dca14a97de0",
+  "nix/miopen-source.nix": "d2d7e8d6af6054554f8a9ce50cfc6f4f8091c07d671de04feb4d56de6ffda361",
+  "nix/miopen-disable-userdb.patch": null
+ },
+ "pages": [
+  {
+   "page": 1,
+   "image_sha256": "5b52152482bb05e2e5c1a6d71908714eb48413444b11796a623be55ba6392132",
+   "image_sha256_matches_fixture": true,
+   "reference_input_ids_match_fixture": true,
+   "reference_generated_ids_match_fixture": true,
+   "cases": {
+    "ar": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "0cc341498d3763a6e95543733805e346ffbf6b841402bc8adf455fd3717a9a13",
+     "draft_tokens": 0,
+     "draft_accepted_tokens": 0,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.969579213,
+      "seconds_prefill": 1.19921892,
+      "seconds_decode": 35.102859021
+     }
+    },
+    "mtp": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "0cc341498d3763a6e95543733805e346ffbf6b841402bc8adf455fd3717a9a13",
+     "draft_tokens": 1113,
+     "draft_accepted_tokens": 1019,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.959912999,
+      "seconds_prefill": 1.441574702,
+      "seconds_decode": 23.400943339
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "page": 2,
+   "image_sha256": "d6d36d7f6f9e3f502deadc401ceaeb970fd991f399e8f0f406701c786c3bd013",
+   "image_sha256_matches_fixture": true,
+   "reference_input_ids_match_fixture": true,
+   "reference_generated_ids_match_fixture": true,
+   "cases": {
+    "ar": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "85fe1a4ff81005cd6b8d2b46659f60b92eaa0d418b7d258e8f6247cd36397393",
+     "draft_tokens": 0,
+     "draft_accepted_tokens": 0,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.933966748,
+      "seconds_prefill": 1.16828046,
+      "seconds_decode": 45.293112431
+     }
+    },
+    "mtp": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "85fe1a4ff81005cd6b8d2b46659f60b92eaa0d418b7d258e8f6247cd36397393",
+     "draft_tokens": 1371,
+     "draft_accepted_tokens": 1321,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.954874573,
+      "seconds_prefill": 1.435048818,
+      "seconds_decode": 29.41648559
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "page": 3,
+   "image_sha256": "875ad37098135c39e264db7518ee6aedcdf3cb9f7f62059c4feab597d190dd5c",
+   "image_sha256_matches_fixture": true,
+   "reference_input_ids_match_fixture": true,
+   "reference_generated_ids_match_fixture": true,
+   "cases": {
+    "ar": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "2a25f7510d44755e4c3b806161dd3bf396ec2bd3de5f782be78765f0b80fa3ea",
+     "draft_tokens": 0,
+     "draft_accepted_tokens": 0,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.934806801,
+      "seconds_prefill": 1.176295885,
+      "seconds_decode": 25.804161447
+     }
+    },
+    "mtp": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "2a25f7510d44755e4c3b806161dd3bf396ec2bd3de5f782be78765f0b80fa3ea",
+     "draft_tokens": 840,
+     "draft_accepted_tokens": 750,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.946397546,
+      "seconds_prefill": 1.435768475,
+      "seconds_decode": 17.388738203
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "page": 4,
+   "image_sha256": "f4fbd49210f34424504458194edf1d57cfa7d0cfd2db49d8fcaa69542f245d09",
+   "image_sha256_matches_fixture": true,
+   "reference_input_ids_match_fixture": true,
+   "reference_generated_ids_match_fixture": true,
+   "cases": {
+    "ar": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "7c38463b68967938e2f00c20fdce6b21f267e57f92b10460ff4f2cc7e28c950b",
+     "draft_tokens": 0,
+     "draft_accepted_tokens": 0,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.932277889,
+      "seconds_prefill": 1.185474737,
+      "seconds_decode": 24.798684295
+     }
+    },
+    "mtp": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "7c38463b68967938e2f00c20fdce6b21f267e57f92b10460ff4f2cc7e28c950b",
+     "draft_tokens": 789,
+     "draft_accepted_tokens": 727,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.959059835,
+      "seconds_prefill": 1.438987043,
+      "seconds_decode": 16.371475824
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "page": 5,
+   "image_sha256": "80fcd71e5ffa28ec26542bc8c4effba97ed42e23fb6c3cf1c009125d887108f7",
+   "image_sha256_matches_fixture": true,
+   "reference_input_ids_match_fixture": true,
+   "reference_generated_ids_match_fixture": true,
+   "cases": {
+    "ar": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "3114b4ea1177f2adbcb06ff5d5f8f321f495c29776f6181f000db3ec9b1ab7b7",
+     "draft_tokens": 0,
+     "draft_accepted_tokens": 0,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.932103867,
+      "seconds_prefill": 0.673868368,
+      "seconds_decode": 44.912104866
+     }
+    },
+    "mtp": {
+     "status": "complete",
+     "finish": "eos",
+     "input_ids_equal": true,
+     "generated_ids_equal": true,
+     "generated_first_difference": null,
+     "actual_eos_equal": true,
+     "generated_ids_sha256_le_u32": "3114b4ea1177f2adbcb06ff5d5f8f321f495c29776f6181f000db3ec9b1ab7b7",
+     "draft_tokens": 1512,
+     "draft_accepted_tokens": 1395,
+     "draft_counts_equal_0_1_0_fixture": true,
+     "native_seconds": {
+      "seconds_load": 2.944410037,
+      "seconds_prefill": 0.814411879,
+      "seconds_decode": 28.926192752
+     }
+    }
+   },
+   "pass": true
+  }
+ ],
+ "runs": [
+  {
+   "id": "p1-ar",
+   "exit": 0,
+   "wall_seconds": 39.586
+  },
+  {
+   "id": "p1-mtp",
+   "exit": 0,
+   "wall_seconds": 28.123
+  },
+  {
+   "id": "p2-ar",
+   "exit": 0,
+   "wall_seconds": 49.705
+  },
+  {
+   "id": "p2-mtp",
+   "exit": 0,
+   "wall_seconds": 34.13
+  },
+  {
+   "id": "p3-ar",
+   "exit": 0,
+   "wall_seconds": 30.23
+  },
+  {
+   "id": "p3-mtp",
+   "exit": 0,
+   "wall_seconds": 22.092
+  },
+  {
+   "id": "p4-ar",
+   "exit": 0,
+   "wall_seconds": 29.234
+  },
+  {
+   "id": "p4-mtp",
+   "exit": 0,
+   "wall_seconds": 21.096
+  },
+  {
+   "id": "p5-ar",
+   "exit": 0,
+   "wall_seconds": 48.803
+  },
+  {
+   "id": "p5-mtp",
+   "exit": 0,
+   "wall_seconds": 32.978
+  }
+ ],
+ "home_audit": {
+  "home_paths_matching_miopen": 0,
+  "home_files": 7,
+  "home_files_outside_comgr_cache": 0,
+  "home_files_outside_miopen_and_comgr": 0,
+  "home_comgr_cache_bytes": 20980936,
+  "home_by_dir": {
+   ".config/miopen": {
+    "files": 0,
+    "bytes": 0
+   },
+   ".cache/miopen": {
+    "files": 0,
+    "bytes": 0
+   },
+   ".cache/comgr": {
+    "files": 7,
+    "bytes": 20980936
+   }
+  },
+  "home_miopen_files": [],
+  "private_tmpdir_miopen_lockfiles": [],
+  "step_log": {
+   ".config/miopen": "absent",
+   ".cache/miopen": "absent",
+   ".cache/comgr": {
+    "files": 7,
+    "bytes": 20980936
+   },
+   "other_home_files": 0,
+   "tmpdir_miopen_lockfiles": [],
+   "miopen_files": [],
+   "real_home_unchanged": true,
+   "shared_tmp_miopen_lockfiles": [
+    "drwxrwxrwx 2 tom users 4096 2026-12-09 12:55:58.593300202 +0100 /tmp/miopen-lockfiles"
+   ]
+  }
+ },
+ "privacy": "No image, prompt, complete model output or recoverable token sequence included."
+}

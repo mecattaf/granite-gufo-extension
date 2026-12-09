@@ -1,0 +1,59 @@
+{
+ "schema": "granite.gpu-ctest.v1",
+ "pass": true,
+ "granite_revision": "01c99193f0c9cfa942efc4f3c36c8313aad830ac",
+ "release": "0.1.2",
+ "date": "2026-12-09",
+ "host": "strix-coordinator gfx1151",
+ "gufo": {
+  "version": "0.40.0",
+  "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+ },
+ "granite_miopen": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+ "granite_aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "test_binaries": "Gufo 0.40.0 in-tree BUILD_TESTING=ON build (gpu-test preset) of 01c99193f, run in Gufo's devShell",
+ "miopen_user_databases": "granite 0.1.2 uses the 0.1.0 MIOpen store path (user databases enabled, config.h MIOPEN_DISABLE_USERDB 0). Unless a step sets MIOPEN_USER_DB_PATH/MIOPEN_CUSTOM_CACHE_DIR, MIOpen writes its user Find-db under $HOME/.config/miopen and its kernel cache under $HOME/.cache/miopen; ROCm comgr writes $HOME/.cache/comgr. Every run used a fresh private HOME and TMPDIR (memo-warm and latency-012-b reuse the HOME of their cold run); home_audit records what was written there, and real_home_unchanged that the host user's own ~/.config/miopen, ~/.cache/miopen and ~/.cache/comgr had the same file count, bytes and newest mtime before and after the step.",
+ "command": "ctest --preset gpu-full -R '^granite\\.' --output-on-failure -V (runtime-test --allow-gpu /dev/dri/renderD128, Gufo 0.40.0 devShell, fresh private HOME and TMPDIR)",
+ "tests": [
+  {
+   "name": "granite.tokenizer.docling",
+   "result": "Passed"
+  },
+  {
+   "name": "granite.tokenizer.vision",
+   "result": "Passed"
+  },
+  {
+   "name": "granite.model_contract",
+   "result": "Passed"
+  },
+  {
+   "name": "granite.session",
+   "result": "Passed"
+  }
+ ],
+ "binaries_sha256": {
+  "granite_session_test": "7026a1cbd537df20a58a4bfa07321406f7a29a42712fa284392f0b6b2497ce44",
+  "granite_tokenizer_test": "3724325811c1db271bd31e5ad2ca278856216da4693c92ff2e954c13335f21e7",
+  "granite_model_contract_test": "884c1b2c5a4e7d4c7147af3fa8d24d67856feebc1e594ce3a3baa9d44b58191c",
+  "granite_runner_probe": "9d7ce9b29a5889072df9a32f04aab16f02ed14c9cba3c3ff373045619839df20",
+  "granite_batch_runner_probe": "415e4670a18c8dfaf8c847185c2cc549defd66730a009183d8233dedba70ebb4",
+  "granite_decode_probe": "d553af8128677a66d1b91e1622978268cbec49ebe17e675b82f7f9abc2856508"
+ },
+ "home_audit": {
+  ".config/miopen": "absent",
+  ".cache/miopen": "absent",
+  ".cache/comgr": {
+   "files": 4,
+   "bytes": 139432
+  },
+  "other_home_files": 0,
+  "tmpdir_miopen_lockfiles": [],
+  "miopen_files": [],
+  "real_home_unchanged": true,
+  "shared_tmp_miopen_lockfiles": [
+   "drwxrwxrwx 2 tom users 4096 2026-12-09 12:55:58.593300202 +0100 /tmp/miopen-lockfiles"
+  ]
+ }
+}

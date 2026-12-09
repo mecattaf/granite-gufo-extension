@@ -1,0 +1,334 @@
+{
+ "schema": "granite.gufo040-http-conformance-summary.v1",
+ "status": "pass",
+ "granite_revision": "01c99193f0c9cfa942efc4f3c36c8313aad830ac",
+ "release": "0.1.2",
+ "date": "2026-12-09",
+ "host": "strix-coordinator gfx1151",
+ "gufo": {
+  "version": "0.40.0",
+  "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+  "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+ },
+ "granite_miopen": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+ "granite_aotriton": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+ "test_binaries": "Gufo 0.40.0 in-tree BUILD_TESTING=ON build (gpu-test preset) of 01c99193f, run in Gufo's devShell",
+ "miopen_user_databases": "granite 0.1.2 uses the 0.1.0 MIOpen store path (user databases enabled, config.h MIOPEN_DISABLE_USERDB 0). Unless a step sets MIOPEN_USER_DB_PATH/MIOPEN_CUSTOM_CACHE_DIR, MIOpen writes its user Find-db under $HOME/.config/miopen and its kernel cache under $HOME/.cache/miopen; ROCm comgr writes $HOME/.cache/comgr. Every run used a fresh private HOME and TMPDIR (memo-warm and latency-012-b reuse the HOME of their cold run); home_audit records what was written there, and real_home_unchanged that the host user's own ~/.config/miopen, ~/.cache/miopen and ~/.cache/comgr had the same file count, bytes and newest mtime before and after the step.",
+ "gufo_bin": "/nix/store/4z6adknbcd652n7ypyf7isb3mxw8b080-gufo-granite-0.40.0/bin/gufo (.#default wrapper of 7h8rn8dp...-gufo-0.40.0)",
+ "extensions_dir": "/nix/store/z56krp8w466a41nr2xav8r91vfd9kkhh-gufo-granite-modules-0.1.2",
+ "module_sha256": "0728083ad81f80a63fa3294e10b04e99915583ce65276366ec5dba65c1632f7c",
+ "script_sha256": "7455c017c7775b02c54cc96185174b230e1aedebbb42380593f36c2e52ad9753",
+ "checks_passed": 63,
+ "owned_native_server_exits_zero": 6,
+ "concurrency": 8,
+ "max_output_tokens": 64,
+ "modes": [
+  {
+   "mode": "docling-ar",
+   "status": "pass",
+   "actual_outer_exit_code": 0,
+   "report_sha256": "99fb276d9e78f5140d5112eba18703856535ec76859a75f88fc35065fbe3bf2d",
+   "checks_passed": 21,
+   "checks": {
+    "model_discovery": true,
+    "cold_request_executed": true,
+    "unchanged_retry_exact": true,
+    "unchanged_retry_reuses_whole_prompt": true,
+    "different_image_not_reused": true,
+    "interleaved_requests_isolated": true,
+    "native_host_selected_full_batch_width": true,
+    "sampled_json_schema": true,
+    "stream_nonstream_seeded_replay_exact": true,
+    "stream_cancelled_after_real_content": true,
+    "retry_after_cancel_exact": true,
+    "six_turn_greedy_seeded_replay": true,
+    "six_turn_greedy_mixed_stop_boundaries": true,
+    "six_turn_sampled_seeded_replay": true,
+    "six_turn_sampled_mixed_stop_boundaries": true,
+    "ram_server_alive_before_owned_stop": true,
+    "ram_server_exit_zero": true,
+    "restart_disk_restore_exact": true,
+    "restart_reuses_disk_whole_prompt": true,
+    "disk_server_alive_before_owned_stop": true,
+    "disk_server_exit_zero": true
+   },
+   "native_server_exit_codes": {
+    "ram": 0,
+    "disk_restart": 0
+   },
+   "max_peer_physical_execution_width": 8,
+   "completion_sha256_equal_to_0_1_0_report": {
+    "cold": true,
+    "unchanged": true,
+    "other-image": true,
+    "after-cancel": true,
+    "disk-restored": true
+   },
+   "completion_sha256_equal_to_0_1_1_report": {
+    "cold": true,
+    "unchanged": true,
+    "other-image": true,
+    "after-cancel": true,
+    "disk-restored": true
+   }
+  },
+  {
+   "mode": "docling-mtp",
+   "status": "pass",
+   "actual_outer_exit_code": 0,
+   "report_sha256": "4776446101992b7a1090b385e0cf86072527618fae3f8159569e4847a53ee4a8",
+   "checks_passed": 21,
+   "checks": {
+    "model_discovery": true,
+    "cold_request_executed": true,
+    "unchanged_retry_exact": true,
+    "unchanged_retry_reuses_whole_prompt": true,
+    "different_image_not_reused": true,
+    "interleaved_requests_isolated": true,
+    "sampled_json_schema": true,
+    "stream_nonstream_seeded_replay_exact": true,
+    "sampled_draft_rejection_exercised": true,
+    "stream_cancelled_after_real_content": true,
+    "retry_after_cancel_exact": true,
+    "six_turn_greedy_seeded_replay": true,
+    "six_turn_greedy_mixed_stop_boundaries": true,
+    "six_turn_sampled_seeded_replay": true,
+    "six_turn_sampled_mixed_stop_boundaries": true,
+    "ram_server_alive_before_owned_stop": true,
+    "ram_server_exit_zero": true,
+    "restart_disk_restore_exact": true,
+    "restart_reuses_disk_whole_prompt": true,
+    "disk_server_alive_before_owned_stop": true,
+    "disk_server_exit_zero": true
+   },
+   "native_server_exit_codes": {
+    "ram": 0,
+    "disk_restart": 0
+   },
+   "max_peer_physical_execution_width": 1,
+   "completion_sha256_equal_to_0_1_0_report": {
+    "cold": true,
+    "unchanged": true,
+    "other-image": true,
+    "after-cancel": true,
+    "disk-restored": true
+   },
+   "completion_sha256_equal_to_0_1_1_report": {
+    "cold": true,
+    "unchanged": true,
+    "other-image": true,
+    "after-cancel": true,
+    "disk-restored": true
+   }
+  },
+  {
+   "mode": "vision-ar",
+   "status": "pass",
+   "actual_outer_exit_code": 0,
+   "report_sha256": "45de871240f45e0e9682a78d54ed690c14dabe5ddb9d0556b8dcf9e1f673bab4",
+   "checks_passed": 21,
+   "checks": {
+    "model_discovery": true,
+    "cold_request_executed": true,
+    "unchanged_retry_exact": true,
+    "unchanged_retry_reuses_whole_prompt": true,
+    "different_image_not_reused": true,
+    "interleaved_requests_isolated": true,
+    "native_host_selected_full_batch_width": true,
+    "sampled_json_schema": true,
+    "stream_nonstream_seeded_replay_exact": true,
+    "stream_cancelled_after_real_content": true,
+    "retry_after_cancel_exact": true,
+    "six_turn_greedy_seeded_replay": true,
+    "six_turn_greedy_mixed_stop_boundaries": true,
+    "six_turn_sampled_seeded_replay": true,
+    "six_turn_sampled_mixed_stop_boundaries": true,
+    "ram_server_alive_before_owned_stop": true,
+    "ram_server_exit_zero": true,
+    "restart_disk_restore_exact": true,
+    "restart_reuses_disk_whole_prompt": true,
+    "disk_server_alive_before_owned_stop": true,
+    "disk_server_exit_zero": true
+   },
+   "native_server_exit_codes": {
+    "ram": 0,
+    "disk_restart": 0
+   },
+   "max_peer_physical_execution_width": 8,
+   "completion_sha256_equal_to_0_1_0_report": {
+    "cold": true,
+    "unchanged": true,
+    "other-image": true,
+    "after-cancel": true,
+    "disk-restored": true
+   },
+   "completion_sha256_equal_to_0_1_1_report": {
+    "cold": true,
+    "unchanged": true,
+    "other-image": true,
+    "after-cancel": true,
+    "disk-restored": true
+   }
+  }
+ ],
+ "docling_greedy_conversation_ar_mtp_hashes_equal": true,
+ "home_audit": {
+  "docling-ar": {
+   "home_paths_matching_miopen": 0,
+   "home_files": 8,
+   "home_files_outside_comgr_cache": 0,
+   "home_files_outside_miopen_and_comgr": 0,
+   "home_comgr_cache_bytes": 21027400,
+   "home_by_dir": {
+    ".config/miopen": {
+     "files": 0,
+     "bytes": 0
+    },
+    ".cache/miopen": {
+     "files": 0,
+     "bytes": 0
+    },
+    ".cache/comgr": {
+     "files": 8,
+     "bytes": 21027400
+    }
+   },
+   "home_miopen_files": [],
+   "private_tmpdir_miopen_lockfiles": [],
+   "step_log": {
+    ".config/miopen": "absent",
+    ".cache/miopen": "absent",
+    ".cache/comgr": {
+     "files": 8,
+     "bytes": 21027400
+    },
+    "other_home_files": 0,
+    "tmpdir_miopen_lockfiles": [],
+    "miopen_files": [],
+    "real_home_unchanged": true,
+    "shared_tmp_miopen_lockfiles": [
+     "drwxrwxrwx 2 tom users 4096 2026-12-09 12:55:58.593300202 +0100 /tmp/miopen-lockfiles"
+    ]
+   }
+  },
+  "docling-mtp": {
+   "home_paths_matching_miopen": 0,
+   "home_files": 8,
+   "home_files_outside_comgr_cache": 0,
+   "home_files_outside_miopen_and_comgr": 0,
+   "home_comgr_cache_bytes": 21027400,
+   "home_by_dir": {
+    ".config/miopen": {
+     "files": 0,
+     "bytes": 0
+    },
+    ".cache/miopen": {
+     "files": 0,
+     "bytes": 0
+    },
+    ".cache/comgr": {
+     "files": 8,
+     "bytes": 21027400
+    }
+   },
+   "home_miopen_files": [],
+   "private_tmpdir_miopen_lockfiles": [],
+   "step_log": {
+    ".config/miopen": "absent",
+    ".cache/miopen": "absent",
+    ".cache/comgr": {
+     "files": 8,
+     "bytes": 21027400
+    },
+    "other_home_files": 0,
+    "tmpdir_miopen_lockfiles": [],
+    "miopen_files": [],
+    "real_home_unchanged": true,
+    "shared_tmp_miopen_lockfiles": [
+     "drwxrwxrwx 2 tom users 4096 2026-12-09 12:55:58.593300202 +0100 /tmp/miopen-lockfiles"
+    ]
+   }
+  },
+  "vision-ar": {
+   "home_paths_matching_miopen": 6,
+   "home_files": 528,
+   "home_files_outside_comgr_cache": 3,
+   "home_files_outside_miopen_and_comgr": 0,
+   "home_comgr_cache_bytes": 582848880,
+   "home_by_dir": {
+    ".config/miopen": {
+     "files": 2,
+     "bytes": 423
+    },
+    ".cache/miopen": {
+     "files": 1,
+     "bytes": 118784
+    },
+    ".cache/comgr": {
+     "files": 525,
+     "bytes": 582848880
+    }
+   },
+   "home_miopen_files": [
+    {
+     "path": ".config/miopen/gfx115128.HIP.3_6_1_.ufdb.txt",
+     "bytes": 407
+    },
+    {
+     "path": ".config/miopen/gfx115128.HIP.3_6_1_.ufdb.txt.time",
+     "bytes": 16
+    },
+    {
+     "path": ".cache/miopen/3.6.1./gfx1151_20.ukdb",
+     "bytes": 118784
+    }
+   ],
+   "private_tmpdir_miopen_lockfiles": [
+    "3da73c5c09584be6f933fb3a6901b702_gfx115128.HIP.3_6_1_.udb.txt.lock",
+    "3da73c5c09584be6f933fb3a6901b702_gfx115128.HIP.3_6_1_.ufdb.txt.lock",
+    "d41d8cd98f00b204e9800998ecf8427e_:memory:gfx1151.lock"
+   ],
+   "step_log": {
+    ".config/miopen": {
+     "files": 2,
+     "bytes": 423
+    },
+    ".cache/miopen": {
+     "files": 1,
+     "bytes": 118784
+    },
+    ".cache/comgr": {
+     "files": 525,
+     "bytes": 582848880
+    },
+    "other_home_files": 0,
+    "tmpdir_miopen_lockfiles": [
+     "3da73c5c09584be6f933fb3a6901b702_gfx115128.HIP.3_6_1_.udb.txt.lock",
+     "3da73c5c09584be6f933fb3a6901b702_gfx115128.HIP.3_6_1_.ufdb.txt.lock",
+     "d41d8cd98f00b204e9800998ecf8427e_:memory:gfx1151.lock"
+    ],
+    "miopen_files": [
+     {
+      "path": "gfx115128.HIP.3_6_1_.ufdb.txt",
+      "bytes": 407
+     },
+     {
+      "path": "gfx115128.HIP.3_6_1_.ufdb.txt.time",
+      "bytes": 16
+     },
+     {
+      "path": "3.6.1./gfx1151_20.ukdb",
+      "bytes": 118784
+     }
+    ],
+    "real_home_unchanged": true,
+    "shared_tmp_miopen_lockfiles": [
+     "drwxrwxrwx 2 tom users 4096 2026-12-09 12:55:58.593300202 +0100 /tmp/miopen-lockfiles"
+    ]
+   }
+  }
+ },
+ "scope": "Same three serving_check.py gates and manifests as tests/fixtures/serving-qualification/gufo040.json, on granite 0.1.2 modules with the .#default wrapper; fresh private HOME and TMPDIR per gate. Prefix/cache/HTTP conformance only.",
+ "timing_qualified": false,
+ "privacy": "No image, prompt, complete model output or recoverable token sequence included."
+}
