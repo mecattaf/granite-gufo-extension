@@ -225,9 +225,16 @@ triggers, but do not establish that every affected path is unreachable.
 
 Main's API `0.3.67` accepts this extension's `>= 0.3.65` floor: revisions within
 one compatibility series are additive. A main build requires rebuilding the
-module with its matching SDK/build ID. Experimental `state_memory` headers are
-explicitly outside the compatibility promise, so a successful manifest check
-alone does not qualify source compilation or runtime behavior. No installed
+module with its matching SDK/build ID. The experimental
+`<gufo/ext/experimental/state_memory.hpp>` and
+`<gufo/ext/experimental/admission_query.hpp>` headers are explicitly outside
+the compatibility promise, so a successful manifest check alone does not
+qualify source compilation or runtime behavior. Release 0.1.1 removed the
+remaining no-promise family dependency: it includes no
+`<gufo/ext/families/...>` header and does not link `gufo::qwen_family`, and
+decodes images through the versioned `<gufo/ext/image.hpp>`. See
+[Gufo compatibility](../README.md#gufo-compatibility) for what each
+experimental header supplies and the Gufo revisions reviewed. No installed
 host change or replacement was performed by this audit.
 
 ## Distribution rules relevant to this extension

@@ -37,6 +37,38 @@ Use HTTP for image inference on Gufo 0.40.0. That release predates the merged
 Accepting `--image` is therefore not a valid image-inference check on 0.40.
 See the [source audit](docs/UPSTREAM-AUDIT.md#runner-cli-image-requests).
 
+## Gufo compatibility
+
+The manifest's `api_version` `>= 0.3.65` is a floor only
+([gufo-org/gufo-extension#56](https://github.com/gufo-org/gufo-extension/issues/56)):
+it names the promised extension API these sources need, not the Gufo releases
+they build against. A module must still be built with the exact SDK of the
+Gufo that loads it.
+
+The sources include no `families/` header and do not link `gufo::qwen_family`.
+Image decoding uses `gufo::core::DecodeImage` from the versioned
+`<gufo/ext/image.hpp>`, implemented by `gufo_ext_core`; Granite does all image
+preprocessing itself. Exactly two headers without an API promise remain:
+
+- `<gufo/ext/experimental/state_memory.hpp>`, included by
+  `src/granite/session.hpp`, provides `mem::SessionState::Create`, `data`,
+  `region` and `account`, `Region::Ensure` and `mem::DemandMapped()`. They
+  allocate and map the session state declared with the promised
+  `<gufo/ext/state.hpp>`; Gufo offers no promised allocator.
+- `<gufo/ext/experimental/admission_query.hpp>`, included by
+  `src/granite/runner.cpp`, provides `hip::QueryAdmissionMemory()` for the
+  runner's `state_capacity_bytes`. Without it the host skips the
+  state-capacity admission check.
+
+| Gufo | Commit | Extension API | Granite status |
+| --- | --- | --- | --- |
+| 0.39.0 | `ca42c1761cc900cd823961e58d9c02ee9bf86133` | 0.3.65 | 0.1.0 sources built and qualified (historical); 0.1.1 not rebuilt |
+| 0.40.0 | `37f2000f4a46aea9a63e481c1fa26c7b014d4f21` | 0.3.67 | Target. 0.1.0 built and qualified; 0.1.1 build pending |
+| 0.41.0 | `06aea4c2a05a199eb053e10a14ec6ee4b858673f` | 0.3.76 | Not built. The two experimental headers and the image header were reviewed: the declarations Granite uses from them are unchanged from 0.40.0 |
+
+Before using a newer Gufo, diff the two experimental headers (and the headers
+they include) against 0.40.0, then rebuild the module with that Gufo's SDK.
+
 ## Build a pinned package
 
 ```sh
