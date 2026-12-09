@@ -46,7 +46,8 @@ nix build
 ```
 
 This builds the module using Gufo's own installer and exact release SDK. Nix
-supplies locked Cargo sources and pinned native AOTriton/MIOpen dependencies,
+supplies locked Cargo sources, the pinned Gufo release's Rust toolchain and
+pinned native AOTriton/MIOpen dependencies,
 including headers, libraries, `gfx115x` attention images, convolution support
 and their notices. The result retains the dependency closure. See
 [nix/README.md](nix/README.md) for the numerical-library source pins and build
@@ -65,18 +66,36 @@ Prepare the declared dependencies explicitly before invoking the installer:
 
 ```sh
 nix build .#dependencies --out-link result-dependencies
-# The pinned development shell supplies Cargo; this is the explicit fetch step.
-nix develop --command cargo fetch --locked --manifest-path src/granite/tokenizer-rs/Cargo.toml
+# The declared Rust toolchain; this is the explicit fetch step.
+PATH="$PWD/result-dependencies/bin:$PATH" \
+  cargo fetch --locked --manifest-path src/granite/tokenizer-rs/Cargo.toml
 export PKG_CONFIG_LIBDIR="$PWD/result-dependencies/lib/pkgconfig"
 gufo extension install "$PWD" --yes
 gufo diagnose --section extensions --json
 ```
 
 Configure and build use Cargo `--frozen`; they never fetch missing sources.
-The SDK provides the exact C/C++/HIP compilers, Rust compiler and archiver.
-`granite-aotriton` and `granite-miopen` are the declared pkg-config dependencies.
+The SDK records and checks the C/C++/HIP compilers, and the archiver comes
+with them. It records no Rust toolchain. Cargo and rustc come only from the
+declared pkg-config module `granite-rust-toolchain`, whose prefix must be a
+Rust toolchain root containing `bin/cargo` and `bin/rustc`; configure searches
+nowhere else. The flake's `dependencies` output builds that module from the
+pinned Gufo's own `rust-toolchain.toml` and locked rust-overlay input (Rust
+1.88.0 for Gufo 0.40.0).
+`granite-aotriton`, `granite-miopen` and `granite-rust-toolchain` are the
+declared pkg-config dependencies.
 Gufo resolves those modules through pkg-config; the manifest does not install
 Nix packages automatically. The flake supplies the dependencies explicitly.
+Without Nix, describe a Rust 1.88.0 toolchain with a file named
+`granite-rust-toolchain.pc` in a directory on `PKG_CONFIG_LIBDIR`:
+
+```text
+prefix=/absolute/path/to/rust-1.88.0
+Name: granite-rust-toolchain
+Description: Rust toolchain for the Granite tokenizer
+Version: 1.88.0
+```
+
 Preserve the source-built AOTriton library with `lib/aotriton.images`, and the
 MIOpen libraries with `share/miopen/db`. Source MIOpen compiles kernels through
 HIPRTC; this package ships no wheel-specific `.kpack` kernel bundle. An existing Gufo needs its matching SDK installed.

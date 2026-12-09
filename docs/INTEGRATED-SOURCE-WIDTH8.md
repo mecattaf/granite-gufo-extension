@@ -80,6 +80,9 @@ full Gufo 0.40 source at commit
 `-DGUFO_EXTENSION_DIRS=/absolute/extension/source`, using its native development
 environment and default arithmetic flags, then build the explicit
 `granite_batch_runner_probe` target (or the required CPU test target).
+Set `PKG_CONFIG_LIBDIR` to the `lib/pkgconfig` directory of the flake's
+`dependencies` output: configure requires all three declared modules,
+including `granite-rust-toolchain`, which alone supplies Cargo and rustc.
 Stage the source on `strix-coordinator` first. Do not build on the NAS. Before
 a Nix build,
 check that `/nix` on the build host has at least 25 GB free. The plan uses one

@@ -19,6 +19,11 @@ vendored in this repository.
   `src/granite/tokenizer-rs/Cargo.toml`; every transitive revision and source
   checksum is pinned in the adjacent Cargo.lock. Explicit preparation or Nix's
   Cargo vendor derivation retains each dependency's own license files.
+- **Rust toolchain:** a build tool, declared as the pkg-config module
+  `granite-rust-toolchain`. The flake pins it to the Gufo release's own
+  `rust-toolchain.toml` (Rust 1.88.0 for Gufo 0.40.0) through Gufo's locked
+  rust-overlay input. Rust's standard library (MIT OR Apache-2.0) is
+  statically linked into the tokenizer archive and therefore the module.
 - **AOTriton 0.14.50:** MIT, copyright 2024-2025 Advanced Micro Devices, Inc.
   The standalone C++ library is built from Git revision
   `7a6963a7265d2cf0fc48c6a63464386134d32483`; its matching reference kernel

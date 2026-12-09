@@ -8,6 +8,25 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       engine = gufo.packages.${system}.release;
+      # Gufo's SDK records no Rust toolchain. Use the pinned Gufo release's own
+      # rust-toolchain.toml through its locked rust-overlay input, and declare
+      # it to the tokenizer as the pkg-config module granite-rust-toolchain.
+      rustToolchainFile = "${gufo}/rust-toolchain.toml";
+      rustChannel = (builtins.fromTOML (builtins.readFile rustToolchainFile)).toolchain.channel;
+      rustToolchain = (import nixpkgs {
+        inherit system;
+        overlays = [ gufo.inputs.rust-overlay.overlays.default ];
+      }).rust-bin.fromRustupToolchainFile rustToolchainFile;
+      rustToolchainPkgConfig = pkgs.runCommand "granite-rust-toolchain-${rustChannel}" { } ''
+        mkdir -p "$out/lib/pkgconfig"
+        cat > "$out/lib/pkgconfig/granite-rust-toolchain.pc" <<EOF
+        prefix=${rustToolchain}
+        bindir=\''${prefix}/bin
+        Name: granite-rust-toolchain
+        Description: Rust ${rustChannel} (cargo, rustc) of the pinned Gufo release, for the Granite tokenizer
+        Version: ${rustChannel}
+        EOF
+      '';
       cargoDeps = pkgs.rustPlatform.importCargoLock {
         lockFile = ./src/granite/tokenizer-rs/Cargo.lock;
       };
@@ -20,7 +39,9 @@
       };
       dependencies = pkgs.symlinkJoin {
         name = "granite-native-build-dependencies";
-        paths = [ aotriton miopen ];
+        # The toolchain itself is joined too, so result-dependencies/bin/cargo
+        # exists and a --define-prefix lookup still finds bin/cargo.
+        paths = [ aotriton miopen rustToolchain rustToolchainPkgConfig ];
       };
       # Use Gufo's own installer and exact release SDK. The extra setup supplies
       # declared native dependencies and Cargo's locked sources, all offline.
@@ -46,7 +67,7 @@
       '';
       package = pkgs.runCommand "gufo-granite-0.40.0" {
         nativeBuildInputs = [ pkgs.makeWrapper ];
-        passthru = { inherit engine modules aotriton miopen cargoDeps; };
+        passthru = { inherit engine modules aotriton miopen cargoDeps rustToolchain; };
         meta.mainProgram = "gufo";
       } ''
         mkdir -p "$out/bin"
@@ -58,10 +79,11 @@
         default = package;
         inherit modules aotriton miopen dependencies;
         cargo-deps = cargoDeps;
+        rust-toolchain = rustToolchain;
       };
       devShells.${system}.default = pkgs.mkShell {
         inputsFrom = [ gufo.devShells.${system}.default ];
-        packages = [ aotriton miopen ];
+        packages = [ aotriton miopen rustToolchain ];
         PKG_CONFIG_LIBDIR = "${dependencies}/lib/pkgconfig";
       };
     };
