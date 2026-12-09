@@ -51,7 +51,8 @@ vendored in this repository.
   API library and gfx1151 CK convolution library from source and retains the
   matching headers and readable system performance databases. It is built
   with `MIOPEN_DISABLE_USERDB=ON`, so it keeps no user database or kernel
-  cache under `$HOME`. No precompiled KDB or kpack is installed. Runtime compilation uses the declared native
+  cache under `$HOME`; `nix/miopen-disable-userdb.patch` modifies two MIOpen
+  headers so that option compiles at this commit. No precompiled KDB or kpack is installed. Runtime compilation uses the declared native
   HIPRTC/COMGR libraries and readable kernel sources. The full MIOpen license
   is in `licenses/miopen-LICENSE.md` and the installed dependency package.
   No Torch or Python runtime is linked.

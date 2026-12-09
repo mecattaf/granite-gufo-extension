@@ -122,6 +122,13 @@ convolution keeps MIOpen's Find result per tile count for the life of its
 handle, so Find runs once per tile count. The flag changes the MIOpen store
 path, which requires a full MIOpen/CK rebuild and new qualification evidence.
 
+At the pinned commit (and upstream develop) `MIOPEN_DISABLE_USERDB=ON` does not
+compile: `MultiFileDb` drops its `_user` member but still calls it, and the user
+Find-db record constructs a `RamDb` from a `DbKinds` alone.
+`miopen-disable-userdb.patch` keeps `_user`, whose databases latch MIOpen's own
+`IsUserDbDisabled()` switch (true under this option) and skip all file I/O, and
+gives the user Find-db record no database, so each Find regenerates.
+
 When qualifying another MIOpen build that keeps user databases, such as the
 Torch reference's, set its documented `MIOPEN_CUSTOM_CACHE_DIR` and
 `MIOPEN_USER_DB_PATH` to fresh evidence directories; the 0.1.0 source MIOpen

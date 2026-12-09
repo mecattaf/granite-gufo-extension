@@ -25,6 +25,12 @@ miopen.overrideAttrs (old: {
   # I/O. The system database is still read next to the library, from
   # <lib>/../share/miopen/db. The installed miopen/config.h records the
   # setting, and the extension's configure step requires it.
+  # At this commit (and upstream develop) that option does not compile:
+  # MultiFileDb drops its _user member but still calls it, and the user
+  # Find-db record constructs a RamDb from a DbKinds alone. The patch keeps
+  # _user, whose databases latch IsUserDbDisabled() (true under this option)
+  # and skip all file I/O, and gives the user Find-db record no database.
+  patches = (old.patches or [ ]) ++ [ ./miopen-disable-userdb.patch ];
   cmakeFlags = old.cmakeFlags ++ [
     (lib.cmakeBool "MIOPEN_USE_MLIR" false)
     (lib.cmakeBool "MIOPEN_DISABLE_USERDB" true)
