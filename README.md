@@ -104,6 +104,13 @@ Description: Rust toolchain for the Granite tokenizer
 Version: 1.88.0
 ```
 
+Gufo itself reports a missing `.pc` file as `extension granite requires
+pkg-config module ...`. Configure then verifies the declared native packages
+before compiling: exactly AOTriton 0.14.50 and MIOpen 3.6.1, the headers the
+extension includes, every library in the manifest's `runtime_libraries`, and
+its `install_data`: the `gfx115x` attention images in `lib/aotriton.images`
+and `share/miopen/db` beside the MIOpen library.
+
 Preserve the source-built AOTriton library with `lib/aotriton.images`, and the
 MIOpen libraries with `share/miopen/db`. Source MIOpen compiles kernels through
 HIPRTC; this package ships no wheel-specific `.kpack` kernel bundle. An existing Gufo needs its matching SDK installed.

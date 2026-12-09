@@ -47,6 +47,58 @@ if(TARGET granite_tokenizer_test)
   endforeach()
 endif()
 if(TARGET gufo_granite_hip)
+  # Check the declared native packages before any compile: the qualified
+  # versions, the headers this extension includes, and the files the
+  # manifest's runtime_libraries and install_data name. The host's
+  # pkg_check_modules call cached each module's _VERSION, _INCLUDEDIR and
+  # _LIBDIR; this only reads files.
+  foreach(_granite_module IN ITEMS granite-aotriton granite-miopen)
+    if("${${_granite_module}_INCLUDEDIR}" STREQUAL "" OR
+       "${${_granite_module}_LIBDIR}" STREQUAL "")
+      message(FATAL_ERROR
+        "granite: pkg-config module ${_granite_module} defines no includedir or "
+        "libdir; use the flake's dependencies output (nix build .#dependencies)")
+    endif()
+  endforeach()
+  foreach(_granite_pin IN ITEMS granite-aotriton=0.14.50 granite-miopen=3.6.1)
+    string(REPLACE "=" ";" _granite_pin "${_granite_pin}")
+    list(GET _granite_pin 0 _granite_module)
+    list(GET _granite_pin 1 _granite_qualified)
+    if(NOT "${${_granite_module}_VERSION}" STREQUAL "${_granite_qualified}")
+      message(FATAL_ERROR
+        "granite: pkg-config module ${_granite_module} has version "
+        "'${${_granite_module}_VERSION}', not ${_granite_qualified}. The numerical "
+        "qualification and the manifest's runtime_libraries are bound to "
+        "${_granite_qualified}; use the flake's dependencies output.")
+    endif()
+  endforeach()
+  # MIOpen reads its system database at <its library directory>/../share/miopen/db.
+  get_filename_component(_granite_miopen_root "${granite-miopen_LIBDIR}" DIRECTORY)
+  foreach(_granite_check IN ITEMS
+      "FILE|${granite-aotriton_INCLUDEDIR}/aotriton/flash.h|the AOTriton header"
+      "FILE|${granite-aotriton_LIBDIR}/libaotriton_v2.so.0.14.50|runtime_libraries"
+      "DIRECTORY|${granite-aotriton_LIBDIR}/aotriton.images|install_data lib/aotriton.images"
+      "FILE|${granite-aotriton_LIBDIR}/aotriton.images/amd-gfx115x/flash/attn_fwd.zip|install_data lib/aotriton.images"
+      "FILE|${granite-miopen_INCLUDEDIR}/miopen/miopen.h|the MIOpen header"
+      "FILE|${granite-miopen_LIBDIR}/libMIOpen.so.1|runtime_libraries"
+      "FILE|${granite-miopen_LIBDIR}/libMIOpenCKGroupedConv_gfx1151.so|runtime_libraries"
+      "DIRECTORY|${_granite_miopen_root}/share/miopen/db|install_data share/miopen/db")
+    string(REPLACE "|" ";" _granite_check "${_granite_check}")
+    list(GET _granite_check 0 _granite_kind)
+    list(GET _granite_check 1 _granite_path)
+    list(GET _granite_check 2 _granite_field)
+    if(_granite_kind STREQUAL "DIRECTORY")
+      if(IS_DIRECTORY "${_granite_path}")
+        continue()
+      endif()
+    elseif(EXISTS "${_granite_path}" AND NOT IS_DIRECTORY "${_granite_path}")
+      continue()
+    endif()
+    message(FATAL_ERROR
+      "granite: missing ${_granite_path} (${_granite_field}). The declared "
+      "pkg-config modules must describe the flake's dependencies output "
+      "(nix build .#dependencies) or an installation with the same files.")
+  endforeach()
   target_link_libraries(gufo_granite_hip PRIVATE granite_hf_tokenizer)
   target_compile_definitions(gufo_granite_hip PRIVATE GRANITE_PROVIDER_RUNTIME=1)
   target_include_directories(gufo_granite_hip PRIVATE
