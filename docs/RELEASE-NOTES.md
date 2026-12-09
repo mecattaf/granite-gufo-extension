@@ -1,3 +1,41 @@
+# Release notes 0.1.1
+
+This release answers the registry review of 0.1.0
+([gufo-org/gufo-extension#48](https://github.com/gufo-org/gufo-extension/pull/48)).
+Model arithmetic, weights, model pins, the tokenizer crate and `Cargo.lock`
+are unchanged.
+
+- The sources include no `families/` header and no longer link
+  `gufo::qwen_family`. Image decoding uses `gufo::core::DecodeImage` from the
+  versioned `<gufo/ext/image.hpp>`, implemented by `gufo_ext_core`.
+- Two experimental headers remain, `state_memory.hpp` and
+  `admission_query.hpp`; [Gufo compatibility](../README.md#gufo-compatibility)
+  explains what each supplies. `api_version` stays `>= 0.3.65`, a floor
+  ([gufo-org/gufo-extension#56](https://github.com/gufo-org/gufo-extension/issues/56)).
+- The Rust toolchain is declared as the pkg-config module
+  `granite-rust-toolchain`. The flake builds it from the pinned Gufo's own
+  `rust-toolchain.toml` (Rust 1.88.0 for Gufo 0.40.0). Gufo's SDK provides no
+  Rust toolchain, and configure searches only that module's prefix.
+- Configure fails early, reading files only, when the Rust toolchain is
+  missing; when crates.io packages are not prepared for `cargo --frozen` and
+  no Cargo source replacement is configured; when AOTriton or MIOpen is not
+  0.14.50 or 3.6.1 or lacks a header, a `runtime_libraries` entry or its
+  `install_data`; and when MIOpen was built without `MIOPEN_DISABLE_USERDB`.
+- MIOpen is built with `MIOPEN_DISABLE_USERDB=ON` and keeps no Find database,
+  performance database or kernel cache under `$HOME`. The patch convolution
+  keeps the Find result per tile count for the life of its handle, so a
+  server process compiles and selects those kernels once per tile count.
+- New reviewable surface: configure reads `CARGO_HOME`, `HOME`,
+  `CARGO_SOURCE_CRATES_IO_REPLACE_WITH` and Cargo config files. Shipped C++
+  gains no environment reads, process launches or network access.
+
+Verification of 0.1.1 is pending. The module build against the Gufo 0.40.0
+SDK, the negative configure checks, the source-MIOpen Vision qualification,
+the teacher-ID checks, the 63 HTTP checks and the first-request Vision
+latency per tile count have not run yet. These notes are updated only from
+their results. The 0.1.0 results below keep their provenance and do not bind
+0.1.1.
+
 # Release notes 0.1.0
 
 Native Gufo extensions for **Granite Docling V2 2B** and **Granite Vision 5.0

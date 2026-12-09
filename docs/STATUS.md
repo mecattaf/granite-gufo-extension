@@ -29,16 +29,24 @@ source libraries pass the unchanged operator and encoder gates in the retained
 
 ## Release 0.1.1 changes pending re-verification
 
-Release 0.1.1 builds MIOpen with `MIOPEN_DISABLE_USERDB=ON`, so it keeps no
-Find database, performance database or kernel cache under `$HOME`. The patch
-convolution now keeps MIOpen's Find result per tile count for the life of its
-handle. This changes the MIOpen store path, `patch_convolution.cpp` and
-`runner.cpp`, so the 0.1.0 evidence below does not bind 0.1.1. The
-source-MIOpen Vision qualification
-(`tests/fixtures/vision-qualification/source-miopen.json` scope), the Vision
-teacher-ID checks and the 63 HTTP checks must be re-recorded against the new
-build. Until those runs complete, they are pending; this section is updated
-only from their actual results.
+Release 0.1.1 answers the registry review of 0.1.0; see the
+[release notes](RELEASE-NOTES.md#release-notes-011). It builds MIOpen with
+`MIOPEN_DISABLE_USERDB=ON`, so MIOpen keeps no Find database, performance
+database or kernel cache under `$HOME`. The patch convolution now keeps
+MIOpen's Find result per tile count for the life of its handle. The runner
+and probes include `<gufo/ext/image.hpp>` instead of the Qwen family header,
+the tokenizer builds with the declared `granite-rust-toolchain`, and
+configure checks the toolchain, prepared crates and native packages. Model
+arithmetic and weights are unchanged.
+
+These changes alter the MIOpen store path, `patch_convolution.cpp`,
+`runner.cpp` and the build inputs, so the 0.1.0 evidence below does not bind
+0.1.1. Pending, until the runs complete: the module build against the Gufo
+0.40.0 SDK, the negative configure checks, the source-MIOpen Vision
+qualification (`tests/fixtures/vision-qualification/source-miopen.json`
+scope), the Vision and Docling teacher-ID checks, the 63 HTTP checks and the
+first-request Vision latency per tile count. This section is updated only
+from their actual results.
 
 ## Fresh Gufo 0.40 host checks
 

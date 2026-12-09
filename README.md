@@ -22,6 +22,10 @@ metric is device-global HIP usage, not model weight memory; see
 Git-URL installation and the two installed-artifact image smokes are recorded
 in a release-attached `installation-verification.json` bound to the exact
 tagged commit. This source snapshot does not claim those checks have run.
+The build, HTTP, benchmark and memory results above were recorded for release
+0.1.0. Release 0.1.1 changes the build inputs and MIOpen; its re-verification
+is pending, see
+[status](docs/STATUS.md#release-011-changes-pending-re-verification).
 Retained Gufo
 0.39.0 measurements keep their original provenance. The model arithmetic is
 unchanged.
@@ -62,7 +66,7 @@ preprocessing itself. Exactly two headers without an API promise remain:
 
 | Gufo | Commit | Extension API | Granite status |
 | --- | --- | --- | --- |
-| 0.39.0 | `ca42c1761cc900cd823961e58d9c02ee9bf86133` | 0.3.65 | 0.1.0 sources built and qualified (historical); 0.1.1 not rebuilt |
+| 0.39.0 | `ca42c1761cc900cd823961e58d9c02ee9bf86133` | 0.3.65 | Historical: the production sources of 0.1.0 were built and qualified; 0.1.1 not rebuilt |
 | 0.40.0 | `37f2000f4a46aea9a63e481c1fa26c7b014d4f21` | 0.3.67 | Target. 0.1.0 built and qualified; 0.1.1 build pending |
 | 0.41.0 | `06aea4c2a05a199eb053e10a14ec6ee4b858673f` | 0.3.76 | Not built. The two experimental headers and the image header were reviewed: the declarations Granite uses from them are unchanged from 0.40.0 |
 
