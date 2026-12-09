@@ -12,12 +12,17 @@ to the exact tagged commit by release-attached `installation-verification.json`;
 this source snapshot does not claim those checks have run. The source-built
 dependency outputs are identical
 to those in the retained Gufo 0.39 qualification, whose numerical proof remains
-versioned separately. Release 0.1.1 changes the MIOpen derivation (below), so
-its MIOpen output is not the one these proofs record. The 0.1.1 output,
+versioned separately. Release 0.1.2 uses these same outputs: its MIOpen
+recipe is 0.1.0's, byte for byte, and its
+[build proof](../tests/fixtures/numeric-qualification/gufo040-build-0.1.2.json)
+and [source-MIOpen Vision proof](../tests/fixtures/vision-qualification/source-miopen-0.1.2.json)
+record the same store path,
+`/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1`; see
+[status](../docs/STATUS.md#release-012-re-verification). Release 0.1.1 had
+changed the MIOpen derivation (below); its output,
 `/nix/store/j53k3myg0s3kx5lql5vv54hpwhg0rznc-granite-miopen-source-3.6.1`, has
 its own [build proof](../tests/fixtures/numeric-qualification/gufo040-build-0.1.1.json)
-and [source-MIOpen Vision proof](../tests/fixtures/vision-qualification/source-miopen-0.1.1.json);
-see [status](../docs/STATUS.md#release-011-re-verification).
+and [source-MIOpen Vision proof](../tests/fixtures/vision-qualification/source-miopen-0.1.1.json).
 
 Against the unchanged operator and vision fixtures, the retained source
 libraries pass 32 operator checks
@@ -124,12 +129,13 @@ request of every process about 3 s slower. 0.1.2 returns to 0.1.0's recipe
 unchanged, so the MIOpen store path equals 0.1.0's. The patch convolution
 still keeps MIOpen's Find result per tile count for the life of its handle.
 
-When qualifying another MIOpen build that keeps user databases, such as the
-Torch reference's, set its documented `MIOPEN_CUSTOM_CACHE_DIR` and
-`MIOPEN_USER_DB_PATH` to fresh evidence directories; the 0.1.0 source MIOpen
-qualification did this. It avoids accidentally validating a kernel or Find
-record cached by a local wheel control. Keep the package's system performance
-data enabled. Do not delete or change the live user's cache.
+When qualifying an MIOpen build, this one or another such as the Torch
+reference's, set its documented `MIOPEN_CUSTOM_CACHE_DIR` and
+`MIOPEN_USER_DB_PATH` to fresh evidence directories; the 0.1.0 and 0.1.2
+source-MIOpen qualifications did this. It avoids accidentally validating a
+kernel or Find record cached by an earlier run or a local wheel control. Keep
+the package's system performance data enabled. Do not delete or change the
+live user's cache.
 
 `flake.nix` also declares the tokenizer's Rust toolchain. Gufo's SDK records
 its C/C++/HIP compilers but no Rust toolchain, so `rustToolchain` evaluates the

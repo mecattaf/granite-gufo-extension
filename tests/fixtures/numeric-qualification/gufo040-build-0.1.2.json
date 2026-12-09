@@ -1,0 +1,158 @@
+{
+  "schema": "granite.build-0.1.2.v1",
+  "pass": true,
+  "granite_revision": "01c99193f0c9cfa942efc4f3c36c8313aad830ac",
+  "release": "0.1.2",
+  "date": "2026-12-09",
+  "host": "strix-coordinator gfx1151",
+  "gufo": {
+    "version": "0.40.0",
+    "revision": "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
+    "api_version": "0.3.67",
+    "engine": "/nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0/bin/gufo",
+    "sdk": "/nix/store/mwk8zr3wzm1rjl6xnclrgkwn9cndqlx7-gufo-0.40.0-sdk/lib/gufo/sdk",
+    "sdk_build_id": "2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172"
+  },
+  "pinned_build": {
+    "command": "nix build .#dependencies .#modules .#default (other flags not recorded; the log prints the three output paths, then EXIT=0)",
+    "exit": 0,
+    "derivations_built": [
+      "granite-native-build-dependencies",
+      "gufo-granite-modules-0.1.2",
+      "gufo-granite-0.40.0"
+    ],
+    "miopen_and_aotriton_rebuilt": false,
+    "outputs": {
+      "dependencies": "/nix/store/4cj7lrra9b99ik300fqbxdcqq832fp2j-granite-native-build-dependencies",
+      "modules": "/nix/store/z56krp8w466a41nr2xav8r91vfd9kkhh-gufo-granite-modules-0.1.2",
+      "default": "/nix/store/4z6adknbcd652n7ypyf7isb3mxw8b080-gufo-granite-0.40.0"
+    },
+    "module": "/nix/store/z56krp8w466a41nr2xav8r91vfd9kkhh-gufo-granite-modules-0.1.2/granite/modules/2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172.so",
+    "module_sha256": "0728083ad81f80a63fa3294e10b04e99915583ce65276366ec5dba65c1632f7c",
+    "module_ldd": {
+      "libMIOpen.so.1": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+      "libaotriton_v2.so.0.14.50": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50"
+    },
+    "installed_source_digest": "sha256:cf7eb9e166a6ffcee927106df5102f6c3ac87deab39beea34d211fd9acbab7ac",
+    "installed_source_digest_equals_registry_tool_digest_of_clean_checkout": true,
+    "installed_source_has_miopen_disable_userdb_patch": false,
+    "configure_rust_line": "granite: Rust 1.88.0: /nix/store/7n7idvsla4z9ix00yj581fy7qy3lpfyi-rust-minimal-1.88.0/bin/cargo, /nix/store/7n7idvsla4z9ix00yj581fy7qy3lpfyi-rust-minimal-1.88.0/bin/rustc",
+    "rust_toolchain_equals_0_1_1": true,
+    "granite_compiler_warnings": "-Wmissing-field-initializers only, in src/granite/provider.cpp and src/granite/runner.cpp, as in 0.1.1",
+    "default_wrapper": "exports GUFO_EXTENSIONS_DIR as the modules output above; with a private HOME and TMPDIR, 'gufo --version' reports gufo 0.40.0 (37f2000), Extension API 0.3.67 and granite 0.1.2, 'gufo extension list --json' shows granite 0.1.2 ready, and 'gufo diagnose --section extensions --json' shows granite-docling-v2-2b and granite-vision-5-0-4b available. HOME and TMPDIR stayed empty."
+  },
+  "granite_miopen": {
+    "path": "/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1",
+    "equals_0_1_0_store_path": true,
+    "recipe_equals_0_1_0": "nix/miopen-source.nix is byte-identical to 4b52335's",
+    "patched": false,
+    "config_h": {
+      "MIOPEN_DISABLE_USERDB": 0,
+      "MIOPEN_DISABLE_SYSDB": 0,
+      "MIOPEN_USE_MLIR": 0
+    },
+    "system_db_files": 89
+  },
+  "granite_aotriton": {
+    "path": "/nix/store/hmc94h9sia727zcvgla9d7w6w9qp3ljb-granite-aotriton-source-0.14.50",
+    "unchanged_from_0_1_0": true
+  },
+  "source_sha256": {
+    "extension.json": "bae984f362afa2a62c252ec53c82588fbf96ed4a3f20e8c0248f580f739f3b5e",
+    "extension.cmake": "61a3121f5ecd20091f509667e44f2b8e3c067534825b11fd81d6560092a8b6ee",
+    "flake.nix": "4e2ad5d279a7b0e139c05ffb835c12e0dfd71f0a6edf9203a323eb173c12e074",
+    "flake.lock": "8e4bfdc91c7696bed717dde8d7183dedeabdc57e086b510d68d8dce6272f6e9f",
+    "nix/miopen-source.nix": "d2d7e8d6af6054554f8a9ce50cfc6f4f8091c07d671de04feb4d56de6ffda361",
+    "nix/miopen-disable-userdb.patch": null,
+    "src/granite/tokenizer-rs/CMakeLists.txt": "d933e48cddcdb81c17c831fd799623218f8c28636e19d82745e897b2897e0dd3",
+    "src/granite/tokenizer-rs/Cargo.lock": "5110c254af5de4146461327c497cf4f6d163233623d989c1e616224e1ae747da",
+    "src/granite/patch_convolution.cpp": "b2bc9ccfe8da93885682cf375ed97988a12792e3109c950a327a6905cdd1f115",
+    "src/granite/patch_convolution.hpp": "8380e0738e526aaf85cc8c6bb301b7a91877b77f66c954dd880ded04b79e57af",
+    "src/granite/runner.cpp": "f908935d562a00cfbc51f938e69d85ae26189aead1e4410ef50c3796290cbf62"
+  },
+  "source_change_from_0_1_1_compiled_code": "comments only: git diff 215e968 01c9919 -- src tools changes only comments in src/granite/patch_convolution.cpp and patch_convolution.hpp",
+  "configure_checks": {
+    "command": "runtime-test -- env HOME=<private> TMPDIR=<private> GUFO_SDK_DIR=/nix/store/mwk8zr3wzm1rjl6xnclrgkwn9cndqlx7-gufo-0.40.0-sdk/lib/gufo/sdk PKG_CONFIG_LIBDIR=<case>/pc CARGO_HOME=<case> GUFO_EXTENSIONS_DIR=<case>/ext /nix/store/7h8rn8dprfpc4fp0gnibralw2h15k36i-gufo-0.40.0/bin/gufo extension install <checkout of 01c99193f> --yes",
+    "cases": [
+      {
+        "case": "no granite-rust-toolchain.pc",
+        "exit": 1,
+        "compiled_nothing": true,
+        "message": "CMake Error at cmake/GufoExtensionDiscovery.cmake:639: extension granite requires pkg-config module granite-rust-toolchain"
+      },
+      {
+        "case": "granite-rust-toolchain.pc prefix without bin/cargo",
+        "exit": 1,
+        "compiled_nothing": true,
+        "message": "tokenizer-rs/CMakeLists.txt:32: granite: no cargo in <prefix>/bin, the prefix of pkg-config module granite-rust-toolchain"
+      },
+      {
+        "case": "empty CARGO_HOME, no source replacement",
+        "exit": 1,
+        "compiled_nothing": true,
+        "message": "tokenizer-rs/CMakeLists.txt:113: granite: 95 crates.io packages locked in Cargo.lock are not prepared in <CARGO_HOME>/registry, with the cargo fetch --locked command"
+      },
+      {
+        "case": "granite-miopen.pc naming Gufo's stock miopen-10.1, Version 10.1",
+        "exit": 1,
+        "compiled_nothing": true,
+        "message": "extension.cmake:68: granite: pkg-config module granite-miopen has version '10.1', not 3.6.1.",
+        "limit": "the stock package was not realized on the host, so only the version check ran"
+      },
+      {
+        "case": "granite-aotriton.pc naming a copy without lib/aotriton.images",
+        "exit": 1,
+        "compiled_nothing": true,
+        "message": "extension.cmake:98: granite: missing <prefix>/lib/aotriton.images (install_data lib/aotriton.images)"
+      },
+      {
+        "case": "granite-miopen.pc naming the 0.1.0 MIOpen /nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1 directly (0.1.1 rejected this; it is now the declared package)",
+        "exit": 0,
+        "installed": "granite 0.1.2, sha256 cf7eb9e166a6",
+        "module_sha256": "bb67528342929229af5fd03df931418e0e157635c4bb44d7dd79da363512f99e"
+      },
+      {
+        "case": "CARGO_HOME holding the flake's vendored config.toml",
+        "exit": 0,
+        "installed": "granite 0.1.2, sha256 cf7eb9e166a6",
+        "module_sha256": "8e20ecb778095245262b84ef889ed222d1a96e1b2fce9ab13f6193b73d9136cc"
+      },
+      {
+        "case": "CARGO_HOME prepared by cargo fetch --locked (95 crates) with the declared toolchain",
+        "exit": 0,
+        "installed": "granite 0.1.2, sha256 cf7eb9e166a6",
+        "module_sha256": "5a63d8d84115653b2ab49bb052dfaeef1b4d6a706ad8c191d829470614fe2cd0"
+      }
+    ],
+    "private_home_left_empty": true,
+    "note": "The module bytes differ between the Nix build and the three installer builds, while the installed source digest is the same."
+  },
+  "intree_test_build": {
+    "environment": "nix develop github:gufo-org/gufo/37f2000f4a46aea9a63e481c1fa26c7b014d4f21 with PKG_CONFIG_LIBDIR=<dependencies>/lib/pkgconfig, a CARGO_HOME prepared by cargo fetch --locked, and a private HOME and TMPDIR",
+    "commands": [
+      "cmake --preset gpu-test -DBUILD_TESTING=ON -DGUFO_EXTENSIONS='*' -DGUFO_EXTENSION_DIRS=<granite checkout>",
+      "cmake --build --preset gpu-test --target granite_model_contract_test granite_tokenizer_test granite_decode_probe granite_session_test granite_runner_probe granite_batch_runner_probe",
+      "ctest --preset gpu-full -R '^granite\\.(model_contract|tokenizer\\.)' --output-on-failure"
+    ],
+    "configure_exit": 0,
+    "build_exit": 0,
+    "cpu_ctest": {
+      "passed": 3,
+      "total": 3,
+      "skipped": 0,
+      "tokenizer_cases_per_model": 47
+    },
+    "cpu_ctest_attempts": "the first attempt's ctest passed (exit 0) but the outer script exited 141 (SIGPIPE in its HOME listing); the rerun exited 0 with the same results",
+    "decode_probe": "built, not re-run for 0.1.2; its source and the image decoding code are unchanged since 0.1.1's run",
+    "home_after_cpu_tests": "ccache only; no MIOpen or comgr files"
+  },
+  "gufo_0_41_0_compat_build": {
+    "command": "nix build .#modules --override-input gufo github:gufo-org/gufo/06aea4c2a05a199eb053e10a14ec6ee4b858673f (other flags not recorded; Nix did not write the modified lock file)",
+    "exit": 0,
+    "sdk": "/nix/store/lsmc924m7rcm3cq4n5i2yx6zyqp3mx2y-gufo-0.41.0-sdk/lib/gufo/sdk",
+    "configure_rust_line": "granite: Rust 1.100.1: /nix/store/xz6vjyqs971nq7bmgbqg3hd444zqgw76-rust-minimal-1.100.1/bin/cargo, /nix/store/xz6vjyqs971nq7bmgbqg3hd444zqgw76-rust-minimal-1.100.1/bin/rustc",
+    "modules": "/nix/store/zx9dc0d8zga0vc15xn6rg906wggddsj0-gufo-granite-modules-0.1.2",
+    "scope": "built only; never loaded, run or qualified"
+  },
+  "privacy": "No image, prompt, model output or credential included."
+}

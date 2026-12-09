@@ -1,4 +1,86 @@
+# Release notes 0.1.2
+
+This release returns MIOpen to the build of 0.1.0 and keeps every other
+change of 0.1.1. Model arithmetic, weights, model pins, the tokenizer crate
+and `Cargo.lock` are unchanged.
+
+- 0.1.1 built MIOpen with `MIOPEN_DISABLE_USERDB=ON` because the review of
+  0.1.0 noted that MIOpen keeps files under `$HOME`. That note was a
+  disclosure, not a request, and the option cost more than it saved. At the
+  pinned MIOpen commit it needed a two-header source patch to compile. And
+  every server process started with a cold MIOpen: its first Vision request
+  took about 3.25 s instead of about 0.30 s with a warm user database. ROCm's
+  comgr wrote `~/.cache/comgr` either way.
+- `nix/miopen-source.nix` is again 0.1.0's recipe, byte for byte, so
+  `granite-miopen` is 0.1.0's store path. `nix/miopen-disable-userdb.patch`
+  and configure's check of `miopen/config.h` are removed. MIOpen's source is
+  not patched.
+- MIOpen keeps its default user databases: the Find database in
+  `~/.config/miopen` and the kernel cache in `~/.cache/miopen`. The
+  [README](../README.md#install-into-an-existing-gufo) documents these files,
+  comgr's `~/.cache/comgr`, and the variables that move or disable them:
+  `MIOPEN_USER_DB_PATH`, `MIOPEN_CUSTOM_CACHE_DIR`, `MIOPEN_DISABLE_CACHE`,
+  `AMD_COMGR_CACHE_DIR` and `AMD_COMGR_CACHE`. The extension sets none of
+  them.
+- The patch convolution still keeps MIOpen's Find result per tile count for
+  the life of its handle; its source changes only in comments.
+- Unchanged from 0.1.1: the versioned `<gufo/ext/image.hpp>` and
+  `gufo_ext_core` instead of the Qwen family, the `granite-rust-toolchain`
+  module, and the configure checks of the toolchain, prepared crates and
+  native packages.
+
+## Verification of 0.1.2
+
+Source revision `01c9919` was built and tested on 2026-12-09 on
+strix-coordinator (gfx1151) with Gufo 0.40.0, each run with a private `HOME`
+and `TMPDIR`. Later commits add only evidence files and documentation.
+[Status](STATUS.md#release-012-re-verification) gives the commands, store
+paths and hashes.
+
+- Build: `nix build .#dependencies .#modules .#default` against the exact
+  0.40.0 SDK exits 0 and reuses 0.1.0's MIOpen output without rebuilding it;
+  its `config.h` records `MIOPEN_DISABLE_USERDB 0`. The module SHA-256 is
+  `0728083a…`, the installed source digest `cf7eb9e1…`.
+- Configure: five broken setups stop at configure with the intended message:
+  no toolchain module, no `cargo` in its prefix, unprepared crates, MIOpen
+  10.1 and AOTriton without its images. Installs with the vendored crates,
+  with `cargo fetch --locked` and with the 0.1.0 MIOpen named directly
+  succeed.
+- Tests: the in-tree `BUILD_TESTING=ON` build passes, and so do the three CPU
+  CTests (zero skips) and the four GPU CTests.
+- Patch convolution: in one process with a fresh `HOME`, MIOpen searched once
+  per tile count (2, 11 and 7) for eight convolutions. A second process with
+  the same `HOME` found all three in its user Find database and searched
+  none. Outputs are identical in both and equal their teachers.
+- Source MIOpen: 4 Vision cases, 52 stages and 85,004,288 BF16 values match
+  the unchanged references, with zero mismatches. The native metadata equals
+  0.1.0's again, including the portrait case's patch workspace.
+- Complete generation: all seven Vision cases (8,303 input IDs, 8,966
+  generated IDs, seven EOS) and all five Docling pages in AR and MTP match
+  their teachers. MTP draft acceptance is unchanged.
+- HTTP: all 63 checks pass, and their completion hashes equal 0.1.0's and
+  0.1.1's.
+- First Vision request at 2 tiles: 3.25 s with a fresh `HOME`, 0.30 s in a
+  second server with the same `HOME`, as for 0.1.0 (3.27 s and 0.30 s);
+  0.1.1 took 3.25 s and 3.27 s. Single measurements, not a benchmark.
+- Files: a Vision process with a fresh `HOME` wrote MIOpen's Find database
+  (at most 1,015 bytes, plus a 16-byte `.time` file), its 118,784-byte kernel
+  cache and about 583 MB of comgr cache; a second process left the MIOpen
+  files byte-identical. Docling wrote only about 21 MB of comgr cache. MIOpen
+  also created two or three empty lock files in `$TMPDIR/miopen-lockfiles` per
+  Vision process, none for Docling.
+- Gufo 0.41.0: the modules build with its SDK and Rust 1.100.1. They were
+  built only, never run.
+- Not re-run: the C8 benchmarks, the memory diagnostics, model installation,
+  the CPU operator comparison, the decode probe and the final Git-URL
+  installation at a release commit. The 0.1.0 results below keep their
+  provenance.
+
 # Release notes 0.1.1
+
+0.1.2 reverted this release's MIOpen change (`MIOPEN_DISABLE_USERDB=ON`, the
+header patch and its configure check); see above. The rest of 0.1.1 is
+current.
 
 This release answers the registry review of 0.1.0
 ([gufo-org/gufo-extension#48](https://github.com/gufo-org/gufo-extension/pull/48)).
@@ -37,9 +119,10 @@ are unchanged.
 ## Verification of 0.1.1
 
 Source revision `215e968` was built and tested on 2026-12-09 on
-strix-coordinator (gfx1151) with Gufo 0.40.0. Later commits add only evidence
-files and documentation. [Status](STATUS.md#release-011-re-verification) gives
-the commands, store paths and hashes.
+strix-coordinator (gfx1151) with Gufo 0.40.0. Later 0.1.1 commits, through
+`0d8dac8`, add only evidence files and documentation.
+[Status](STATUS.md#release-011-re-verification) gives the commands, store
+paths and hashes.
 
 - Build: `nix build .#dependencies .#modules .#default` against the exact
   0.40.0 SDK exits 0. The module SHA-256 is `e80edf99…`, the installed source

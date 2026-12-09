@@ -7,9 +7,9 @@ pass their recorded output and lifecycle guards. These results do not make a
 universal speed or semantic-accuracy claim. Four separate device-global HIP
 memory diagnostics also pass. Final distribution verification is recorded
 separately for the exact tagged commit, as described below; this source
-snapshot is not evidence of publication. Release 0.1.1 re-ran the build,
-tests, output and HTTP checks; see
-[Release 0.1.1 re-verification](#release-011-re-verification). The
+snapshot is not evidence of publication. Release 0.1.2 re-ran the build,
+tests, output and HTTP checks and measured the first Vision request; see
+[Release 0.1.2 re-verification](#release-012-re-verification). The C8
 measurements and memory diagnostics are 0.1.0's.
 
 The isolated hybrid-MTP experiment at 8d5e2da was CPU-built only. No candidate
@@ -30,7 +30,176 @@ source libraries pass the unchanged operator and encoder gates in the retained
 0.39 qualification. Their evaluated dependency outputs are unchanged by the
 0.40 pin; fresh host qualification and matched measurements remain separate.
 
+## Release 0.1.2 re-verification
+
+Release 0.1.2 returns MIOpen to 0.1.0's build; see the
+[release notes](RELEASE-NOTES.md#release-notes-012).
+`nix/miopen-source.nix` is byte-identical to 0.1.0's (4b52335), so
+`granite-miopen` is again 0.1.0's output,
+`/nix/store/6vpjlldcjx819pnd4yj9dhjgh0kb5fzy-granite-miopen-source-3.6.1`.
+Its `miopen/config.h` records `MIOPEN_DISABLE_USERDB 0`: MIOpen keeps its
+default user databases under `$HOME`. The 0.1.1 header patch and the
+configure check of `miopen/config.h` are removed. The patch convolution keeps
+its per-tile-count Find memo; compared with 0.1.1, its source changes only in
+comments. Everything else equals 0.1.1: the versioned image header, the
+`granite-rust-toolchain` module and the other configure checks. Model
+arithmetic, weights and `Cargo.lock` are unchanged.
+
+The checks in this section ran on 2026-12-09 on strix-coordinator (gfx1151)
+against source revision `01c99193f0c9cfa942efc4f3c36c8313aad830ac` and Gufo
+0.40.0 (`37f2000f`, SDK build ID `2cb14fc1…`). Later commits add only
+evidence files and documentation. Every run used a private `HOME` and
+`TMPDIR`. Each GPU proof records what MIOpen and comgr wrote there, and that
+the host user's own `~/.config/miopen`, `~/.cache/miopen` and `~/.cache/comgr`
+kept the same file count, size and newest modification time through every
+GPU step.
+
+Build ([build proof](../tests/fixtures/numeric-qualification/gufo040-build-0.1.2.json)):
+
+- `nix build .#dependencies .#modules .#default` exits 0. It built only those
+  three derivations and reused the existing MIOpen and AOTriton outputs. The
+  module
+  `/nix/store/z56krp8w466a41nr2xav8r91vfd9kkhh-gufo-granite-modules-0.1.2/granite/modules/2cb14fc1….so`
+  has SHA-256 `0728083ad81f80a63fa3294e10b04e99915583ce65276366ec5dba65c1632f7c`;
+  `ldd` resolves its `libMIOpen.so.1` to the 0.1.0 MIOpen above. Its installed
+  source digest,
+  `sha256:cf7eb9e166a6ffcee927106df5102f6c3ac87deab39beea34d211fd9acbab7ac`,
+  equals the registry tool's digest of a clean checkout of that revision.
+  Configure reports Rust 1.88.0 from the same store path as 0.1.1. Granite's
+  only compiler warnings are still `-Wmissing-field-initializers` in
+  `provider.cpp` and `runner.cpp`.
+- With the `.#default` wrapper and a private `HOME`, `gufo --version` reports
+  Gufo 0.40.0, extension API 0.3.67 and granite 0.1.2, and `gufo diagnose
+  --section extensions` reports both providers available.
+
+Configure checks, each a `gufo extension install` with the 0.40.0 engine and
+SDK and a private `GUFO_EXTENSIONS_DIR`, `HOME` and `TMPDIR`:
+
+| Case | Result |
+| --- | --- |
+| No `granite-rust-toolchain.pc` | Exit 1: `extension granite requires pkg-config module granite-rust-toolchain` |
+| Toolchain prefix without `bin/cargo` | Exit 1: `granite: no cargo in <prefix>/bin, the prefix of pkg-config module granite-rust-toolchain` |
+| Empty `CARGO_HOME`, no source replacement | Exit 1 at configure, nothing compiled: `granite: 95 crates.io packages locked in Cargo.lock are not prepared ...`, with the `cargo fetch --locked` command |
+| `granite-miopen.pc` naming Gufo's stock MIOpen 10.1 | Exit 1: `has version '10.1', not 3.6.1`. The stock package was not built, so only the version check ran |
+| AOTriton copy without `lib/aotriton.images` | Exit 1: `missing <prefix>/lib/aotriton.images (install_data lib/aotriton.images)` |
+| `granite-miopen.pc` naming the 0.1.0 MIOpen directly | Exit 0, granite 0.1.2 installed. 0.1.1 rejected this package; it is now the declared one |
+| The flake's vendored `CARGO_HOME` | Exit 0, granite 0.1.2 installed |
+| `CARGO_HOME` from `cargo fetch --locked` | Exit 0, granite 0.1.2 installed |
+
+The private `HOME` stayed empty in the three installs. Their module bytes
+differ from the Nix build's, while the installed source digest is the same.
+
+Tests and model outputs, each with its proof:
+
+- The in-tree Gufo 0.40.0 build with `BUILD_TESTING=ON` compiles all six
+  granite targets. The CPU tests `granite.model_contract`,
+  `granite.tokenizer.docling` and `granite.tokenizer.vision` pass, with 47
+  cases per tokenizer and zero skips. The decode probe was built but not
+  re-run; its source and the image code are unchanged since 0.1.1's run.
+- The GPU run passes all four granite CTests, including `granite.session`
+  ([proof](../tests/fixtures/numeric-qualification/gufo040-gpu-ctest-0.1.2.json)).
+- Patch convolution memo
+  ([proof](../tests/fixtures/vision-qualification/patch-memo-0.1.2.json)):
+  as for 0.1.1, one process ran Vision on 2, 11, 2 and 7 tiles serially, then
+  the same four batched at physical width 4, with MIOpen logging on. With a
+  fresh `HOME`, Granite called MIOpen Find three times (2, 11 and 7 tiles) for
+  eight convolutions, and MIOpen ran three searches and recorded them in its
+  user Find database. A second process with the same `HOME` still called Find
+  once per tile count, but MIOpen found all three records: no search, no
+  `Find-db regenerating`, the same `GemmFwdRest` solver and the recorded
+  timings. Its MIOpen files kept the same SHA-256. Both processes give
+  identical IDs, all four cases match their teachers serially and batched,
+  and the log has no `No invoker was registered` error.
+- Source-MIOpen Vision stages
+  ([proof](../tests/fixtures/vision-qualification/source-miopen-0.1.2.json)):
+  as in 0.1.0, `MIOPEN_USER_DB_PATH` and `MIOPEN_CUSTOM_CACHE_DIR` pointed at
+  fresh directories shared by the four cases. 4 cases, 52 stages and
+  85,004,288 BF16 values match the unchanged references with zero mismatches.
+  All four comparison reports are byte-identical to 0.1.0's, and the native
+  metadata equals 0.1.0's again. That includes the portrait case's patch
+  workspace, 884,736 bytes (0.1.1: 23,887,872). The value is MIOpen's
+  workspace-size answer: the warm patch-memo process shows that with Find
+  records present MIOpen reports 884,736 bytes for 2, 11 and 7 tiles,
+  against 6,193,152 and 26,099,712 bytes cold. Outputs are bit-identical
+  either way.
+- Vision complete generation
+  ([proof](../tests/fixtures/vision-qualification/generation-0.1.2.json)):
+  all seven `generation.json` cases match the unchanged teachers, covering
+  8,303 input IDs, 8,966 generated IDs and seven EOS tokens.
+- Docling complete generation
+  ([proof](../tests/fixtures/numeric-qualification/docling-five-pages-complete-ids-0.1.2.json)):
+  all five pages match every input, generated and EOS ID in both AR and MTP.
+  The MTP draft and accepted counts equal 0.1.0's.
+- HTTP ([proof](../tests/fixtures/serving-qualification/gufo040-0.1.2.json)):
+  all 63 checks pass, 21 each for Docling AR, Docling MTP and Vision AR, with
+  the `.#default` wrapper and the modules above. All six owned server
+  lifetimes exit 0, and both AR modes reach physical width 8. The cold,
+  unchanged, other-image, after-cancel and disk-restored completion hashes
+  equal the 0.1.0 and 0.1.1 reports.
+
+First-request Vision latency
+([proof](../tests/fixtures/serving-qualification/vision-first-request-latency-0.1.2.json)):
+the same method as for 0.1.1. Each run is one `gufo serve llm` lifetime with
+one session and the prompt cache off. It sends 4-token requests at 2, 7, 9, 10
+and 11 tiles, each followed by an identical repeat. The second lifetime of
+each release reuses the first one's `HOME`. Server time to first token, in ms
+rounded to the nearest ms, single measurements; the 0.1.0 and 0.1.1 columns
+are copied from the 0.1.1 proof, measured earlier the same day:
+
+| Tiles | 0.1.2, fresh `HOME` | 0.1.2, second lifetime | 0.1.1, fresh `HOME` | 0.1.1, second lifetime | 0.1.0, fresh `HOME` | 0.1.0, second lifetime | Repeat, all runs |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 3253 | 302 | 3246 | 3269 | 3272 | 300 | 143-147 |
+| 7 | 503 | 420 | 499 | 500 | 501 | 426 | 415-425 |
+| 9 | 703 | 597 | 705 | 704 | 703 | 598 | 591-598 |
+| 10 | 718 | 613 | 723 | 719 | 727 | 615 | 605-615 |
+| 11 | 865 | 740 | 866 | 859 | 874 | 753 | 725-739 |
+
+0.1.2 behaves like 0.1.0: the first Vision request takes about 3.25 s with a
+fresh `HOME` and about 0.30 s once a previous process with the same `HOME`
+has filled MIOpen's databases, and each further new tile count is about
+80-125 ms faster warm. The 0.1.1 second lifetime had a warm comgr cache but
+no MIOpen databases and still took 3.27 s.
+Repeat timings agree within 14 ms across all six runs, and the outputs are
+identical.
+
+Files written under `$HOME` and `$TMPDIR`, as recorded in the proofs:
+
+- A Vision process with a fresh `HOME` wrote MIOpen's user Find database,
+  `.config/miopen/gfx115128.HIP.3_6_1_.ufdb.txt` (404 to 1,015 bytes,
+  depending on the tile counts seen) with a 16-byte `.time` file, and its
+  kernel cache, `.cache/miopen/3.6.1./gfx1151_20.ukdb` (118,784 bytes). No
+  user performance database file was written. A second process with the same
+  `HOME` left all three files byte-identical.
+- ROCm's code-object compiler (comgr) wrote `.cache/comgr`: 524 files and
+  about 583 MB (582,802,404 bytes) after a Vision process with a fresh
+  `HOME`, two more files (about 0.1 MB) after a second one. Docling wrote 7
+  or 8 files, about 21 MB, and no MIOpen files. The GPU CTests wrote 4 comgr
+  files (139 KB).
+- Nothing else appeared under `HOME`.
+- MIOpen created empty lock files in `$TMPDIR/miopen-lockfiles`: three for a
+  Vision process with an empty database (the user performance database, the
+  user Find database and an in-memory database), two for a warm one, none
+  for Docling. All 22 lock files left in the private `TMPDIR`s have 0 bytes.
+- In the source-MIOpen run, `MIOPEN_USER_DB_PATH` and
+  `MIOPEN_CUSTOM_CACHE_DIR` moved MIOpen's files out of `HOME`; comgr still
+  wrote `HOME/.cache/comgr`. `AMD_COMGR_CACHE_DIR`, `AMD_COMGR_CACHE` and
+  `MIOPEN_DISABLE_CACHE` were not exercised.
+
+Not re-run for 0.1.2: the C8 benchmarks, the four memory diagnostics, native
+model installation, the CPU operator comparison, the decode probe, and the
+final Git-URL installation and installed-artifact smokes at a release commit.
+The numbers in [Completed Gufo 0.40 measurements](#completed-gufo-040-measurements)
+are 0.1.0's. Against Gufo 0.41.0 (`06aea4c2`), `nix build .#modules
+--override-input gufo github:gufo-org/gufo/06aea4c2a05a199eb053e10a14ec6ee4b858673f`
+exits 0 for 0.1.2 with that release's SDK and Rust 1.100.1. That module was
+built only, never loaded or run.
+
 ## Release 0.1.1 re-verification
+
+Superseded for MIOpen by 0.1.2, which returns to 0.1.0's MIOpen recipe and
+store path without `MIOPEN_DISABLE_USERDB`, the header patch or its configure
+check; see [Release 0.1.2 re-verification](#release-012-re-verification). This
+section records 0.1.1 as it was tested.
 
 Release 0.1.1 answers the registry review of 0.1.0; see the
 [release notes](RELEASE-NOTES.md#release-notes-011). It builds MIOpen with
@@ -48,8 +217,8 @@ These changes alter the MIOpen store path, `patch_convolution.cpp`,
 (gfx1151) against source revision `215e968824219f94880fd04fde0e5efbab00e03b`
 and Gufo 0.40.0 (`37f2000f`, SDK build ID
 `2cb14fc18dfaf0d91ca4335a6be9393bf9341fc70d7993ce967b7f403a7c2172`). Later
-commits add only evidence files and documentation: no compiled source,
-build file or Nix recipe changes. The flake's `modules` output depends on the
+0.1.1 commits, through `0d8dac8`, add only evidence files and documentation:
+no compiled source, build file or Nix recipe changes. The flake's `modules` output depends on the
 whole source tree, so its store path still differs at each commit.
 
 Build ([build proof](../tests/fixtures/numeric-qualification/gufo040-build-0.1.1.json)):
