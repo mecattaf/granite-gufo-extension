@@ -75,6 +75,14 @@ gufo diagnose --section extensions --json
 ```
 
 Configure and build use Cargo `--frozen`; they never fetch missing sources.
+Configure therefore checks, by reading files only, that every crates.io
+package locked in `Cargo.lock` is in `$CARGO_HOME/registry` (default
+`~/.cargo`). Otherwise it stops before any compile, listing the missing crates
+and the `cargo fetch --locked` command. The check is skipped when a Cargo
+source replacement is configured, as in the flake's vendored build: a
+`replace-with` line in a Cargo config file that Cargo reads from the tokenizer
+directory or `$CARGO_HOME`, or `CARGO_SOURCE_CRATES_IO_REPLACE_WITH`.
+
 The SDK records and checks the C/C++/HIP compilers, and the archiver comes
 with them. It records no Rust toolchain. Cargo and rustc come only from the
 declared pkg-config module `granite-rust-toolchain`, whose prefix must be a
