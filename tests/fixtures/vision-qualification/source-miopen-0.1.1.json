@@ -133,7 +133,7 @@
    }
   }
  ],
- "note_patch_workspace": "portrait patch_workspace_bytes is 884736 in 0.1.0 and 23887872 here (as wide, also 10 tiles). In 0.1.0 the four cases shared one user Find-db, so portrait's workspace query found the record wide had written; without user databases MIOpen answers from its fallback. Outputs are bit-identical.",
+ "note_patch_workspace": "portrait patch_workspace_bytes is 884736 in 0.1.0 and 23887872 here (as wide, also 10 tiles). Inferred explanation, not tested: in 0.1.0 the four cases shared one user Find-db, so portrait's workspace query found the record wide had written; without user databases MIOpen answers from its fallback. Outputs are bit-identical.",
  "home_audit": {
   "home_paths_matching_miopen": 0,
   "home_files": 524,

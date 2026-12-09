@@ -15,20 +15,20 @@ using the models: a successful build is not a correctness or speed result.
 
 This candidate targets Gufo **0.40.0**, commit
 `37f2000f4a46aea9a63e481c1fa26c7b014d4f21`, runtime extension API **0.3.67**.
-Its matching SDK/module build, 63 HTTP checks and complete eight-request
-benchmarks and four separate memory diagnostics have passed. The memory
-metric is device-global HIP usage, not model weight memory; see
+Release 0.1.1 changes the build inputs and MIOpen. For it, the module build
+against the matching SDK, the configure checks, CPU and GPU tests,
+source-MIOpen Vision stages, complete Docling and Vision teacher-ID checks and
+63 HTTP checks were re-run and pass; see
+[status](docs/STATUS.md#release-011-re-verification). The complete
+eight-request benchmarks and four separate memory diagnostics were recorded
+for 0.1.0 and not re-run. Their memory metric is device-global HIP usage, not
+model weight memory; see
 [scope and results](docs/BENCHMARKS.md#separate-memory-diagnostics). Final
 Git-URL installation and the two installed-artifact image smokes are recorded
 in a release-attached `installation-verification.json` bound to the exact
 tagged commit. This source snapshot does not claim those checks have run.
-The build, HTTP, benchmark and memory results above were recorded for release
-0.1.0. Release 0.1.1 changes the build inputs and MIOpen; its re-verification
-is pending, see
-[status](docs/STATUS.md#release-011-changes-pending-re-verification).
-Retained Gufo
-0.39.0 measurements keep their original provenance. The model arithmetic is
-unchanged.
+Retained Gufo 0.39.0 measurements keep their original provenance. The model
+arithmetic is unchanged.
 The manifest keeps its minimum source API at **0.3.65** because this migration
 uses no newer API. Modules must be rebuilt for the exact SDK/toolchain they
 load into. See [the migration plan](reports/gufo040-migration-plan.json).
@@ -67,8 +67,8 @@ preprocessing itself. Exactly two headers without an API promise remain:
 | Gufo | Commit | Extension API | Granite status |
 | --- | --- | --- | --- |
 | 0.39.0 | `ca42c1761cc900cd823961e58d9c02ee9bf86133` | 0.3.65 | Historical: the production sources of 0.1.0 were built and qualified; 0.1.1 not rebuilt |
-| 0.40.0 | `37f2000f4a46aea9a63e481c1fa26c7b014d4f21` | 0.3.67 | Target. 0.1.0 built and qualified; 0.1.1 build pending |
-| 0.41.0 | `06aea4c2a05a199eb053e10a14ec6ee4b858673f` | 0.3.76 | Not built. The two experimental headers and the image header were reviewed: the declarations Granite uses from them are unchanged from 0.40.0 |
+| 0.40.0 | `37f2000f4a46aea9a63e481c1fa26c7b014d4f21` | 0.3.67 | Target. 0.1.1 built with this SDK and re-qualified on gfx1151 ([status](docs/STATUS.md#release-011-re-verification)); the C8 benchmarks and memory diagnostics are 0.1.0's |
+| 0.41.0 | `06aea4c2a05a199eb053e10a14ec6ee4b858673f` | 0.3.76 | Built only: `nix build .#modules --override-input gufo github:gufo-org/gufo/06aea4c2a05a199eb053e10a14ec6ee4b858673f` compiles 0.1.1 with this SDK and its Rust 1.100.1. Not loaded, run or qualified. The two experimental headers and the image header were reviewed: the declarations Granite uses from them are unchanged from 0.40.0 |
 
 Before using a newer Gufo, diff the two experimental headers (and the headers
 they include) against 0.40.0, then rebuild the module with that Gufo's SDK.
@@ -152,12 +152,18 @@ MIOpen libraries with `share/miopen/db`. Source MIOpen compiles kernels through
 HIPRTC; this package ships no wheel-specific `.kpack` kernel bundle. An existing Gufo needs its matching SDK installed.
 
 MIOpen files: Vision's patch convolution uses the declared `granite-miopen`,
-built with `MIOPEN_DISABLE_USERDB=ON`. It reads only its installed
+built with `MIOPEN_DISABLE_USERDB=ON` and a small header patch that lets that
+option compile ([nix/README.md](nix/README.md)). It reads only its installed
 `share/miopen/db` and keeps no Find database, performance database or kernel
 cache under `$HOME` (MIOpen's defaults are `~/.config/miopen` and
 `~/.cache/miopen`). A loaded Vision model therefore compiles and selects the
 patch-convolution kernels once per tile count (1 to 11) in each server
-process, on the first request with that count. Configure rejects a
+process, on the first request with that count. Measured on gfx1151, the first
+Vision request of a process takes about 3.25 s, against about 0.30 s with
+0.1.0's warm user database, and each further new tile count about 70-115 ms
+more. MIOpen still creates empty lock files in `$TMPDIR/miopen-lockfiles`.
+ROCm's code-object compiler (comgr) keeps its own cache in `~/.cache/comgr`,
+as in 0.1.0 (about 580 MB after a Vision process). Configure rejects a
 `granite-miopen` whose installed `miopen/config.h` lacks that build option.
 For a temporary test, set `GUFO_EXTENSIONS_DIR` to a private directory before
 installation and every subsequent Gufo command. Gufo's native installer copies

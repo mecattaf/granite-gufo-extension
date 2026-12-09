@@ -13,7 +13,11 @@ this source snapshot does not claim those checks have run. The source-built
 dependency outputs are identical
 to those in the retained Gufo 0.39 qualification, whose numerical proof remains
 versioned separately. Release 0.1.1 changes the MIOpen derivation (below), so
-its MIOpen output is not the one these proofs record.
+its MIOpen output is not the one these proofs record. The 0.1.1 output,
+`/nix/store/j53k3myg0s3kx5lql5vv54hpwhg0rznc-granite-miopen-source-3.6.1`, has
+its own [build proof](../tests/fixtures/numeric-qualification/gufo040-build-0.1.1.json)
+and [source-MIOpen Vision proof](../tests/fixtures/vision-qualification/source-miopen-0.1.1.json);
+see [status](../docs/STATUS.md#release-011-re-verification).
 
 Against the unchanged operator and vision fixtures, the retained source
 libraries pass 32 operator checks
@@ -121,6 +125,11 @@ qualification did, with an empty user database and cache. The patch
 convolution keeps MIOpen's Find result per tile count for the life of its
 handle, so Find runs once per tile count. The flag changes the MIOpen store
 path, which requires a full MIOpen/CK rebuild and new qualification evidence.
+That evidence was recorded for 0.1.1: with MIOpen logging on, one process ran
+Find once for each of 2, 11 and 7 tiles across eight convolutions, and the 52
+source-MIOpen Vision stages match the unchanged references bit for bit. No
+run wrote under `$HOME/.config/miopen` or `$HOME/.cache/miopen`. MIOpen still
+creates empty lock files in `$TMPDIR/miopen-lockfiles` (`/tmp` by default).
 
 At the pinned commit (and upstream develop) `MIOPEN_DISABLE_USERDB=ON` does not
 compile: `MultiFileDb` drops its `_user` member but still calls it, and the user

@@ -25,16 +25,61 @@ are unchanged.
   performance database or kernel cache under `$HOME`. The patch convolution
   keeps the Find result per tile count for the life of its handle, so a
   server process compiles and selects those kernels once per tile count.
+- At the pinned MIOpen commit, and on upstream develop, that option does not
+  compile. `nix/miopen-disable-userdb.patch` changes two MIOpen headers:
+  `db.hpp` keeps the user database member, whose file I/O MIOpen's own
+  `IsUserDbDisabled()` switch then skips, and `find_db.hpp` gives the user
+  Find record no database, so Find regenerates.
 - New reviewable surface: configure reads `CARGO_HOME`, `HOME`,
   `CARGO_SOURCE_CRATES_IO_REPLACE_WITH` and Cargo config files. Shipped C++
   gains no environment reads, process launches or network access.
 
-Verification of 0.1.1 is pending. The module build against the Gufo 0.40.0
-SDK, the negative configure checks, the source-MIOpen Vision qualification,
-the teacher-ID checks, the 63 HTTP checks and the first-request Vision
-latency per tile count have not run yet. These notes are updated only from
-their results. The 0.1.0 results below keep their provenance and do not bind
-0.1.1.
+## Verification of 0.1.1
+
+Source revision `215e968` was built and tested on 2026-12-09 on
+strix-coordinator (gfx1151) with Gufo 0.40.0. Later commits add only evidence
+files and documentation. [Status](STATUS.md#release-011-re-verification) gives
+the commands, store paths and hashes.
+
+- Build: `nix build .#dependencies .#modules .#default` against the exact
+  0.40.0 SDK exits 0. The module SHA-256 is `e80edf99…`, the installed source
+  digest `7e86afa6…`. Configure uses Rust 1.88.0, the same store path as
+  Gufo 0.40.0's own build, and MIOpen's `config.h` records
+  `MIOPEN_DISABLE_USERDB 1`.
+- Configure: six broken setups stop at configure with the intended message:
+  no toolchain module, no `cargo` in its prefix, unprepared crates, MIOpen
+  10.1, MIOpen without `MIOPEN_DISABLE_USERDB`, and AOTriton without its
+  images. Installs with the vendored crates and with `cargo fetch --locked`
+  succeed.
+- Tests: the in-tree `BUILD_TESTING=ON` build passes. So do the three CPU
+  CTests (zero skips) and the four GPU CTests. `DecodeImage` from
+  `<gufo/ext/image.hpp>` gives RGB bytes identical to the recorded ones for
+  the five qualification pages.
+- Patch convolution: one process ran 2, 11, 2 and 7 tiles, serially and then
+  batched. MIOpen Find ran once per tile count, three times for eight
+  convolutions. All outputs equal their teachers.
+- Source MIOpen: 4 Vision cases, 52 stages and 85,004,288 BF16 values match
+  the unchanged references, with zero mismatches.
+- Complete generation: all seven Vision cases (8,303 input IDs, 8,966
+  generated IDs, seven EOS) and all five Docling pages in AR and MTP match
+  their teachers. MTP draft acceptance is unchanged.
+- HTTP: all 63 checks pass, and their completion hashes equal 0.1.0's.
+- Gufo 0.41.0: the modules build with its SDK and Rust 1.100.1. They were
+  built only, never run.
+
+Costs and limits:
+
+- Each process now starts with a cold MIOpen. The first Vision request takes
+  about 3.25 s instead of about 0.30 s with 0.1.0's warm user database, and
+  each further new tile count costs about 70-115 ms more. That equals 0.1.0
+  with a cold database, and repeats are unchanged. These are single
+  measurements, not a benchmark.
+- MIOpen wrote nothing under `$HOME`. ROCm's comgr still keeps its own cache
+  in `~/.cache/comgr`, as in 0.1.0: about 580 MB after a Vision process.
+  MIOpen also still creates empty lock files in `$TMPDIR/miopen-lockfiles`.
+- Not re-run: the C8 benchmarks, the memory diagnostics, model installation
+  and the final Git-URL installation at the release commit. The 0.1.0
+  results below keep their provenance and do not bind 0.1.1.
 
 # Release notes 0.1.0
 
