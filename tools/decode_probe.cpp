@@ -5,7 +5,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
-#include <gufo/ext/families/qwen/vision/prompt.hpp>
+#include <gufo/ext/image.hpp>
 #include <iostream>
 #include <memory>
 #include <stdexcept>

@@ -7,7 +7,7 @@
 #include <fstream>
 #include <gufo/ext/adapter.hpp>
 #include <gufo/ext/crypto.hpp>
-#include <gufo/ext/families/qwen/vision/prompt.hpp>
+#include <gufo/ext/image.hpp>
 #include <gufo/ext/json.hpp>
 #include <gufo/ext/ledger.hpp>
 #include <gufo/ext/sampling.hpp>

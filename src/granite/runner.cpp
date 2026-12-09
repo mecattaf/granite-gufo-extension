@@ -2,19 +2,28 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <gufo/ext/component_cache_resources.hpp>
 #include <gufo/ext/crypto.hpp>
 #include <gufo/ext/experimental/admission_query.hpp>
-#include <gufo/ext/families/qwen/vision/prompt.hpp>
 #include <gufo/ext/host_budget.hpp>
+#include <gufo/ext/image.hpp>
 #include <gufo/ext/sampling.hpp>
 #include <limits>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <optional>
+#include <span>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "image.hpp"
 #include "model_files.hpp"
@@ -298,8 +307,9 @@ public:
       for (const auto& input : message.images) {
         if (!input.bytes)
           throw std::invalid_argument("missing Granite image bytes");
-        // Gufo's shared bounded codec is exposed through the public family
-        // facade in API 0.3.65; no Qwen image preprocessing is used here.
+        // Gufo's bounded PNG/JPEG/WebP decoder, declared by the versioned
+        // <gufo/ext/image.hpp> since API 0.3.65 and implemented by
+        // gufo_ext_core. Granite does all preprocessing itself (image.cpp).
         const auto image = gufo::core::DecodeImage(*input.bytes);
         const RgbImage rgb{image.width, image.height, image.pixels};
         auto prepared = files_->kind() == ModelKind::kDocling2B

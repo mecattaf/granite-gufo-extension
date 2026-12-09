@@ -17,7 +17,7 @@ gufo_extension_target(
   LINK_LIBRARIES
     gufo_ext_runtime
     gufo_ext_hip
-    gufo::qwen_family
+    gufo_ext_core
     hip::host
     roc::hipblaslt
     PkgConfig::granite-aotriton
