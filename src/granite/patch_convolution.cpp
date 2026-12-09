@@ -3,6 +3,7 @@
 #include <miopen/miopen.h>
 
 #include <limits>
+#include <map>
 #include <stdexcept>
 #include <string>
 
@@ -39,6 +40,14 @@ struct PatchConvolution::Impl {
   Object<miopenConvolutionDescriptor_t, miopenDestroyConvolutionDescriptor>
       convolution;
   native::DeviceBuffer workspace;
+  // MIOpen's Find result per tile count (side is always 384), kept for the
+  // life of the handle: MIOpen is built without user databases, so no Find
+  // record survives it, and the handle keeps each problem's invoker.
+  struct Selection {
+    miopenConvFwdAlgorithm_t algorithm{};
+    std::size_t memory{};
+  };
+  std::map<std::size_t, Selection> selections;
   miopenConvFwdAlgorithm_t algorithm{};
   std::size_t batch{}, side{};
 
@@ -96,20 +105,32 @@ void PatchConvolution::Forward(const void* input, const void* weight,
                     state.convolution.value, state.output.value, &required),
                 "measure MIOpen patch workspace");
     state.workspace.Resize(required);
-    int returned{};
-    miopenConvAlgoPerf_t performance{};
-    // Exactly the pinned Torch defaults: immediate=False, benchmark=False,
-    // deterministic=False. MIOpen owns its solver/Find database and kernels.
-    CheckMiopen(miopenFindConvolutionForwardAlgorithm(
-                    state.handle.value, state.input.value, input,
-                    state.weight.value, weight, state.convolution.value,
-                    state.output.value, output, 1, &returned, &performance,
-                    state.workspace.data(), state.workspace.size(), false),
-                "select native MIOpen patch algorithm");
-    if (returned != 1 || performance.memory > state.workspace.size())
+    auto selected = state.selections.find(batch);
+    if (selected == state.selections.end()) {
+      int returned{};
+      miopenConvAlgoPerf_t performance{};
+      // Exactly the pinned Torch defaults: immediate=False, benchmark=False,
+      // deterministic=False. MIOpen owns its solver selection and kernels.
+      // Without user databases, Find runs once per tile count for the life
+      // of this handle; ConvolutionForward then reuses its registered invoker.
+      CheckMiopen(miopenFindConvolutionForwardAlgorithm(
+                      state.handle.value, state.input.value, input,
+                      state.weight.value, weight, state.convolution.value,
+                      state.output.value, output, 1, &returned, &performance,
+                      state.workspace.data(), state.workspace.size(), false),
+                  "select native MIOpen patch algorithm");
+      if (returned != 1 || performance.memory > state.workspace.size())
+        throw std::runtime_error(
+            "MIOpen returned an invalid patch convolution workspace contract");
+      selected = state.selections
+                     .emplace(batch, Impl::Selection{performance.fwd_algo,
+                                                     performance.memory})
+                     .first;
+    } else if (selected->second.memory > state.workspace.size()) {
       throw std::runtime_error(
           "MIOpen returned an invalid patch convolution workspace contract");
-    state.algorithm = performance.fwd_algo;
+    }
+    state.algorithm = selected->second.algorithm;
     state.batch = batch;
     state.side = side;
   }

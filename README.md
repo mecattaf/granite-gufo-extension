@@ -114,6 +114,15 @@ and `share/miopen/db` beside the MIOpen library.
 Preserve the source-built AOTriton library with `lib/aotriton.images`, and the
 MIOpen libraries with `share/miopen/db`. Source MIOpen compiles kernels through
 HIPRTC; this package ships no wheel-specific `.kpack` kernel bundle. An existing Gufo needs its matching SDK installed.
+
+MIOpen files: Vision's patch convolution uses the declared `granite-miopen`,
+built with `MIOPEN_DISABLE_USERDB=ON`. It reads only its installed
+`share/miopen/db` and keeps no Find database, performance database or kernel
+cache under `$HOME` (MIOpen's defaults are `~/.config/miopen` and
+`~/.cache/miopen`). A loaded Vision model therefore compiles and selects the
+patch-convolution kernels once per tile count (1 to 11) in each server
+process, on the first request with that count. Configure rejects a
+`granite-miopen` whose installed `miopen/config.h` lacks that build option.
 For a temporary test, set `GUFO_EXTENSIONS_DIR` to a private directory before
 installation and every subsequent Gufo command. Gufo's native installer copies
 the module shared library; external runtime dependencies must remain installed.

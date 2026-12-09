@@ -12,7 +12,8 @@ to the exact tagged commit by release-attached `installation-verification.json`;
 this source snapshot does not claim those checks have run. The source-built
 dependency outputs are identical
 to those in the retained Gufo 0.39 qualification, whose numerical proof remains
-versioned separately.
+versioned separately. Release 0.1.1 changes the MIOpen derivation (below), so
+its MIOpen output is not the one these proofs record.
 
 Against the unchanged operator and vision fixtures, the retained source
 libraries pass 32 operator checks
@@ -110,11 +111,23 @@ hipBLASLt, HIPRTC, COMGR and RNE bfloat16 remain enabled. The native gfx1151
 recipe fetches no precompiled KDB and the source output must receive no old
 wheel KDB or kpack. Runtime compilation uses its readable kernel sources.
 
-For the first source MIOpen qualification, set its documented
-`MIOPEN_CUSTOM_CACHE_DIR` and `MIOPEN_USER_DB_PATH` to fresh evidence directories.
-This avoids accidentally validating a kernel or Find record cached by a local
-wheel control. Keep the package's system performance data enabled. Do not delete
-or change the live user's cache.
+Since 0.1.1 the recipe also sets `MIOPEN_DISABLE_USERDB=ON`. MIOpen then keeps
+no user Find or performance database and no kernel cache under `$HOME`
+(`~/.config/miopen`, `~/.cache/miopen`); every user database skips file I/O.
+It still reads its system database from `share/miopen/db` beside the library.
+The installed `miopen/config.h` records `MIOPEN_DISABLE_USERDB 1`, and the
+extension's configure step requires it. Each process therefore starts as the
+qualification did, with an empty user database and cache. The patch
+convolution keeps MIOpen's Find result per tile count for the life of its
+handle, so Find runs once per tile count. The flag changes the MIOpen store
+path, which requires a full MIOpen/CK rebuild and new qualification evidence.
+
+When qualifying another MIOpen build that keeps user databases, such as the
+Torch reference's, set its documented `MIOPEN_CUSTOM_CACHE_DIR` and
+`MIOPEN_USER_DB_PATH` to fresh evidence directories; the 0.1.0 source MIOpen
+qualification did this. It avoids accidentally validating a kernel or Find
+record cached by a local wheel control. Keep the package's system performance
+data enabled. Do not delete or change the live user's cache.
 
 `flake.nix` also declares the tokenizer's Rust toolchain. Gufo's SDK records
 its C/C++/HIP compilers but no Rust toolchain, so `rustToolchain` evaluates the

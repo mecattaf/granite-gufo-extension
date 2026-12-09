@@ -9,7 +9,8 @@ namespace granite {
 
 // The pinned teacher's native MIOpen Conv2d contract. Vision's 384-pixel
 // checkpoint needs this reduction order; Docling's independently qualified
-// im2col path stays unchanged.
+// im2col path stays unchanged. MIOpen is built without user databases, so
+// each instance runs Find once per tile count and keeps that selection.
 class PatchConvolution {
 public:
   PatchConvolution();

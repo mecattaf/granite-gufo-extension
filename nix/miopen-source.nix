@@ -20,7 +20,15 @@ miopen.overrideAttrs (old: {
   # offers that optional dependency.
   buildInputs = lib.filter
     (input: (input.pname or "") != "rocmlir-rock") old.buildInputs;
-  cmakeFlags = old.cmakeFlags ++ [ (lib.cmakeBool "MIOPEN_USE_MLIR" false) ];
+  # MIOPEN_DISABLE_USERDB: no user Find/perf database or kernel cache under
+  # $HOME (~/.config/miopen, ~/.cache/miopen); every user database skips file
+  # I/O. The system database is still read next to the library, from
+  # <lib>/../share/miopen/db. The installed miopen/config.h records the
+  # setting, and the extension's configure step requires it.
+  cmakeFlags = old.cmakeFlags ++ [
+    (lib.cmakeBool "MIOPEN_USE_MLIR" false)
+    (lib.cmakeBool "MIOPEN_DISABLE_USERDB" true)
+  ];
   # Retain the native flags, including CK, rocBLAS, hipBLASLt, HIPRTC, COMGR
   # and RNE bfloat16. Nix's --cores selects build parallelism.
   enableParallelBuilding = true;
@@ -32,7 +40,7 @@ miopen.overrideAttrs (old: {
     includedir=\''${prefix}/include
     libdir=\''${prefix}/lib
     Name: granite-miopen
-    Description: Source-built native MIOpen 3.6.1, rocm-libraries 39d8d603, gfx1151
+    Description: Source-built native MIOpen 3.6.1, rocm-libraries 39d8d603, gfx1151; user databases disabled
     Version: 3.6.1
     Libs: -L\''${libdir} -lMIOpen
     Cflags: -I\''${includedir}

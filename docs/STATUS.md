@@ -27,6 +27,19 @@ source libraries pass the unchanged operator and encoder gates in the retained
 0.39 qualification. Their evaluated dependency outputs are unchanged by the
 0.40 pin; fresh host qualification and matched measurements remain separate.
 
+## Release 0.1.1 changes pending re-verification
+
+Release 0.1.1 builds MIOpen with `MIOPEN_DISABLE_USERDB=ON`, so it keeps no
+Find database, performance database or kernel cache under `$HOME`. The patch
+convolution now keeps MIOpen's Find result per tile count for the life of its
+handle. This changes the MIOpen store path, `patch_convolution.cpp` and
+`runner.cpp`, so the 0.1.0 evidence below does not bind 0.1.1. The
+source-MIOpen Vision qualification
+(`tests/fixtures/vision-qualification/source-miopen.json` scope), the Vision
+teacher-ID checks and the 63 HTTP checks must be re-recorded against the new
+build. Until those runs complete, they are pending; this section is updated
+only from their actual results.
+
 ## Fresh Gufo 0.40 host checks
 
 The source-only package builds against the exact released SDK. Its 28 model

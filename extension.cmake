@@ -80,6 +80,7 @@ if(TARGET gufo_granite_hip)
       "DIRECTORY|${granite-aotriton_LIBDIR}/aotriton.images|install_data lib/aotriton.images"
       "FILE|${granite-aotriton_LIBDIR}/aotriton.images/amd-gfx115x/flash/attn_fwd.zip|install_data lib/aotriton.images"
       "FILE|${granite-miopen_INCLUDEDIR}/miopen/miopen.h|the MIOpen header"
+      "FILE|${granite-miopen_INCLUDEDIR}/miopen/config.h|the MIOpen build configuration"
       "FILE|${granite-miopen_LIBDIR}/libMIOpen.so.1|runtime_libraries"
       "FILE|${granite-miopen_LIBDIR}/libMIOpenCKGroupedConv_gfx1151.so|runtime_libraries"
       "DIRECTORY|${_granite_miopen_root}/share/miopen/db|install_data share/miopen/db")
@@ -99,6 +100,17 @@ if(TARGET gufo_granite_hip)
       "pkg-config modules must describe the flake's dependencies output "
       "(nix build .#dependencies) or an installation with the same files.")
   endforeach()
+  # Without user databases MIOpen writes nothing under $HOME; the installed
+  # config.h records that build option.
+  file(STRINGS "${granite-miopen_INCLUDEDIR}/miopen/config.h" _granite_miopen_userdb
+    REGEX "^#define[ \t]+MIOPEN_DISABLE_USERDB[ \t]+1[ \t]*$")
+  if(NOT _granite_miopen_userdb)
+    message(FATAL_ERROR
+      "granite: granite-miopen must be built with -DMIOPEN_DISABLE_USERDB=ON "
+      "(nix/miopen-source.nix does this). Otherwise MIOpen keeps its Find "
+      "database and kernel cache under $HOME/.config/miopen and "
+      "$HOME/.cache/miopen.")
+  endif()
   target_link_libraries(gufo_granite_hip PRIVATE granite_hf_tokenizer)
   target_compile_definitions(gufo_granite_hip PRIVATE GRANITE_PROVIDER_RUNTIME=1)
   target_include_directories(gufo_granite_hip PRIVATE
