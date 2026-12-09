@@ -151,20 +151,21 @@ Preserve the source-built AOTriton library with `lib/aotriton.images`, and the
 MIOpen libraries with `share/miopen/db`. Source MIOpen compiles kernels through
 HIPRTC; this package ships no wheel-specific `.kpack` kernel bundle. An existing Gufo needs its matching SDK installed.
 
-MIOpen files: Vision's patch convolution uses the declared `granite-miopen`,
-built with `MIOPEN_DISABLE_USERDB=ON` and a small header patch that lets that
-option compile ([nix/README.md](nix/README.md)). It reads only its installed
-`share/miopen/db` and keeps no Find database, performance database or kernel
-cache under `$HOME` (MIOpen's defaults are `~/.config/miopen` and
-`~/.cache/miopen`). A loaded Vision model therefore compiles and selects the
-patch-convolution kernels once per tile count (1 to 11) in each server
-process, on the first request with that count. Measured on gfx1151, the first
-Vision request of a process takes about 3.25 s, against about 0.30 s with
-0.1.0's warm user database, and each further new tile count about 70-115 ms
-more. MIOpen still creates empty lock files in `$TMPDIR/miopen-lockfiles`.
-ROCm's code-object compiler (comgr) keeps its own cache in `~/.cache/comgr`,
-as in 0.1.0 (about 580 MB after a Vision process). Configure rejects a
-`granite-miopen` whose installed `miopen/config.h` lacks that build option.
+Files under `$HOME`: Vision's patch convolution uses the declared
+`granite-miopen` with MIOpen's default databases. Besides its installed system
+database in `share/miopen/db`, MIOpen keeps a user Find and performance
+database in `~/.config/miopen` and a compiled-kernel cache in
+`~/.cache/miopen`. The first Vision request with a new tile count (1 to 11)
+selects and compiles the patch-convolution kernels and records them there;
+later processes reuse them. Measured on gfx1151, the first Vision request
+takes about 3.3 s with an empty MIOpen database and about 0.3 s with a warm
+one. ROCm's code-object compiler (comgr) keeps its own cache in
+`~/.cache/comgr` (about 580 MB after a Vision process). The extension sets
+no environment variables and writes none of these files itself. To keep them
+elsewhere, start Gufo with MIOpen's `MIOPEN_USER_DB_PATH` and
+`MIOPEN_CUSTOM_CACHE_DIR` and comgr's `AMD_COMGR_CACHE_DIR`;
+`MIOPEN_DISABLE_CACHE=1` and `AMD_COMGR_CACHE=0` turn the kernel caches off.
+MIOpen also creates empty lock files in `$TMPDIR/miopen-lockfiles`.
 For a temporary test, set `GUFO_EXTENSIONS_DIR` to a private directory before
 installation and every subsequent Gufo command. Gufo's native installer copies
 the module shared library; external runtime dependencies must remain installed.

@@ -115,28 +115,14 @@ hipBLASLt, HIPRTC, COMGR and RNE bfloat16 remain enabled. The native gfx1151
 recipe fetches no precompiled KDB and the source output must receive no old
 wheel KDB or kpack. Runtime compilation uses its readable kernel sources.
 
-Since 0.1.1 the recipe also sets `MIOPEN_DISABLE_USERDB=ON`. MIOpen then keeps
-no user Find or performance database and no kernel cache under `$HOME`
-(`~/.config/miopen`, `~/.cache/miopen`); every user database skips file I/O.
-It still reads its system database from `share/miopen/db` beside the library.
-The installed `miopen/config.h` records `MIOPEN_DISABLE_USERDB 1`, and the
-extension's configure step requires it. Each process therefore starts as the
-qualification did, with an empty user database and cache. The patch
-convolution keeps MIOpen's Find result per tile count for the life of its
-handle, so Find runs once per tile count. The flag changes the MIOpen store
-path, which requires a full MIOpen/CK rebuild and new qualification evidence.
-That evidence was recorded for 0.1.1: with MIOpen logging on, one process ran
-Find once for each of 2, 11 and 7 tiles across eight convolutions, and the 52
-source-MIOpen Vision stages match the unchanged references bit for bit. No
-run wrote under `$HOME/.config/miopen` or `$HOME/.cache/miopen`. MIOpen still
-creates empty lock files in `$TMPDIR/miopen-lockfiles` (`/tmp` by default).
-
-At the pinned commit (and upstream develop) `MIOPEN_DISABLE_USERDB=ON` does not
-compile: `MultiFileDb` drops its `_user` member but still calls it, and the user
-Find-db record constructs a `RamDb` from a `DbKinds` alone.
-`miopen-disable-userdb.patch` keeps `_user`, whose databases latch MIOpen's own
-`IsUserDbDisabled()` switch (true under this option) and skip all file I/O, and
-gives the user Find-db record no database, so each Find regenerates.
+MIOpen keeps its default user Find/performance database
+(`~/.config/miopen`) and kernel cache (`~/.cache/miopen`); the README's
+*Files under `$HOME`* paragraph lists them and the variables that move them.
+Release 0.1.1 built it with `MIOPEN_DISABLE_USERDB=ON` instead, which needed a
+two-header source patch to compile at this commit and made the first Vision
+request of every process about 3 s slower. 0.1.2 returns to 0.1.0's recipe
+unchanged, so the MIOpen store path equals 0.1.0's. The patch convolution
+still keeps MIOpen's Find result per tile count for the life of its handle.
 
 When qualifying another MIOpen build that keeps user databases, such as the
 Torch reference's, set its documented `MIOPEN_CUSTOM_CACHE_DIR` and

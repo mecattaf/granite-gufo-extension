@@ -45,7 +45,7 @@
       };
       # Use Gufo's own installer and exact release SDK. The extra setup supplies
       # declared native dependencies and Cargo's locked sources, all offline.
-      modules = pkgs.runCommand "gufo-granite-modules-0.1.1" {
+      modules = pkgs.runCommand "gufo-granite-modules-0.1.2" {
         nativeBuildInputs = [ pkgs.pkg-config ];
       } ''
         export CARGO_HOME="$TMPDIR/cargo-home"

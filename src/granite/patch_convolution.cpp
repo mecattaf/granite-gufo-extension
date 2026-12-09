@@ -41,8 +41,8 @@ struct PatchConvolution::Impl {
       convolution;
   native::DeviceBuffer workspace;
   // MIOpen's Find result per tile count (side is always 384), kept for the
-  // life of the handle: MIOpen is built without user databases, so no Find
-  // record survives it, and the handle keeps each problem's invoker.
+  // life of the handle, which also keeps each problem's invoker. Later
+  // requests with a known tile count skip Find entirely.
   struct Selection {
     miopenConvFwdAlgorithm_t algorithm{};
     std::size_t memory{};
@@ -111,8 +111,9 @@ void PatchConvolution::Forward(const void* input, const void* weight,
       miopenConvAlgoPerf_t performance{};
       // Exactly the pinned Torch defaults: immediate=False, benchmark=False,
       // deterministic=False. MIOpen owns its solver selection and kernels.
-      // Without user databases, Find runs once per tile count for the life
-      // of this handle; ConvolutionForward then reuses its registered invoker.
+      // Find runs once per tile count for the life of this handle (MIOpen's
+      // user Find database makes it cheap in later processes);
+      // ConvolutionForward then reuses its registered invoker.
       CheckMiopen(miopenFindConvolutionForwardAlgorithm(
                       state.handle.value, state.input.value, input,
                       state.weight.value, weight, state.convolution.value,

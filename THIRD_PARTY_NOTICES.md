@@ -49,12 +49,8 @@ vendored in this repository.
   `nix/miopen-source.nix` reuses Gufo's exact native ROCm 10.1 recipe and
   toolchain with the source commit and content hash pinned. It builds the C
   API library and gfx1151 CK convolution library from source and retains the
-  matching headers and readable system performance databases. It is built
-  with `MIOPEN_DISABLE_USERDB=ON`, so it keeps no user database or kernel
-  cache under `$HOME`. `nix/miopen-disable-userdb.patch` changes two MIOpen
-  headers (`src/include/miopen/db.hpp`, `src/include/miopen/find_db.hpp`) so
-  that option compiles at this commit. No precompiled KDB or kpack is
-  installed. Runtime compilation uses the declared native HIPRTC/COMGR
+  matching headers and readable system performance databases. MIOpen's
+  source is not patched. No precompiled KDB or kpack is installed. Runtime compilation uses the declared native HIPRTC/COMGR
   libraries and readable kernel sources. The full MIOpen license is in
   `licenses/miopen-LICENSE.md` and the installed dependency package. No Torch
   or Python runtime is linked.
