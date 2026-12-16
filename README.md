@@ -273,6 +273,37 @@ after Heron's first convolution succeeded. Disabling the backend in that
 Python process let one page finish. That check established neither a compiler
 fix nor sustained throughput.
 
+#### Reproduce the Python failure without a document
+
+Run the [probe](tools/torch_batch_norm_probe.py) with the same Python,
+PyTorch wheel and ROCm headers as the layout pipeline. Each invocation gets
+a fresh MIOpen database and kernel cache. Only the control process disables
+the PyTorch backend. The operation stays on the GPU in both cases.
+
+```sh
+work=$(mktemp -d)
+MIOPEN_USER_DB_PATH="$work/control-db" MIOPEN_CUSTOM_CACHE_DIR="$work/control-cache" \
+  MIOPEN_FIND_MODE=FAST python3 -u tools/torch_batch_norm_probe.py --control
+MIOPEN_USER_DB_PATH="$work/default-db" MIOPEN_CUSTOM_CACHE_DIR="$work/default-cache" \
+  MIOPEN_FIND_MODE=FAST python3 -u tools/torch_batch_norm_probe.py
+```
+
+On 2026-12-16, a Radeon 8060S (gfx1151), Python 3.13.14 and PyTorch
+`2.13.0+rocm10.1.0` (HIP `7.16.26385`) reproduced the failure with a
+single FP32 `BatchNorm2d(32)` in evaluation mode on a 1 × 32 × 320 × 320
+tensor. Both processes mapped the same TheRock wheel's
+`_rocm_sdk_libraries/lib/libMIOpen.so.1`.
+
+- The control matched the CPU reference at `rtol=1e-5`, `atol=1e-6`.
+- With the default backend, HIPRTC failed to compile
+  `MIOpenBatchNormFwdInferSpatial.cpp`. The first error was
+  `include/c++/v1/__type_traits/is_trivially_copyable.h:31:99: error:
+  reference to unresolved using declaration` at `std::intmax_t`.
+  PyTorch then returned `miopenStatusUnknownError`.
+
+This reproduces the error independently of Gufo, Heron and Docling. The
+test cannot distinguish a packaging issue from a compiler or library issue.
+
 ## Independent checks
 
 `tools/reference.py` captures a pinned Transformers 5.23.0 / tokenizers 0.23.1
