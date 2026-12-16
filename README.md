@@ -244,6 +244,35 @@ eight-row AR path. MTP is selected with `--speculative mtp`; its single-page
 latency and bulk throughput are reported separately in
 [the benchmarks](docs/BENCHMARKS.md).
 
+### Which process reported the MIOpen error?
+
+Start with the failing operation and the process that loaded MIOpen. Granite
+Vision uses [native patch convolution](src/granite/patch_convolution.cpp)
+with the [MIOpen build checked by CMake](extension.cmake). A traceback in
+Heron during PyTorch batch normalization comes from the Python PDF layout
+pipeline. Changing `torch.backends.cudnn.enabled` in Python has no effect on
+the native Gufo server.
+
+1. Record the provider, operation, GPU architecture, first compiler error and
+   the path of the library loaded by the failing process. On Linux, run
+   `grep -i libmiopen /proc/<pid>/maps` with that process's PID while it runs.
+2. Repeat the [native image requests](#send-an-image-over-http) with a public
+   table crop for Vision and a public page for Docling. Give each server fresh
+   directories for `MIOPEN_USER_DB_PATH` and `MIOPEN_CUSTOM_CACHE_DIR` before
+   starting it. Keep the existing caches intact. Check the returned table
+   and DocLang as well as the HTTP status. Vision may compile kernels on its
+   first request.
+3. If only Python fails, isolate FP32 batch normalization in the same Python
+   environment with the same ROCm libraries and headers. A successful native
+   request tests a different operation. Include the small reproducer and
+   version information in the report and omit private pages.
+
+On gfx1151, [issue #1](https://github.com/mecattaf/granite-gufo-extension/issues/1)
+records a HIPRTC failure compiling `MIOpenBatchNormFwdInferSpatial.cpp`
+after Heron's first convolution succeeded. Disabling the backend in that
+Python process let one page finish. That check established neither a compiler
+fix nor sustained throughput.
+
 ## Independent checks
 
 `tools/reference.py` captures a pinned Transformers 5.23.0 / tokenizers 0.23.1
