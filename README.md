@@ -304,6 +304,23 @@ tensor. Both processes mapped the same TheRock wheel's
 This reproduces the error independently of Gufo, Heron and Docling. The
 test cannot distinguish a packaging issue from a compiler or library issue.
 
+#### Native check on the same machine
+
+The same day, both BF16 providers returned HTTP 200 on Gufo 0.41.0
+with the local SDK rebuild of Granite 0.1.2. Each process started with
+a separate empty MIOpen user database and cache. Both mapped the same
+TheRock `libMIOpen.so.1` as the Python probe. The release qualification
+uses a different, source-built MIOpen.
+
+| Input | Task | Checked output |
+| --- | --- | --- |
+| Synthetic 640 × 300 table crop | Vision `<tables_html>` | HTML table with columns Fruit and Quantity, Apple 12 and Pear 37 |
+| Synthetic 800 × 1000 page | Docling 2B `<doclang>` | DocLang with the heading Fruit inventory, both headers and both rows in order |
+
+Both requests used temperature zero, a 512-token limit and speculative
+decoding off. These checks cover one request per provider. They do not
+measure throughput or exercise PyTorch batch normalization.
+
 ## Independent checks
 
 `tools/reference.py` captures a pinned Transformers 5.23.0 / tokenizers 0.23.1
