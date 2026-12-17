@@ -122,7 +122,8 @@ struct RunnerState final : e::TextRunnerState {
     for (const auto& image : encoded)
       if (image)
         visual += image->ResidentBytes();
-    return {.per_request_state_bytes = slot.memory->allocated_bytes() + visual};
+    return {.per_request_state_bytes = slot.memory->allocated_bytes() + visual,
+            .temporary_scratch_bytes = std::nullopt};
   }
   GraniteSlot& slot;
   GraniteAdapter& adapter;
@@ -253,6 +254,8 @@ public:
         .requires_device_runtime_lock = true,
         .prompt_state_bytes_per_token =
             layout_->RowBytes() * 2 * (text_.config().layers + layout_->heads),
+        .prompt_admission_budget_bytes = std::nullopt,
+        .prompt_admission_available_bytes = {},
         .demand_mapped_state_bytes = demand};
   }
   std::vector<e::TextExecutionPlan> SupportedPlans() const override {
@@ -896,7 +899,8 @@ private:
         const auto stop = stop_at_eos && tokenizer_.IsStop(token);
         return {.stop = stop,
                 .token = token,
-                .piece = stop ? std::string{} : tokenizer_.Pieces().at(token)};
+                .piece = stop ? std::string{} : tokenizer_.Pieces().at(token),
+                .logprobs = std::nullopt};
       }
     }
     Download(logits, slot.stream);

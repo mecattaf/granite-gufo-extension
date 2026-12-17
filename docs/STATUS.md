@@ -1,6 +1,76 @@
 # Implementation and qualification status
 
-Main integrates the combined engine with independent AR batching through
+## Release 0.1.3
+
+On December 17, 2026 the Gufo `1669d55c` SDK (API 0.3.111) built and
+loaded both providers offline on Linux gfx1151. Dependencies were Rust
+1.100.1, AOTriton 0.14.50 and TheRock MIOpen 3.6.1, using the same
+libraries as the academic page service. The flake lock and module
+derivation evaluated. The independent source-MIOpen flake build and the
+earlier eight-request benchmarks were not repeated.
+
+The model contract, both tokenizer checks on real model directories and
+the HIP session test passed in the corresponding in-tree build.
+
+Each request below used the official BF16 weights, HTTP chat completions,
+temperature zero, 32,768 context, 4,096 maximum completion tokens, and
+`cache_prompt=false`. Each mode started a new server and empty user caches.
+All five requests returned HTTP 200, finished with `stop`, and matched the
+complete response text recorded for that input and mode on Gufo 0.41.0.
+The academic pages and outputs remain private. This comparison checks for changes in
+the output. Transcription accuracy is assessed separately below.
+
+| Model | Input and prompt | Completion tokens |
+| --- | --- | ---: |
+| Docling V2 2B, AR | Page with triangular table, `<doclang>` | 1,030 |
+| Docling V2 2B, MTP | Same page, `<doclang>` | 1,030 |
+| Vision 5.0 4B | Academic table crop, `<tables_html>` | 855 |
+| Vision 5.0 4B | Full page, `<tables_html>` | 572 |
+| Vision 5.0 4B | Second table crop, `<tables_html>` | 2,115 |
+
+[Serving checks](../tools/serving_check.py) passed for Docling AR (16),
+Docling MTP (17) and Vision (16) with two sessions and 48-token prefixes.
+These covered image isolation, sampled and deterministic replay, stream
+cancellation, retry, disk restore after restart and server shutdown. The
+MTP check exercised draft rejection. The optional conversation and
+forced-width checks were not run.
+
+### Academic crops
+
+Six additional requests on three private academic crops returned HTTP
+200 and finished with `stop`. The two table prompts ran on identical
+input images. Reference grids came from an earlier review against page
+images that also used Vision output, so the comparison checks known
+failure cases and cannot establish general accuracy. Times are single
+HTTP round trips on gfx1151, excluding server startup. The regression
+table ran first in each server.
+
+| Crop | Docling MTP `<doclang> [<table>]` | Vision `<tables_html>` |
+| --- | ---: | ---: |
+| Regression, 10 × 5 including headings | 50/50 cells, 8.8 s | 50/50 cells, 35.2 s |
+| Binary sequences, 24 × 4 | 29/96 strings, 12.9 s | 96/96 strings, 110.9 s |
+
+For the first crop we paired estimates with the statistics on the
+following row when Vision split them. We decoded HTML entities, removed
+whitespace and normalized the minus sign and superscript two. The second
+comparison omitted headings and row labels and ignored whitespace. Each
+string should contain ten digits. Docling emitted 1,028 digits in total
+instead of 960. All 67 mismatches had the wrong length. Check field
+widths and leading zeros before accepting such tables and consider
+retrying a failed crop with Vision.
+
+On a crop of six numbered equations, Docling MTP with
+`<doclang> [<formula>]` returned six separate formulas and all six
+numbers. Plain `<doclang>` grouped them together, dropped one equation
+number and changed the case of one variable. Both requests took 11 s
+and retained the two hats in a previously problematic fraction. Both
+also supplied a closing parenthesis absent from the source. When exact
+transcription matters, check the rendering against the image even
+when generation stops normally.
+
+## Earlier qualification
+
+The 0.1.2 release integrates the combined engine with independent AR batching through
 eight rows and targets Gufo 0.40.0. The released SDK/module build, all 63
 affected HTTP checks and the completed native full-page AR/MTP measurements
 pass their recorded output and lifecycle guards. These results do not make a

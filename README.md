@@ -13,26 +13,13 @@ model, image processing, tokenization and execution. There is no Python or
 Torch inference dependency. See [current qualification](docs/STATUS.md) before
 using the models: a successful build is not a correctness or speed result.
 
-This candidate targets Gufo **0.40.0**, commit
-`37f2000f4a46aea9a63e481c1fa26c7b014d4f21`, runtime extension API **0.3.67**.
-Release 0.1.2 keeps 0.1.1's build-input and configure changes and returns
-MIOpen to 0.1.0's build, with its default user databases. For it, the module
-build against the matching SDK, the configure checks, CPU and GPU tests,
-source-MIOpen Vision stages, complete Docling and Vision teacher-ID checks and
-63 HTTP checks were re-run and pass, and the first Vision request was timed;
-see [status](docs/STATUS.md#release-012-re-verification). The complete
-eight-request benchmarks and four separate memory diagnostics were recorded
-for 0.1.0 and not re-run. Their memory metric is device-global HIP usage, not
-model weight memory; see
-[scope and results](docs/BENCHMARKS.md#separate-memory-diagnostics). Final
-Git-URL installation and the two installed-artifact image smokes are recorded
-in a release-attached `installation-verification.json` bound to the exact
-tagged commit. This source snapshot does not claim those checks have run.
-Retained Gufo 0.39.0 measurements keep their original provenance. The model
-arithmetic is unchanged.
-The manifest keeps its minimum source API at **0.3.65** because this migration
-uses no newer API. Modules must be rebuilt for the exact SDK/toolchain they
-load into. See [the migration plan](reports/gufo040-migration-plan.json).
+Release 0.1.3 targets [Gufo 1669d55c](https://github.com/gufo-org/gufo/commit/1669d55ce5bafff8d06dbdddb46647b247c36bf8)
+on Linux x86-64, HIP gfx1151, extension API **0.3.111**. See the
+[installation and academic OCR checks](docs/STATUS.md#release-013).
+Both providers use the same BF16 weights, tokenizer, kernels and decoding
+defaults as 0.1.2. The earlier benchmarks remain measurements of their
+original builds.
+
 The provider IDs are `granite-docling-v2-2b` and `granite-vision-5-0-4b`;
 the served/model ID for Vision retains its dot: `granite-vision-5.0-4b`.
 
@@ -44,11 +31,10 @@ See the [source audit](docs/UPSTREAM-AUDIT.md#runner-cli-image-requests).
 
 ## Gufo compatibility
 
-The manifest's `api_version` `>= 0.3.65` is a floor only
-([gufo-org/gufo-extension#56](https://github.com/gufo-org/gufo-extension/issues/56)):
-it names the promised extension API these sources need, not the Gufo releases
-they build against. A module must still be built with the exact SDK of the
-Gufo that loads it.
+The manifest requires `>= 0.3.111, < 0.3.112`. Rebuild against the exact
+SDK of the Gufo executable that will load the module. Older releases and
+their tested hosts are listed below. Two experimental interfaces require
+a new review and rebuild before advancing the upper bound.
 
 The sources include no `families/` header and do not link `gufo::qwen_family`.
 Image decoding uses `gufo::core::DecodeImage` from the versioned
@@ -68,11 +54,12 @@ preprocessing itself. Exactly two headers without an API promise remain:
 | Gufo | Commit | Extension API | Granite status |
 | --- | --- | --- | --- |
 | 0.39.0 | `ca42c1761cc900cd823961e58d9c02ee9bf86133` | 0.3.65 | Historical: the production sources of 0.1.0 were built and qualified; 0.1.1 and 0.1.2 not rebuilt |
-| 0.40.0 | `37f2000f4a46aea9a63e481c1fa26c7b014d4f21` | 0.3.67 | Target. 0.1.2 built with this SDK and re-qualified on gfx1151 ([status](docs/STATUS.md#release-012-re-verification)); the C8 benchmarks and memory diagnostics are 0.1.0's |
-| 0.41.0 | `06aea4c2a05a199eb053e10a14ec6ee4b858673f` | 0.3.76 | Built only: `nix build .#modules --override-input gufo github:gufo-org/gufo/06aea4c2a05a199eb053e10a14ec6ee4b858673f` compiles 0.1.2 with this SDK and its Rust 1.100.1. Not loaded, run or qualified. The two experimental headers and the image header were reviewed: the declarations Granite uses from them are unchanged from 0.40.0 |
+| 0.40.0 | `37f2000f4a46aea9a63e481c1fa26c7b014d4f21` | 0.3.67 | Historical. 0.1.2 built with this SDK and re-qualified on gfx1151 ([status](docs/STATUS.md#release-012-re-verification)); the C8 benchmarks and memory diagnostics are 0.1.0's |
+| 0.41.0 | `06aea4c2` | 0.3.76 | 0.1.2 SDK build and [native HTTP smoke checks](#native-check-on-the-same-machine) |
+| development | `1669d55c` | 0.3.111 | 0.1.3 SDK install and [academic OCR checks](docs/STATUS.md#release-013) |
 
-Before using a newer Gufo, diff the two experimental headers (and the headers
-they include) against 0.40.0, then rebuild the module with that Gufo's SDK.
+Before using a newer Gufo, diff the two experimental headers and their
+dependencies against `1669d55c`, then repeat the build and serving checks.
 
 ## Build a pinned package
 
@@ -82,8 +69,8 @@ nix build
 ./result/bin/gufo serve llm --model /absolute/local/docling-snapshot --context 32768 --speculative mtp
 ```
 
-This builds the module using Gufo's own installer and exact release SDK. Nix
-supplies locked Cargo sources, the pinned Gufo release's Rust toolchain and
+This builds the module using Gufo's own installer and exact pinned SDK. Nix
+supplies locked Cargo sources, the pinned Gufo revision's Rust toolchain and
 pinned native AOTriton/MIOpen dependencies,
 including headers, libraries, `gfx115x` attention images, convolution support
 and their notices. The result retains the dependency closure. See
@@ -126,19 +113,21 @@ declared pkg-config module `granite-rust-toolchain`, whose prefix must be a
 Rust toolchain root containing `bin/cargo` and `bin/rustc`; configure searches
 nowhere else. The flake's `dependencies` output builds that module from the
 pinned Gufo's own `rust-toolchain.toml` and locked rust-overlay input (Rust
-1.88.0 for Gufo 0.40.0).
+1.100.1 for Gufo 1669d55c).
 `granite-aotriton`, `granite-miopen` and `granite-rust-toolchain` are the
-declared pkg-config dependencies.
+declared pkg-config dependencies. The HIP target also links `hip::host`
+and `roc::hipblaslt` from the SDK toolchain. The manifest declares their
+Nix packages, `rocmPackages.clr` and `rocmPackages.hipblaslt`.
 Gufo resolves those modules through pkg-config; the manifest does not install
 Nix packages automatically. The flake supplies the dependencies explicitly.
-Without Nix, describe a Rust 1.88.0 toolchain with a file named
+Without Nix, describe a Rust 1.100.1 toolchain with a file named
 `granite-rust-toolchain.pc` in a directory on `PKG_CONFIG_LIBDIR`:
 
 ```text
-prefix=/absolute/path/to/rust-1.88.0
+prefix=/absolute/path/to/rust-1.100.1
 Name: granite-rust-toolchain
 Description: Rust toolchain for the Granite tokenizer
-Version: 1.88.0
+Version: 1.100.1
 ```
 
 Gufo itself reports a missing `.pc` file as `extension granite requires
@@ -303,6 +292,35 @@ tensor. Both processes mapped the same TheRock wheel's
 
 This reproduces the error independently of Gufo, Heron and Docling. The
 test cannot distinguish a packaging issue from a compiler or library issue.
+
+#### Keep MIOpen enabled for the affected Python process
+
+For the specific `std::intmax_t` error above, the tested TheRock HIPRTC
+accepts a process-local forced include. The [compatibility header](tools/hiprtc_intmax.hpp)
+declares the two integer types from the compiler's own type macros in
+HIPRTC only. Run this from the checkout using a trusted absolute path
+without whitespace. First confirm that the original probe fails as above.
+
+```sh
+work=$(mktemp -d)
+env MIOPEN_USER_DB_PATH="$work/db" MIOPEN_CUSTOM_CACHE_DIR="$work/cache" \
+  MIOPEN_FIND_MODE=FAST HIPRTC_COMPILE_OPTIONS_APPEND="-include$PWD/tools/hiprtc_intmax.hpp" \
+  python3 -u tools/torch_batch_norm_probe.py
+```
+
+On the same wheel and device, this passed the FP32 comparison with the
+backend enabled. With another empty cache and the same option on the
+Python layout process, Heron and TableFormer executed on the GPU and
+converted one academic page with a 43 × 3 table. Its DocLang validated
+and matched the CPU serialization byte for byte. That pipeline used the
+PDF text layer with `do_ocr=False`. It is independent of the two native
+Granite providers.
+
+The flag affects **all** HIPRTC compilations in the process. Use it only
+for an affected Python job, keep its caches separate and retest without it
+after upgrades. Leave the Gufo server and global environment unchanged.
+This is a workaround for the tested toolchain. It does not repair the
+compiler or establish a sustained processing rate.
 
 #### Native check on the same machine
 

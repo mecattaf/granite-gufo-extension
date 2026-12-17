@@ -1,3 +1,13 @@
+# Release notes 0.1.3
+
+- Restrict the extension to Gufo API 0.3.111 and pin the flake and serving
+  checks to `1669d55c`. Both experimental headers still provide required
+  memory admission and session allocation functions.
+- Declare the HIP runtime and hipBLASLt dependencies and initialize the
+  additional SDK fields explicitly with their previous defaults.
+- Keep the original IBM checkpoints, inference math and cache policy.
+  See [verification](STATUS.md#release-013) for scope and results.
+
 # Release notes 0.1.2
 
 This release returns MIOpen to the build of 0.1.0 and keeps every other

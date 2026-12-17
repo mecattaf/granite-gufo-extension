@@ -1,6 +1,11 @@
 # Native dependency source builds
 
-The current width8 source pins Gufo 0.40.0 and uses the qualified
+Granite 0.1.3 pins Gufo `1669d55c` with API 0.3.111 and Rust 1.100.1.
+[Verification for this pin](../docs/STATUS.md#release-013) used the
+Gufo SDK and TheRock MIOpen. The full source-built package has separate
+historical qualification below.
+
+The 0.1.2 width8 source pins Gufo 0.40.0 and uses the qualified
 `*-source.nix` recipes. Its fresh SDK/module build, 63 released-host HTTP
 checks and full-eight AR/MTP measurements are complete; see the
 [0.40 build proof](../tests/fixtures/numeric-qualification/gufo040-build.json)
@@ -139,14 +144,14 @@ live user's cache.
 
 `flake.nix` also declares the tokenizer's Rust toolchain. Gufo's SDK records
 its C/C++/HIP compilers but no Rust toolchain, so `rustToolchain` evaluates the
-pinned Gufo's own `rust-toolchain.toml` (Rust 1.88.0 at 0.40.0) through Gufo's
+pinned Gufo's own `rust-toolchain.toml` (Rust 1.100.1 at 1669d55c) through Gufo's
 locked rust-overlay input; `flake.lock` gains no input. A small derivation
 writes `granite-rust-toolchain.pc`, whose `prefix` is that toolchain, and the
 `dependencies` output joins both. The tokenizer's CMake reads the prefix the
 host's `pkg_check_modules` call recorded and searches only its `bin` for Cargo
 and rustc. The toolchain is also exposed as `.#rust-toolchain`.
 
-Public CPU tests and runner probes require the full pinned Gufo 0.40 source
+Public CPU tests and runner probes require the full pinned Gufo source
 with `BUILD_TESTING=ON`; the installed SDK forcibly disables test targets. See
 [the batch-probe build instructions](../docs/INTEGRATED-SOURCE-WIDTH8.md#build-and-test-commands).
 

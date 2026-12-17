@@ -19,10 +19,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-GUFO_REVISION = "37f2000f4a46aea9a63e481c1fa26c7b014d4f21"
+GUFO_REVISION = "1669d55ce5bafff8d06dbdddb46647b247c36bf8"
 GUFO_HARNESS_FILES = {
-    "tools/gufo/serving_bench.py": "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623",
-    "tools/gufo/model_bench/servers.py": "29f08c51bd4d5324aed59efe86a6f2c267285d9fc61c61c6214b6f2d0890ee22",
+    "tools/gufo/serving_bench.py": "2082e0b0e29b777198722c7d7080e68133c7af9b22f54cc57f3f625b14a639d6",
+    "tools/gufo/model_bench/servers.py": "5f90d9cb5973004f17d593d6d431f6fbf5eec5df79ea04c5155f7ea6b2bcf4ff",
 }
 
 

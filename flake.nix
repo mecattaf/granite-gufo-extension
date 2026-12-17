@@ -1,6 +1,6 @@
 {
-  description = "Native IBM Granite Docling V2 2B and Vision 5.0 4B for Gufo 0.40.0";
-  inputs.gufo.url = "github:gufo-org/gufo/37f2000f4a46aea9a63e481c1fa26c7b014d4f21";
+  description = "Native IBM Granite Docling V2 2B and Vision 5.0 4B for Gufo API 0.3.111";
+  inputs.gufo.url = "github:gufo-org/gufo/1669d55ce5bafff8d06dbdddb46647b247c36bf8";
   inputs.nixpkgs.follows = "gufo/nixpkgs";
 
   outputs = { self, gufo, nixpkgs }:
@@ -45,7 +45,7 @@
       };
       # Use Gufo's own installer and exact release SDK. The extra setup supplies
       # declared native dependencies and Cargo's locked sources, all offline.
-      modules = pkgs.runCommand "gufo-granite-modules-0.1.2" {
+      modules = pkgs.runCommand "gufo-granite-modules-0.1.3" {
         nativeBuildInputs = [ pkgs.pkg-config ];
       } ''
         export CARGO_HOME="$TMPDIR/cargo-home"
@@ -65,7 +65,7 @@
         rm -f "$out/.lock"
         ${engine}/bin/gufo extension list
       '';
-      package = pkgs.runCommand "gufo-granite-0.40.0" {
+      package = pkgs.runCommand "gufo-granite-0.1.3" {
         nativeBuildInputs = [ pkgs.makeWrapper ];
         passthru = { inherit engine modules aotriton miopen cargoDeps rustToolchain; };
         meta.mainProgram = "gufo";

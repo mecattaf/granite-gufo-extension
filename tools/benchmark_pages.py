@@ -2,7 +2,7 @@
 """Benchmark local page/crop requests with Gufo's own serving measurement code.
 
 Thin image-corpus adapter for Gufo's serving benchmark. Accepts the exact stock
-v0.39.0 harness or the released v0.40.0 harness. The
+v0.39.0, v0.40.0 or 1669d55c harness. The
 upstream request/SSE/usage/timing implementation is reused directly.
 Run on the compute host. This tool starts no server and downloads no models.
 """
@@ -19,6 +19,8 @@ from pathlib import Path
 
 GUFO_REVISION = "ca42c1761cc900cd823961e58d9c02ee9bf86133"
 HARNESS_REVISIONS = {
+    "2082e0b0e29b777198722c7d7080e68133c7af9b22f54cc57f3f625b14a639d6":
+        "1669d55ce5bafff8d06dbdddb46647b247c36bf8",
     "afcb069b36fe7e55d06e6496db959c8d7618097389a728b0ef2501c6584cb6f4": GUFO_REVISION,
     "6e85eec69a7aa6852472a79f7ddad0ae7505171a47fbbe0bc6518e31294db623":
         "37f2000f4a46aea9a63e481c1fa26c7b014d4f21",
