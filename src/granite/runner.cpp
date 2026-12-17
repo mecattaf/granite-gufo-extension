@@ -189,7 +189,7 @@ public:
     identity_.assign(material.begin(), material.end());
     image_token_ = tokenizer_.TokenId("<image>");
     device_tokens_.Resize((kMtpPrefillRows + 8) * sizeof(Token));
-    device_argmax_.Resize(sizeof(Token));
+    device_argmax_.Resize(kMaxBatchWidth * sizeof(Token));
     host_logits_.resize(text_.config().vocabulary);
   }
 
@@ -562,6 +562,20 @@ public:
     std::vector<std::size_t> indices;
     advances.reserve(decodes.size());
     indices.reserve(decodes.size());
+    // A greedy page needs one token, not a host copy of the vocabulary.
+    // Queue independent reductions on the shared stream before reading back
+    // their contiguous results. Mixed or invalid batches keep scalar handling.
+    Token winners[kMaxBatchWidth]{};
+    bool packed = false;
+    try {
+      std::lock_guard lock(execution_mutex_);
+      packed = GreedyBatch(decodes, steps, winners);
+    } catch (...) {
+      for (auto& step : steps)
+        if (!step.failure)
+          step.failure = std::current_exception();
+      return steps;
+    }
     for (std::size_t i = 0; i < decodes.size(); ++i) {
       try {
         if (steps[i].failure)
@@ -571,7 +585,11 @@ public:
         auto& state = State(decodes[i].state.get());
         if (state.cancelled && state.cancelled())
           throw std::runtime_error("generation cancelled");
-        auto selection = SelectNext(state, decodes[i].sampler.get());
+        auto& sampler = decodes[i].sampler.get();
+        auto selection = packed && winners[i] < tokenizer_.VocabularySize() &&
+                                 sampler.CanSelectArgmax(winners[i])
+                             ? GreedySelection(winners[i], state.stop_at_eos())
+                             : SelectNext(state, sampler);
         if (selection.stop) {
           steps[i].stop = true;
           steps[i].terminal_logprobs = std::move(selection.logprobs);
@@ -882,6 +900,35 @@ private:
             .logprobs =
                 s::CollectLogprobs(logits, token, sampler.config().logprobs)};
   }
+  bool GreedyBatch(std::span<const e::TextRunnerDecode> rows,
+                   std::span<const e::TextDecodeStep> steps,
+                   Token* host) const {
+    const auto stream = State(rows.front().state.get()).slot.stream;
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+      const auto& state = State(rows[i].state.get());
+      const auto& config = rows[i].sampler.get().config();
+      if (steps[i].failure || !rows[i].max_tokens || !state.slot.logits_ready ||
+          state.slot.stream != stream || config.logprobs ||
+          !config.can_use_unmodified_argmax())
+        return false;
+    }
+    auto* device = static_cast<Token*>(device_argmax_.data());
+    for (std::size_t i = 0; i < rows.size(); ++i)
+      native::Argmax(State(rows[i].state.get()).slot.Logits(), device + i, 1,
+                     text_.config().vocabulary, stream);
+    native::Check(hipMemcpyAsync(host, device, rows.size() * sizeof(Token),
+                                 hipMemcpyDeviceToHost, stream),
+                  "read Granite batch argmax");
+    native::Check(hipStreamSynchronize(stream), "finish Granite batch argmax");
+    return true;
+  }
+  e::TextDecodeSelection GreedySelection(Token token, bool stop_at_eos) const {
+    const auto stop = stop_at_eos && tokenizer_.IsStop(token);
+    return {.stop = stop,
+            .token = token,
+            .piece = stop ? std::string{} : tokenizer_.Pieces().at(token),
+            .logprobs = std::nullopt};
+  }
   e::TextDecodeSelection Select(const GraniteSlot& slot, const float* logits,
                                 s::SamplerState& sampler,
                                 bool stop_at_eos) const {
@@ -896,11 +943,7 @@ private:
       native::Check(hipStreamSynchronize(slot.stream), "finish Granite argmax");
       if (token < tokenizer_.VocabularySize() &&
           sampler.CanSelectArgmax(token)) {
-        const auto stop = stop_at_eos && tokenizer_.IsStop(token);
-        return {.stop = stop,
-                .token = token,
-                .piece = stop ? std::string{} : tokenizer_.Pieces().at(token),
-                .logprobs = std::nullopt};
+        return GreedySelection(token, stop_at_eos);
       }
     }
     Download(logits, slot.stream);
