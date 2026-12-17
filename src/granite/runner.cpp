@@ -38,7 +38,7 @@ namespace s = gufo::sampling;
 namespace {
 
 constexpr std::size_t kMtpPrefillRows = 256;
-constexpr std::size_t kMaxBatchWidth = 8;
+constexpr std::size_t kMaxBatchWidth = native::kMaxDecodeRows;
 using Token = e::TextRunnerToken;
 
 TextConfig Config(const ModelFiles& files) {

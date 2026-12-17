@@ -167,3 +167,18 @@ legacy generated-ID counts include EOS. Request throughput avoids that
 accounting difference. Three repetitions on one machine do not establish
 population-wide superiority. See the [protocol](BENCHMARK-PROTOCOL.md) and
 [experiment record](EXPERIMENTS.md).
+
+## Experimental batched RoPE and KV append
+
+This branch combines the per-lane RoPE launches and K/V copies into a
+single launch per layer. Each lane keeps its original position and cache
+pointers. Attention still runs separately per lane.
+
+On gfx1151 with Gufo 1669d55c, BF16 Docling AR, eight sessions, greedy
+sampling and prompt reuse disabled, eight warmups (642 tokens) preceded
+eight short academic pages (1,274 tokens, 8,192 cap). The candidate took
+16.124 s and the original took 15.545 s. All 16 text digests, token counts
+and stop reasons agreed with the original references. Both servers used
+four logical CPUs. These are single runs on a shared host. Longer trials
+hit the temperature guard. The two-session serving checks passed for
+Docling AR, MTP and Vision. There is no demonstrated throughput gain.

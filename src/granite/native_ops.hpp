@@ -75,6 +75,22 @@ void Rope(void* query, void* key, std::size_t rows, std::size_t query_heads,
           std::size_t key_heads, std::size_t head_dim,
           std::size_t start_position, const float* inverse_frequencies,
           hipStream_t stream);
+// Independent decode rows have separate KV storage and absolute positions.
+// Pass the entire descriptor by value so no asynchronous host copy is needed.
+inline constexpr std::size_t kMaxDecodeRows = 8;
+struct DecodeCacheBatch {
+  struct Lane {
+    void* keys;
+    void* values;
+    std::size_t position;
+  };
+  Lane lanes[kMaxDecodeRows];
+};
+void RotateAndAppendBatch(void* query, const void* key, const void* value,
+                          std::size_t rows, std::size_t query_heads,
+                          std::size_t key_heads, std::size_t dimension,
+                          const float* frequencies,
+                          const DecodeCacheBatch& cache, hipStream_t stream);
 void WriteKv(const void* keys, const void* values, void* cache_keys,
              void* cache_values, std::size_t rows, std::size_t width,
              std::size_t start_position, hipStream_t stream);

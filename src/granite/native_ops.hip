@@ -279,6 +279,17 @@ __global__ void EmbeddingKernel(const Bf16* table, const std::uint32_t* tokens,
     output[row * width + i] =
         Round(Read(table[std::size_t(tokens[row]) * width + i]) * scale);
 }
+__device__ void RotatePair(const Bf16* input, Bf16* output, std::size_t i,
+                           std::size_t half, std::size_t position,
+                           const float* inverse_frequencies) {
+  const float angle = float(position) * inverse_frequencies[i];
+  const float cosine = Rounded(cosf(angle));
+  const float sine = Rounded(sinf(angle));
+  const float x = Read(input[i]);
+  const float y = Read(input[i + half]);
+  output[i] = Round(Rounded(x * cosine) + Rounded(-y * sine));
+  output[i + half] = Round(Rounded(y * cosine) + Rounded(x * sine));
+}
 __global__ void RopeKernel(Bf16* query, Bf16* key, std::size_t query_heads,
                            std::size_t key_heads, std::size_t dimension,
                            std::size_t start,
@@ -288,16 +299,36 @@ __global__ void RopeKernel(Bf16* query, Bf16* key, std::size_t query_heads,
   const std::size_t i = threadIdx.x;
   if (i >= dimension / 2)
     return;
-  const float angle = float(start + row) * inverse_frequencies[i];
-  const float cosine = Rounded(cosf(angle));
-  const float sine = Rounded(sinf(angle));
   Bf16* values = head < query_heads
                      ? query + (row * query_heads + head) * dimension
                      : key + (row * key_heads + head - query_heads) * dimension;
-  const float x = Read(values[i]);
-  const float y = Read(values[i + dimension / 2]);
-  values[i] = Round(Rounded(x * cosine) + Rounded(-y * sine));
-  values[i + dimension / 2] = Round(Rounded(y * cosine) + Rounded(x * sine));
+  RotatePair(values, values, i, dimension / 2, start + row,
+             inverse_frequencies);
+}
+__global__ void RotateAndAppendKernel(
+    Bf16* query, const Bf16* key, const Bf16* value, std::size_t query_heads,
+    std::size_t key_heads, std::size_t dimension, const float* frequencies,
+    DecodeCacheBatch cache) {
+  const std::size_t row = blockIdx.x;
+  const std::size_t head = blockIdx.y;
+  const auto& lane = cache.lanes[row];
+  const std::size_t half = dimension / 2;
+  const std::size_t i = threadIdx.x;
+  if (i >= half)
+    return;
+  if (head < query_heads) {
+    auto* q = query + (row * query_heads + head) * dimension;
+    RotatePair(q, q, i, half, lane.position, frequencies);
+    return;
+  }
+  const auto kv_head = head - query_heads;
+  const auto src = (row * key_heads + kv_head) * dimension;
+  const auto dst = (lane.position * key_heads + kv_head) * dimension;
+  RotatePair(key + src, static_cast<Bf16*>(lane.keys) + dst, i, half,
+             lane.position, frequencies);
+  auto* out = static_cast<Bf16*>(lane.values) + dst;
+  out[i] = value[src + i];
+  out[i + half] = value[src + i + half];
 }
 __global__ void ArgmaxKernel(const float* logits, std::uint32_t* output,
                              std::size_t vocabulary) {
@@ -539,6 +570,21 @@ void Rope(void* query, void* key, std::size_t rows, std::size_t query_heads,
                  stream>>>(static_cast<Bf16*>(query), static_cast<Bf16*>(key),
                            query_heads, key_heads, dimension, start,
                            frequencies);
+}
+void RotateAndAppendBatch(void* query, const void* key, const void* value,
+                          std::size_t rows, std::size_t query_heads,
+                          std::size_t key_heads, std::size_t dimension,
+                          const float* frequencies,
+                          const DecodeCacheBatch& cache, hipStream_t stream) {
+  if (!rows || rows > kMaxDecodeRows || !dimension || dimension > 512 ||
+      dimension % 2)
+    throw std::invalid_argument("invalid Granite batch RoPE geometry");
+  RotateAndAppendKernel<<<dim3(Int(rows), Int(query_heads + key_heads)),
+                          Int(dimension / 2), 0, stream>>>(
+      static_cast<Bf16*>(query), static_cast<const Bf16*>(key),
+      static_cast<const Bf16*>(value), query_heads, key_heads, dimension,
+      frequencies, cache);
+  Check(hipGetLastError(), "launch Granite batch RoPE and KV append");
 }
 void WriteKv(const void* keys, const void* values, void* cache_keys,
              void* cache_values, std::size_t rows, std::size_t width,

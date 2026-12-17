@@ -194,21 +194,25 @@ inline void BatchLayer(const TextConfig& c, const LayerWeights& w, void* state,
       c, w, state, requests.size(), blas, s, stream,
       [&] {
         const auto query_bytes = c.query_heads * c.head_dim * 2;
-        const auto key_bytes = c.key_heads * c.head_dim * 2;
+        if (requests.size() > native::kMaxDecodeRows)
+          throw std::invalid_argument("Granite batch exceeds decode capacity");
+        native::DecodeCacheBatch batch{};
+        for (std::size_t i = 0; i < requests.size(); ++i) {
+          const auto& cache = requests[i].cache.layers[layer];
+          batch.lanes[i] = {cache.key, cache.value, requests[i].position};
+        }
+        // Rotate the packed queries in place and store each rotated key and
+        // unmodified value directly in that request's cache on this stream.
+        native::RotateAndAppendBatch(
+            s.query.data(), s.key.data(), s.value.data(), requests.size(),
+            c.query_heads, c.key_heads, c.head_dim, frequencies, batch, stream);
         for (std::size_t i = 0; i < requests.size(); ++i) {
           const auto& request = requests[i];
           const auto& cache = request.cache.layers[layer];
           auto* query =
               static_cast<std::byte*>(s.query.data()) + i * query_bytes;
-          auto* key = static_cast<std::byte*>(s.key.data()) + i * key_bytes;
-          const auto* value =
-              static_cast<const std::byte*>(s.value.data()) + i * key_bytes;
           auto* output =
               static_cast<std::byte*>(s.attention.data()) + i * query_bytes;
-          native::Rope(query, key, 1, c.query_heads, c.key_heads, c.head_dim,
-                       request.position, frequencies, stream);
-          native::WriteKv(key, value, cache.key, cache.value, 1,
-                          c.key_heads * c.head_dim, request.position, stream);
           // Q1 uses the same no-bias AOTriton specialization as ordinary AR.
           // No request can see a peer's KV or a speculative future key.
           blas.Attention(query, cache.key, cache.value, output, 1,
