@@ -1,3 +1,9 @@
+# Release notes 0.1.4
+
+- Declare only the API floor, `>= 0.3.111`, so later Gufo revisions accept
+  the extension. No code change. The sources include Gufo experimental
+  headers, which Gufo may change; a later release then fixes the build.
+
 # Release notes 0.1.3
 
 - Restrict the extension to Gufo API 0.3.111 and pin the flake and serving

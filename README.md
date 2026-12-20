@@ -13,8 +13,10 @@ model, image processing, tokenization and execution. There is no Python or
 Torch inference dependency. See [current qualification](docs/STATUS.md) before
 using the models: a successful build is not a correctness or speed result.
 
-Release 0.1.3 targets [Gufo 1669d55c](https://github.com/gufo-org/gufo/commit/1669d55ce5bafff8d06dbdddb46647b247c36bf8)
-on Linux x86-64, HIP gfx1151, extension API **0.3.111**. See the
+Release 0.1.4 declares extension API **0.3.111** or later. It has the same
+sources as 0.1.3, which was built and checked against
+[Gufo 1669d55c](https://github.com/gufo-org/gufo/commit/1669d55ce5bafff8d06dbdddb46647b247c36bf8)
+on Linux x86-64, HIP gfx1151. See the
 [installation and academic OCR checks](docs/STATUS.md#release-013).
 Both providers use the same BF16 weights, tokenizer, kernels and decoding
 defaults as 0.1.2. The earlier benchmarks remain measurements of their
@@ -31,10 +33,11 @@ See the [source audit](docs/UPSTREAM-AUDIT.md#runner-cli-image-requests).
 
 ## Gufo compatibility
 
-The manifest requires `>= 0.3.111, < 0.3.112`. Rebuild against the exact
-SDK of the Gufo executable that will load the module. Older releases and
-their tested hosts are listed below. Two experimental interfaces require
-a new review and rebuild before advancing the upper bound.
+The manifest declares API `>= 0.3.111`, with no upper bound. Later 0.3 Gufo
+revisions accept it. Rebuild against the exact SDK of the Gufo executable
+that will load the module. Older releases and their tested hosts are listed
+below. Two experimental interfaces may change in a later Gufo. If one does,
+a later release fixes the build.
 
 The sources include no `families/` header and do not link `gufo::qwen_family`.
 Image decoding uses `gufo::core::DecodeImage` from the versioned
