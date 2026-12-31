@@ -61,9 +61,11 @@ preprocessing itself. Exactly two headers without an API promise remain:
 | 0.40.0 | `37f2000f4a46aea9a63e481c1fa26c7b014d4f21` | 0.3.67 | Historical. 0.1.2 built with this SDK and re-qualified on gfx1151 ([status](docs/STATUS.md#release-012-re-verification)); the C8 benchmarks and memory diagnostics are 0.1.0's |
 | 0.41.0 | `06aea4c2` | 0.3.76 | 0.1.2 SDK build and [native HTTP smoke checks](#native-check-on-the-same-machine) |
 | development | `1669d55c` | 0.3.111 | 0.1.3 SDK install and [academic OCR checks](docs/STATUS.md#release-013) |
+| 0.46.0 | `bfb658d4` | 0.3.154 | 0.1.5 build, serving and benchmarks ([Docling](docs/docling/BENCHMARKS.md), [Vision](docs/vision/BENCHMARKS.md)); no image checks |
 
-Before using a newer Gufo, diff the two experimental headers and their
-dependencies against `1669d55c`, then repeat the build and serving checks.
+Later 0.3 Gufo revisions are accepted without a new release. The two
+experimental headers may change; if one breaks the build, a later release
+fixes it.
 
 ## Build a pinned package
 

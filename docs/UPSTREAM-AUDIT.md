@@ -24,7 +24,7 @@ changed. All experiments used private paths under `/tmp`.
 | Cache transfer pool invokes optional diagnostic callbacks unconditionally | A valid caller omitting `info` or `warn` can throw `std::bad_function_call`. | Existing fake-HIP test reproduces the failure; all four callback-presence combinations pass after guarding only the diagnostic calls. | [PR #1623](https://github.com/gufo-org/gufo/pull/1623) |
 | Shared runner CLI drops image inputs | `prompt --image` and the first `chat --image` turn reach runner-only providers as text alone. | Request-recording CPU regression fails on unchanged main, then passes with ordered image bytes, retained history and explicit raw-image rejection. | [Issue #1638](https://github.com/gufo-org/gufo/issues/1638); [PR #1639](https://github.com/gufo-org/gufo/pull/1639) |
 | Loom packed decode retains default serial execution metrics | Configured or actually submitted cohorts can be reported as serial / width 1, so response usage cannot establish actual physical width. | Source audit and a completed Gufo 0.40/Loom 0.3 runtime observation; no native cohort-width proof. | [Issue #1643](https://github.com/gufo-org/gufo/issues/1643) |
-| Extension installer overrides native CMake parallelism settings | Its unconditional bare `--parallel` prevents `CMAKE_BUILD_PARALLEL_LEVEL` from selecting the requested job count. | Native CMake argv probes and red/green installer regression; all 63 extension-manager tests pass. | [Issue #1652](https://github.com/gufo-org/gufo/issues/1652); [PR #1653](https://github.com/gufo-org/gufo/pull/1653), open. |
+| Extension installer overrides native CMake parallelism settings | Its unconditional bare `--parallel` prevents `CMAKE_BUILD_PARALLEL_LEVEL` from selecting the requested job count. | Native CMake argv probes and red/green installer regression; all 63 extension-manager tests pass. | [Issue #1652](https://github.com/gufo-org/gufo/issues/1652); [PR #1653](https://github.com/gufo-org/gufo/pull/1653), merged December 5, 2026. |
 
 ### Focused test configuration
 
@@ -160,7 +160,7 @@ existing install/update workflow test. The regression fails before the fix,
 then passes; all 63 extension-manager tests, Clippy with warnings denied,
 formatting, workspace/API and title checks pass. These are CPU checks, not a
 build-speed benchmark. The issue, PR and commit were verified as `mecattaf`.
-The PR remains open; full upstream CI is pending. No new job policy, engine
+The PR merged on December 5, 2026. No new job policy, engine
 build, model math change or live service modification was introduced.
 
 ### Diagnostic provenance

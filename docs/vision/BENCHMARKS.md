@@ -11,7 +11,8 @@ repository's Git source at the measured commit. The results are in
   `ibm-granite/granite-vision-5.0-4b` at `3f336654` (pinned in `models.lock.json`), installed with
   `gufo model install`. Every request is text only; no image is sent.
 - **Settings:** greedy (temperature 0), seed 1, `--speculative off`, one
-  session (`--sessions C` for the concurrency table), no drafter.
+  session (one server with `--sessions 4` for every row of the concurrency
+  table), no drafter.
 - **Gufo:** v0.46.0 (`bfb658d4`, extension API 0.3.154), built with Nix, the
   extension added as a module. The extension needed no source change for this
   Gufo version.
