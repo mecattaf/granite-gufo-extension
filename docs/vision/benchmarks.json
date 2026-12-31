@@ -1,0 +1,350 @@
+{
+ "schema": "gufo-benchmarks/2",
+ "model": {
+  "id": "granite-vision-5.0-4b",
+  "name": "Granite Vision 5.0 4B BF16",
+  "category": "llm",
+  "summary": "IBM Granite Vision 5.0 4B, a vision-language model for images, cropped tables and charts, in its original BF16 safetensors form, served by the granite extension 0.1.5 on Gufo v0.46.0. Text requests only; one session per user, no drafter.",
+  "variants": {
+   "default": {
+    "label": "BF16"
+   }
+  },
+  "max_context": 131072,
+  "notes": [
+   "The model is built for images: every request here is text only, so these numbers say nothing about image understanding speed.",
+   "Single-user depth rows (cached prefix of 4,096, 16,384 and 32,768 tokens) cannot be built: the extension starts a longer prompt cold, so no prefix is reused. They are marked unsupported."
+  ],
+  "format": "BF16 safetensors"
+ },
+ "hosts": {
+  "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73": {
+   "cppStandard": "C++20",
+   "cpuArchitecture": "x86_64",
+   "cpuLogicalCores": 32,
+   "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+   "cpuPhysicalCores": 16,
+   "cxxCompiler": "GCC 16.2.0",
+   "gpuArchitecture": "gfx1151",
+   "gpuComputeUnits": 40,
+   "gpuDriver": "amdgpu",
+   "gpuName": "AMD Radeon 8060S Graphics",
+   "gpuPciId": "1002:1586",
+   "kernelRelease": "7.4.0",
+   "memoryTotalBytes": 134303985664,
+   "memoryType": "LPDDR5X (Unified)",
+   "rocmVersion": "10.1.0",
+   "schemaVersion": "1.0.0",
+   "platform": "Strix Halo"
+  }
+ },
+ "engines": {
+  "gufo": {
+   "name": "Gufo",
+   "role": "subject"
+  },
+  "llama.cpp": {
+   "name": "llama.cpp",
+   "role": "reference",
+   "homepage": "https://github.com/ggml-org/llama.cpp"
+  }
+ },
+ "runs": {
+  "gufo-2026-12-31-bfb658d4-multi-ar-ar": {
+   "engine": "gufo",
+   "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+   "dirty": false,
+   "build": "nix-release",
+   "date": "2026-12-31",
+   "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
+   "extension": {
+    "name": "granite",
+    "version": "0.1.5",
+    "revision": "52ded1f43d67daa8c8d02b746d2b5ee217abb83d"
+   },
+   "notes": [
+    "gufo serve --port 45941 --sessions 4 llm --model granite-vision-5.0-4b --context 4096 --served-model-name bench --speculative off --max-pending-per-client 8",
+    "one server for every concurrency level",
+    "warm-up: 1 discarded round(s) of C1 on this server before timing, each prepared like the timed cohort"
+   ]
+  },
+  "gufo-2026-12-31-bfb658d4-multi-ar-ar-2": {
+   "engine": "gufo",
+   "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+   "dirty": false,
+   "build": "nix-release",
+   "date": "2026-12-31",
+   "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
+   "extension": {
+    "name": "granite",
+    "version": "0.1.5",
+    "revision": "52ded1f43d67daa8c8d02b746d2b5ee217abb83d"
+   },
+   "notes": [
+    "gufo serve --port 45941 --sessions 4 llm --model granite-vision-5.0-4b --context 4096 --served-model-name bench --speculative off --max-pending-per-client 8",
+    "one server for every concurrency level",
+    "warm-up: 1 discarded round(s) of C2 on this server before timing, each prepared like the timed cohort"
+   ]
+  },
+  "gufo-2026-12-31-bfb658d4-multi-ar-ar-3": {
+   "engine": "gufo",
+   "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+   "dirty": false,
+   "build": "nix-release",
+   "date": "2026-12-31",
+   "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
+   "extension": {
+    "name": "granite",
+    "version": "0.1.5",
+    "revision": "52ded1f43d67daa8c8d02b746d2b5ee217abb83d"
+   },
+   "notes": [
+    "gufo serve --port 45941 --sessions 4 llm --model granite-vision-5.0-4b --context 4096 --served-model-name bench --speculative off --max-pending-per-client 8",
+    "one server for every concurrency level",
+    "warm-up: 1 discarded round(s) of C4 on this server before timing, each prepared like the timed cohort"
+   ]
+  },
+  "gufo-2026-12-31-bfb658d4-loading": {
+   "engine": "gufo",
+   "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+   "dirty": false,
+   "build": "nix-release",
+   "date": "2026-12-31",
+   "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
+   "command": [
+    "gufo",
+    "serve",
+    "--port",
+    "56779",
+    "--sessions",
+    "1",
+    "llm",
+    "--model",
+    "granite-vision-5.0-4b",
+    "--context",
+    "35456",
+    "--served-model-name",
+    "bench",
+    "--speculative",
+    "off",
+    "--max-pending-per-client",
+    "8"
+   ],
+   "extension": {
+    "name": "granite",
+    "version": "0.1.5",
+    "revision": "52ded1f43d67daa8c8d02b746d2b5ee217abb83d"
+   },
+   "notes": [
+    "file cache reset before each launch with the supplied --drop-caches command",
+    "readiness = HTTP 200 on /ready"
+   ]
+  },
+  "gufo-2026-12-31-bfb658d4-memory": {
+   "engine": "gufo",
+   "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+   "dirty": false,
+   "build": "nix-release",
+   "date": "2026-12-31",
+   "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
+   "command": [
+    "gufo",
+    "serve",
+    "--port",
+    "51069",
+    "--sessions",
+    "1",
+    "llm",
+    "--model",
+    "granite-vision-5.0-4b",
+    "--context",
+    "35456",
+    "--served-model-name",
+    "bench",
+    "--speculative",
+    "off",
+    "--max-pending-per-client",
+    "8"
+   ],
+   "extension": {
+    "name": "granite",
+    "version": "0.1.5",
+    "revision": "52ded1f43d67daa8c8d02b746d2b5ee217abb83d"
+   },
+   "notes": [
+    "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
+    "server mode: ar"
+   ]
+  }
+ },
+ "suites": [
+  {
+   "id": "single-ar",
+   "title": "Single user, autoregressive",
+   "fixed": {
+    "prompt_tokens": 2048,
+    "output_tokens": 128,
+    "concurrency": 1,
+    "mode": "ar"
+   },
+   "axes": [
+    "depth"
+   ],
+   "metrics": [
+    "prefill_tok_s",
+    "decode_tok_s"
+   ],
+   "compare": "llama.cpp",
+   "results": [
+    {
+     "engine": "gufo",
+     "params": {
+      "depth": 4096
+     },
+     "status": "unsupported",
+     "reason": "The extension reuses only the unchanged original prompt's checkpoint, so a prompt that extends a cached prefix starts cold: the server reported no cached tokens (cache_n 0) at depths 4,096, 16,384 and 32,768, and a depth row is a cached prefix followed by a 2,048-token turn."
+    },
+    {
+     "engine": "gufo",
+     "params": {
+      "depth": 16384
+     },
+     "status": "unsupported",
+     "reason": "The extension reuses only the unchanged original prompt's checkpoint, so a prompt that extends a cached prefix starts cold: the server reported no cached tokens (cache_n 0) at depths 4,096, 16,384 and 32,768, and a depth row is a cached prefix followed by a 2,048-token turn."
+    },
+    {
+     "engine": "gufo",
+     "params": {
+      "depth": 32768
+     },
+     "status": "unsupported",
+     "reason": "The extension reuses only the unchanged original prompt's checkpoint, so a prompt that extends a cached prefix starts cold: the server reported no cached tokens (cache_n 0) at depths 4,096, 16,384 and 32,768, and a depth row is a cached prefix followed by a 2,048-token turn."
+    }
+   ]
+  },
+  {
+   "id": "multi-ar",
+   "title": "Multiple users, autoregressive",
+   "fixed": {
+    "prompt_tokens": 2048,
+    "output_tokens": 128,
+    "context": 4096,
+    "mode": "ar"
+   },
+   "axes": [
+    "concurrency"
+   ],
+   "metrics": [
+    "aggregate_decode_tok_s"
+   ],
+   "compare": "llama.cpp",
+   "results": [
+    {
+     "engine": "gufo",
+     "params": {
+      "concurrency": 1
+     },
+     "status": "measured",
+     "run": "gufo-2026-12-31-bfb658d4-multi-ar-ar",
+     "metrics": {
+      "aggregate_decode_tok_s": {
+       "value": 26.25270441509004,
+       "n": 3
+      }
+     }
+    },
+    {
+     "engine": "gufo",
+     "params": {
+      "concurrency": 2
+     },
+     "status": "measured",
+     "run": "gufo-2026-12-31-bfb658d4-multi-ar-ar-2",
+     "metrics": {
+      "aggregate_decode_tok_s": {
+       "value": 44.841467662370036,
+       "n": 3
+      }
+     }
+    },
+    {
+     "engine": "gufo",
+     "params": {
+      "concurrency": 4
+     },
+     "status": "measured",
+     "run": "gufo-2026-12-31-bfb658d4-multi-ar-ar-3",
+     "metrics": {
+      "aggregate_decode_tok_s": {
+       "value": 71.6362300801745,
+       "n": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "loading",
+   "title": "Loading time",
+   "fixed": {
+    "context": 35456,
+    "concurrency": 1
+   },
+   "axes": [
+    "model_variant"
+   ],
+   "metrics": [
+    "load_ready_s"
+   ],
+   "compare": "llama.cpp",
+   "results": [
+    {
+     "engine": "gufo",
+     "params": {
+      "model_variant": "default"
+     },
+     "status": "measured",
+     "run": "gufo-2026-12-31-bfb658d4-loading",
+     "metrics": {
+      "load_ready_s": {
+       "value": 7.266,
+       "sd": 0.055,
+       "n": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "memory",
+   "title": "Memory occupation",
+   "fixed": {
+    "context": 35456,
+    "mode": "ar",
+    "concurrency": 1
+   },
+   "axes": [
+    "workload"
+   ],
+   "metrics": [
+    "peak_device_memory_bytes"
+   ],
+   "compare": "llama.cpp",
+   "results": [
+    {
+     "engine": "gufo",
+     "params": {
+      "workload": "pp2048 + tg128"
+     },
+     "status": "measured",
+     "run": "gufo-2026-12-31-bfb658d4-memory",
+     "metrics": {
+      "peak_device_memory_bytes": {
+       "value": 21388937134.08
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
