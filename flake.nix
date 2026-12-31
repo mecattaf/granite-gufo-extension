@@ -45,7 +45,7 @@
       };
       # Use Gufo's own installer and exact release SDK. The extra setup supplies
       # declared native dependencies and Cargo's locked sources, all offline.
-      modules = pkgs.runCommand "gufo-granite-modules-0.1.3" {
+      modules = pkgs.runCommand "gufo-granite-modules-0.1.5" {
         nativeBuildInputs = [ pkgs.pkg-config ];
       } ''
         export CARGO_HOME="$TMPDIR/cargo-home"
@@ -65,7 +65,7 @@
         rm -f "$out/.lock"
         ${engine}/bin/gufo extension list
       '';
-      package = pkgs.runCommand "gufo-granite-0.1.3" {
+      package = pkgs.runCommand "gufo-granite-0.1.5" {
         nativeBuildInputs = [ pkgs.makeWrapper ];
         passthru = { inherit engine modules aotriton miopen cargoDeps rustToolchain; };
         meta.mainProgram = "gufo";

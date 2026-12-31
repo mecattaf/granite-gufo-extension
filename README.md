@@ -13,8 +13,9 @@ model, image processing, tokenization and execution. There is no Python or
 Torch inference dependency. See [current qualification](docs/STATUS.md) before
 using the models: a successful build is not a correctness or speed result.
 
-Release 0.1.4 declares extension API **0.3.111** or later. It has the same
-sources as 0.1.3, which was built and checked against
+Release 0.1.5 declares extension API **0.3.111** or later, with no upper
+bound, and adds benchmark results for the registry. Its production sources
+are those of 0.1.3, which was built and checked against
 [Gufo 1669d55c](https://github.com/gufo-org/gufo/commit/1669d55ce5bafff8d06dbdddb46647b247c36bf8)
 on Linux x86-64, HIP gfx1151. See the
 [installation and academic OCR checks](docs/STATUS.md#release-013).

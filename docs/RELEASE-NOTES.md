@@ -1,3 +1,10 @@
+# Release notes 0.1.5
+
+- Add `benchmarks.json` files for both models (`docs/docling/` and
+  `docs/vision/`) measured on Gufo 0.46.0, so the registry can list the
+  release. No code change since 0.1.4: the production sources and the API
+  floor `>= 0.3.111` are unchanged.
+
 # Release notes 0.1.4
 
 - Declare only the API floor, `>= 0.3.111`, so later Gufo revisions accept
